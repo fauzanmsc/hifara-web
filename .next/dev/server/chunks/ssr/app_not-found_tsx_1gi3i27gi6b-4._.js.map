@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///Users/c02gj1a9mlh/Documents/GITHUB/hifara-web/app/not-found.tsx"],"sourcesContent":["export default function NotFound(){return <main className=\"wrap section\"><div className=\"card\"><h1>Halaman tidak ditemukan</h1><p>Halaman atau data tidak tersedia untuk akun ini.</p><a className=\"btn\" href=\"/\">Kembali ke beranda</a></div></main>}\n"],"names":["NotFound","className","href"],"mappings":";;;;;;AAAe,SAASA;IAAW,qBAAO,8OAAC;QAAKC,WAAU;kBAAe,cAAA,8OAAC;YAAIA,WAAU;;8BAAO,8OAAC;8BAAG;;;;;;8BAA4B,8OAAC;8BAAE;;;;;;8BAAoD,8OAAC;oBAAEA,WAAU;oBAAMC,MAAK;8BAAI;;;;;;;;;;;;;;;;;AAAmC"}}]
+}

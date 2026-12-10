@@ -1,0 +1,45 @@
+{
+  "node": {
+    "400d017cdc17f8173e69adf8a378bb0065366bee3e": {
+      "workers": {
+        "app/[[...path]]/page": {
+          "moduleId": "[project]/.next-internal/server/app/[[...path]]/page/actions.mjs { ACTIONS_MODULE0 => \"[project]/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "exportedName": "customerAction",
+      "filename": "app/actions.ts"
+    },
+    "4036d6404292bf0e8c3ec6d3a6fd6f4ddd8b67c3ea": {
+      "workers": {
+        "app/[[...path]]/page": {
+          "moduleId": "[project]/.next-internal/server/app/[[...path]]/page/actions.mjs { ACTIONS_MODULE0 => \"[project]/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "exportedName": "adminAction",
+      "filename": "app/actions.ts"
+    },
+    "407fbcd731219ea18f097db460ad9c38822cc82c1c": {
+      "workers": {
+        "app/[[...path]]/page": {
+          "moduleId": "[project]/.next-internal/server/app/[[...path]]/page/actions.mjs { ACTIONS_MODULE0 => \"[project]/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "exportedName": "authAction",
+      "filename": "app/actions.ts"
+    },
+    "40ea2692012c597f73e33df185f1ab0b3e419b6238": {
+      "workers": {
+        "app/[[...path]]/page": {
+          "moduleId": "[project]/.next-internal/server/app/[[...path]]/page/actions.mjs { ACTIONS_MODULE0 => \"[project]/app/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "exportedName": "bookingAction",
+      "filename": "app/actions.ts"
+    }
+  },
+  "edge": {}
+}

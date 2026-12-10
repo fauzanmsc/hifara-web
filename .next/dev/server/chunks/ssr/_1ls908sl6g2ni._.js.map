@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///Users/c02gj1a9mlh/Documents/GITHUB/hifara-web/app/error.tsx"],"sourcesContent":["'use client';\nexport default function ErrorPage({reset}:{reset:()=>void}){return <main className=\"wrap section\"><div className=\"card\"><h1>Halaman belum dapat dimuat</h1><p>Periksa koneksi database atau coba lagi. Jika masalah berlanjut, hubungi pengelola HIFARA.</p><button onClick={reset}>Coba lagi</button> <a href=\"/\">Kembali ke beranda</a></div></main>}\n"],"names":["ErrorPage","reset","className","onClick","href"],"mappings":";;;;;AAAA;;AACe,SAASA,UAAU,EAACC,KAAK,EAAkB;IAAE,qBAAO,8OAAC;QAAKC,WAAU;kBAAe,cAAA,8OAAC;YAAIA,WAAU;;8BAAO,8OAAC;8BAAG;;;;;;8BAA+B,8OAAC;8BAAE;;;;;;8BAA8F,8OAAC;oBAAOC,SAASF;8BAAO;;;;;;gBAAkB;8BAAC,8OAAC;oBAAEG,MAAK;8BAAI;;;;;;;;;;;;;;;;;AAAmC"}},
+    {"offset": {"line": 62, "column": 0}, "map": {"version":3,"sources":["file:///Users/c02gj1a9mlh/Documents/GITHUB/hifara-web/node_modules/next/src/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.ts"],"sourcesContent":["module.exports = (\n  require('../../module.compiled') as typeof import('../../module.compiled')\n).vendored['react-ssr']!.ReactJsxDevRuntime\n"],"names":["module","exports","require","vendored","ReactJsxDevRuntime"],"mappings":"AAAAA,OAAOC,OAAO,GACZC,QAAQ,4HACRC,QAAQ,CAAC,YAAY,CAAEC,kBAAkB","ignoreList":[0]}}]
+}

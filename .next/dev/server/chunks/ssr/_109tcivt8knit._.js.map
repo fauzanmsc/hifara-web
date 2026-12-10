@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///Users/c02gj1a9mlh/Documents/GITHUB/hifara-web/app/layout.tsx"],"sourcesContent":["import type {Metadata} from 'next';import './style.css';\nexport const metadata:Metadata={title:{default:'HIFARA | Rental & perjalanan',template:'%s | HIFARA'},description:'Layanan transportasi HIFARA, PT. Hilya Fatiyah Rachmat. Reservasi perjalanan dan kelola rental secara online.'};\nexport default function RootLayout({children}:{children:React.ReactNode}){return <html lang=\"id\"><body>{children}</body></html>}\n"],"names":["metadata","title","default","template","description","RootLayout","children","lang"],"mappings":";;;;;;;;;AACO,MAAMA,WAAkB;IAACC,OAAM;QAACC,SAAQ;QAA+BC,UAAS;IAAa;IAAEC,aAAY;AAA+G;AAClN,SAASC,WAAW,EAACC,QAAQ,EAA4B;IAAE,qBAAO,8OAAC;QAAKC,MAAK;kBAAK,cAAA,8OAAC;sBAAMD;;;;;;;;;;;AAAuB"}},
+    {"offset": {"line": 38, "column": 0}, "map": {"version":3,"sources":["file:///Users/c02gj1a9mlh/Documents/GITHUB/hifara-web/node_modules/next/src/server/route-modules/app-page/vendored/rsc/react-jsx-dev-runtime.ts"],"sourcesContent":["module.exports = (\n  require('../../module.compiled') as typeof import('../../module.compiled')\n).vendored['react-rsc']!.ReactJsxDevRuntime\n"],"names":["module","exports","require","vendored","ReactJsxDevRuntime"],"mappings":"AAAAA,OAAOC,OAAO,GACZC,QAAQ,4HACRC,QAAQ,CAAC,YAAY,CAAEC,kBAAkB","ignoreList":[0]}}]
+}
