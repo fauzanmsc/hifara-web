@@ -1,0 +1,1 @@
+export default function NotFound(){return <main className="wrap section"><div className="card"><h1>Halaman tidak ditemukan</h1><p>Halaman atau data tidak tersedia untuk akun ini.</p><a className="btn" href="/">Kembali ke beranda</a></div></main>}

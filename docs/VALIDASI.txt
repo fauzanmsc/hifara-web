@@ -1,0 +1,41 @@
+
+Paket npm: tidak tersedia di lingkungan eksekusi; build penuh belum dijalankan.
+File TS/TSX: 15 ; syntax diagnostics: 0
+
+> hifara-web@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: Migrasi mengandung constraint bentrok armada dan kru
+ok 1 - Migrasi mengandung constraint bentrok armada dan kru
+  ---
+  duration_ms: 0.745557
+  type: 'test'
+  ...
+# Subtest: Migrasi tidak memberi akses tulis booking langsung kepada pelanggan
+ok 2 - Migrasi tidak memberi akses tulis booking langsung kepada pelanggan
+  ---
+  duration_ms: 0.196097
+  type: 'test'
+  ...
+# Subtest: Bukti transfer bersifat privat
+ok 3 - Bukti transfer bersifat privat
+  ---
+  duration_ms: 1.11829
+  type: 'test'
+  ...
+# Subtest: Konfigurasi deployment tersedia
+ok 4 - Konfigurasi deployment tersedia
+  ---
+  duration_ms: 0.240984
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55.831135

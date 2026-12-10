@@ -1,0 +1,1 @@
+import type {MetadataRoute} from 'next';import {site} from '../lib/db';export default function sitemap():MetadataRoute.Sitemap{return ['', '/tentang-kami','/armada','/paket-rental','/dokumentasi','/perusahaan','/galeri','/faq','/kontak','/reservasi','/syarat-ketentuan','/kebijakan-privasi','/kebijakan-pembatalan'].map(path=>({url:site()+path}))}
