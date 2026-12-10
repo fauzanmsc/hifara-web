@@ -112,10 +112,59 @@ export async function authAction(f: FormData) {
 
 export async function bookingAction(f: FormData) {
   const admin = flag(f, 'offline');
-  if (admin) await requireAdmin();
-  else await requireUser('/reservasi');
+  const guestMode = flag(f, 'guest_order');
   const s = await db();
   const back = admin ? '/admin/reservasi' : '/reservasi';
+
+  if (admin) {
+    await requireAdmin();
+  } else if (guestMode) {
+    const gName = str(f, 'guest_name');
+    const gPhone = str(f, 'guest_phone');
+    const gEmail = str(f, 'guest_email');
+    const gNotes = str(f, 'notes');
+    if (gName.length < 2 || gPhone.replace(/\D/g, '').length < 8 || gNotes.length < 5) {
+      done(back, 'Lengkapi Nama Pemesan, No. WhatsApp aktif, dan Keterangan Pemesanan (minimal 5 karakter).');
+    }
+    const { data, error } = await s.rpc('create_guest_booking', {
+      p_fleet: str(f, 'fleet'),
+      p_package: str(f, 'package'),
+      p_start: date(f, 'start'),
+      p_end: date(f, 'end'),
+      p_destination: str(f, 'destination'),
+      p_pickup: str(f, 'pickup'),
+      p_passengers: n(f, 'passengers'),
+      p_notes: gNotes,
+      p_addons: f.getAll('addons').map(String),
+      p_guest_name: gName,
+      p_guest_phone: gPhone,
+      p_guest_email: gEmail,
+    });
+    if (error || !data) {
+      const msg =
+        (error as { message?: string } | null)?.message?.includes('create_guest_booking')
+          ? 'Fitur pemesanan tanpa login belum aktif di database. Jalankan migrasi 004_guest_booking.sql di Supabase SQL Editor.'
+          : (error as { message?: string } | null)?.message ||
+            'Pemesanan gagal. Periksa tanggal, kapasitas armada, dan kelengkapan keterangan.';
+      done(back, msg);
+    }
+    const info = data as Record<string, any>;
+    const qs = new URLSearchParams({
+      kode: String(info.code || ''),
+      nama: gName,
+      wa: gPhone.replace(/\D/g, ''),
+      armada: String(info.fleet || ''),
+      paket: String(info.package || ''),
+      total: String(info.total || 0),
+      dp: String(info.dp || 0),
+      status: String(info.status || ''),
+    });
+    revalidatePath('/', 'layout');
+    redirect('/reservasi/berhasil?' + qs.toString());
+  } else {
+    await requireUser('/reservasi');
+  }
+
   const { data, error } = await s.rpc('create_booking', {
     p_fleet: str(f, 'fleet'),
     p_package: str(f, 'package'),
@@ -280,6 +329,81 @@ export async function adminAction(f: FormData) {
     ({ error } = await s.storage.from('media').remove([fileName]));
     check(error, '/admin/media', 'Gagal menghapus file media.');
     done('/admin/media', 'File media berhasil dihapus.');
+  } else if (mode === 'user_create') {
+    const email = str(f, 'email').toLowerCase();
+    const password = str(f, 'password');
+    const name = str(f, 'name');
+    let phone = str(f, 'phone').replace(/\D/g, '');
+    if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+    const role = str(f, 'role') === 'admin' ? 'admin' : 'customer';
+
+    if (!email || !email.includes('@')) done('/admin/pengguna', 'Alamat email tidak valid.');
+    if (password.length < 8) done('/admin/pengguna', 'Kata sandi minimal 8 karakter.');
+    if (!name) done('/admin/pengguna', 'Nama lengkap pengguna wajib diisi.');
+
+    const res = await s.rpc('admin_create_user', {
+      p_email: email,
+      p_password: password,
+      p_name: name,
+      p_phone: phone,
+      p_role: role,
+    });
+    if (res.error) {
+      const msg = String(res.error.message || '');
+      if (msg.includes('admin_create_user') || msg.includes('schema cache')) {
+        done(
+          '/admin/pengguna',
+          'Fitur tambah pengguna memerlukan migrasi 005_admin_user_management.sql dijalankan di Supabase SQL Editor.'
+        );
+      }
+      done('/admin/pengguna', msg || 'Gagal menambahkan pengguna baru.');
+    }
+    done('/admin/pengguna', `Pengguna ${name} (${role === 'admin' ? 'Admin' : 'Pelanggan'}) berhasil ditambahkan.`);
+  } else if (mode === 'user_update') {
+    const name = str(f, 'name');
+    let phone = str(f, 'phone').replace(/\D/g, '');
+    if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+    const role = str(f, 'role') === 'admin' ? 'admin' : 'customer';
+    const password = str(f, 'password');
+
+    if (!id) done('/admin/pengguna', 'ID pengguna tidak ditemukan.');
+    if (!name) done('/admin/pengguna', 'Nama lengkap wajib diisi.');
+    if (password && password.length < 8) done('/admin/pengguna', 'Kata sandi baru minimal 8 karakter.');
+
+    const res = await s.rpc('admin_update_user', {
+      p_id: id,
+      p_name: name,
+      p_phone: phone,
+      p_role: role,
+      p_password: password,
+    });
+    if (res.error) {
+      const msg = String(res.error.message || '');
+      if (msg.includes('admin_update_user') || msg.includes('schema cache')) {
+        done(
+          '/admin/pengguna',
+          'Jalankan migrasi 005_admin_user_management.sql di Supabase SQL Editor untuk mengaktifkan edit pengguna.'
+        );
+      }
+      done('/admin/pengguna', msg || 'Gagal memperbarui data pengguna.');
+    }
+    done('/admin/pengguna', `Data pengguna ${name} berhasil diperbarui.`);
+  } else if (mode === 'user_delete') {
+    if (!id) done('/admin/pengguna', 'ID pengguna tidak ditemukan.');
+    if (id === me.user.id) done('/admin/pengguna', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
+
+    const res = await s.rpc('admin_delete_user', { p_id: id });
+    if (res.error) {
+      const msg = String(res.error.message || '');
+      if (msg.includes('admin_delete_user') || msg.includes('schema cache')) {
+        done(
+          '/admin/pengguna',
+          'Jalankan migrasi 005_admin_user_management.sql di Supabase SQL Editor untuk mengaktifkan hapus pengguna.'
+        );
+      }
+      done('/admin/pengguna', msg || 'Pengguna tidak dapat dihapus.');
+    }
+    done('/admin/pengguna', 'Akun pengguna berhasil dihapus secara permanen.');
   } else if (mode === 'offer') {
     ({ error } = await s.rpc('offer_booking', { p_id: id, p_total: n(f, 'total') }));
   } else if (mode === 'status') {

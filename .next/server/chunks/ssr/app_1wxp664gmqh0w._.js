@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[20523,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call the default export of [project]/app/components/RouteLoader.tsx from the server, but it's on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/app/components/RouteLoader.tsx","default");a.s(["default",0,b])},62944,a=>{var b=a.i(20523);a.n(b)},63588,a=>{var b=a.i(7997),c=a.i(62944);a.s(["default",0,function(){return(0,b.jsx)(c.default,{})}])}]})(),45538,function(a){a.n(a.i(63588))}];
+
+//# sourceMappingURL=app_1wxp664gmqh0w._.js.map

@@ -147,10 +147,53 @@ async function authAction(f) {
 }
 async function bookingAction(f) {
     const admin = flag(f, 'offline');
-    if (admin) await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireAdmin"])();
-    else await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireUser"])('/reservasi');
+    const guestMode = flag(f, 'guest_order');
     const s = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["db"])();
     const back = admin ? '/admin/reservasi' : '/reservasi';
+    if (admin) {
+        await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireAdmin"])();
+    } else if (guestMode) {
+        const gName = str(f, 'guest_name');
+        const gPhone = str(f, 'guest_phone');
+        const gEmail = str(f, 'guest_email');
+        const gNotes = str(f, 'notes');
+        if (gName.length < 2 || gPhone.replace(/\D/g, '').length < 8 || gNotes.length < 5) {
+            done(back, 'Lengkapi Nama Pemesan, No. WhatsApp aktif, dan Keterangan Pemesanan (minimal 5 karakter).');
+        }
+        const { data, error } = await s.rpc('create_guest_booking', {
+            p_fleet: str(f, 'fleet'),
+            p_package: str(f, 'package'),
+            p_start: date(f, 'start'),
+            p_end: date(f, 'end'),
+            p_destination: str(f, 'destination'),
+            p_pickup: str(f, 'pickup'),
+            p_passengers: n(f, 'passengers'),
+            p_notes: gNotes,
+            p_addons: f.getAll('addons').map(String),
+            p_guest_name: gName,
+            p_guest_phone: gPhone,
+            p_guest_email: gEmail
+        });
+        if (error || !data) {
+            const msg = error?.message?.includes('create_guest_booking') ? 'Fitur pemesanan tanpa login belum aktif di database. Jalankan migrasi 004_guest_booking.sql di Supabase SQL Editor.' : error?.message || 'Pemesanan gagal. Periksa tanggal, kapasitas armada, dan kelengkapan keterangan.';
+            done(back, msg);
+        }
+        const info = data;
+        const qs = new URLSearchParams({
+            kode: String(info.code || ''),
+            nama: gName,
+            wa: gPhone.replace(/\D/g, ''),
+            armada: String(info.fleet || ''),
+            paket: String(info.package || ''),
+            total: String(info.total || 0),
+            dp: String(info.dp || 0),
+            status: String(info.status || '')
+        });
+        (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$cache$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["revalidatePath"])('/', 'layout');
+        (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/reservasi/berhasil?' + qs.toString());
+    } else {
+        await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireUser"])('/reservasi');
+    }
     const { data, error } = await s.rpc('create_booking', {
         p_fleet: str(f, 'fleet'),
         p_package: str(f, 'package'),
@@ -321,6 +364,69 @@ async function adminAction(f) {
         ]));
         check(error, '/admin/media', 'Gagal menghapus file media.');
         done('/admin/media', 'File media berhasil dihapus.');
+    } else if (mode === 'user_create') {
+        const email = str(f, 'email').toLowerCase();
+        const password = str(f, 'password');
+        const name = str(f, 'name');
+        let phone = str(f, 'phone').replace(/\D/g, '');
+        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+        const role = str(f, 'role') === 'admin' ? 'admin' : 'customer';
+        if (!email || !email.includes('@')) done('/admin/pengguna', 'Alamat email tidak valid.');
+        if (password.length < 8) done('/admin/pengguna', 'Kata sandi minimal 8 karakter.');
+        if (!name) done('/admin/pengguna', 'Nama lengkap pengguna wajib diisi.');
+        const res = await s.rpc('admin_create_user', {
+            p_email: email,
+            p_password: password,
+            p_name: name,
+            p_phone: phone,
+            p_role: role
+        });
+        if (res.error) {
+            const msg = String(res.error.message || '');
+            if (msg.includes('admin_create_user') || msg.includes('schema cache')) {
+                done('/admin/pengguna', 'Fitur tambah pengguna memerlukan migrasi 005_admin_user_management.sql dijalankan di Supabase SQL Editor.');
+            }
+            done('/admin/pengguna', msg || 'Gagal menambahkan pengguna baru.');
+        }
+        done('/admin/pengguna', `Pengguna ${name} (${role === 'admin' ? 'Admin' : 'Pelanggan'}) berhasil ditambahkan.`);
+    } else if (mode === 'user_update') {
+        const name = str(f, 'name');
+        let phone = str(f, 'phone').replace(/\D/g, '');
+        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+        const role = str(f, 'role') === 'admin' ? 'admin' : 'customer';
+        const password = str(f, 'password');
+        if (!id) done('/admin/pengguna', 'ID pengguna tidak ditemukan.');
+        if (!name) done('/admin/pengguna', 'Nama lengkap wajib diisi.');
+        if (password && password.length < 8) done('/admin/pengguna', 'Kata sandi baru minimal 8 karakter.');
+        const res = await s.rpc('admin_update_user', {
+            p_id: id,
+            p_name: name,
+            p_phone: phone,
+            p_role: role,
+            p_password: password
+        });
+        if (res.error) {
+            const msg = String(res.error.message || '');
+            if (msg.includes('admin_update_user') || msg.includes('schema cache')) {
+                done('/admin/pengguna', 'Jalankan migrasi 005_admin_user_management.sql di Supabase SQL Editor untuk mengaktifkan edit pengguna.');
+            }
+            done('/admin/pengguna', msg || 'Gagal memperbarui data pengguna.');
+        }
+        done('/admin/pengguna', `Data pengguna ${name} berhasil diperbarui.`);
+    } else if (mode === 'user_delete') {
+        if (!id) done('/admin/pengguna', 'ID pengguna tidak ditemukan.');
+        if (id === me.user.id) done('/admin/pengguna', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
+        const res = await s.rpc('admin_delete_user', {
+            p_id: id
+        });
+        if (res.error) {
+            const msg = String(res.error.message || '');
+            if (msg.includes('admin_delete_user') || msg.includes('schema cache')) {
+                done('/admin/pengguna', 'Jalankan migrasi 005_admin_user_management.sql di Supabase SQL Editor untuk mengaktifkan hapus pengguna.');
+            }
+            done('/admin/pengguna', msg || 'Pengguna tidak dapat dihapus.');
+        }
+        done('/admin/pengguna', 'Akun pengguna berhasil dihapus secara permanen.');
     } else if (mode === 'offer') {
         ({ error } = await s.rpc('offer_booking', {
             p_id: id,
@@ -414,6 +520,8 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$supabase$2
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$headers$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/headers.js [app-rsc] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$api$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__$3c$locals$3e$__ = __turbopack_context__.i("[project]/node_modules/next/dist/api/navigation.react-server.js [app-rsc] (ecmascript) <locals>");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/client/components/navigation.react-server.js [app-rsc] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$rsc$2f$react$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/rsc/react.js [app-rsc] (ecmascript)");
+;
 ;
 ;
 ;
@@ -431,7 +539,7 @@ async function db() {
         }
     });
 }
-async function identity() {
+const identity = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$rsc$2f$react$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["cache"])(async ()=>{
     if (!configured()) //TURBOPACK unreachable
     ;
     const s = await db();
@@ -442,7 +550,7 @@ async function identity() {
         user,
         profile
     };
-}
+});
 async function requireUser(next = '/akun') {
     const a = await identity();
     if (!a) (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/masuk?next=' + encodeURIComponent(next));
@@ -453,7 +561,7 @@ async function requireAdmin() {
     if (a.profile?.role !== 'admin') (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/akun?pesan=Akses+admin+ditolak');
     return a;
 }
-async function rows(table, order = 'created_at') {
+const rows = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$rsc$2f$react$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["cache"])(async (table, order = 'created_at')=>{
     if (!configured()) //TURBOPACK unreachable
     ;
     const s = await db();
@@ -462,7 +570,7 @@ async function rows(table, order = 'created_at') {
     }).limit(200);
     if (error) throw new Error('Gagal membaca data: ' + table);
     return data || [];
-}
+});
 const rupiah = (n)=>new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',

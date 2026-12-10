@@ -1,83 +1,180 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { TestimonialItem } from '../../lib/showcase';
 
 export default function TestimonialCarousel({ items }: { items: TestimonialItem[] }) {
   const [active, setActive] = useState(0);
+  const [prevActive, setPrevActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const touchStartX = useRef<number | null>(null);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const pointerStartX = useRef<number | null>(null);
+  const pointerStartY = useRef<number | null>(null);
+  const pointerLocked = useRef<'x' | 'y' | null>(null);
+  const draggedEnough = useRef(false);
+  const wheelLock = useRef<number>(0);
+  const wheelAccum = useRef<number>(0);
+
   const total = items.length;
 
+  function goTo(targetIdx: number) {
+    setActive((cur) => {
+      const normalized = ((targetIdx % total) + total) % total;
+      if (normalized === cur) return cur;
+      setPrevActive(cur);
+      return normalized;
+    });
+  }
+
+  const prev = () => goTo(active - 1);
+  const next = () => goTo(active + 1);
+
   useEffect(() => {
-    if (paused || total <= 1) return;
+    if (paused || isDragging || total <= 1) return;
     const t = window.setInterval(() => {
-      setActive((i) => (i + 1) % total);
-    }, 4600);
+      setActive((cur) => {
+        setPrevActive(cur);
+        return (cur + 1) % total;
+      });
+    }, 4800);
     return () => window.clearInterval(t);
-  }, [paused, total]);
+  }, [paused, isDragging, total]);
 
   if (!total) return null;
 
-  const prev = () => setActive((i) => (i - 1 + total) % total);
-  const next = () => setActive((i) => (i + 1) % total);
+  function getOffset(idx: number, center: number) {
+    if (total === 1) return 0;
+    if (total === 2) return idx === center ? 0 : 1;
+    let diff = (idx - center + total) % total;
+    if (diff > total / 2) diff -= total;
+    return diff;
+  }
 
-  const prevIdx = (active - 1 + total) % total;
-  const nextIdx = (active + 1) % total;
+  function startDrag(x: number, y: number) {
+    pointerStartX.current = x;
+    pointerStartY.current = y;
+    pointerLocked.current = null;
+    draggedEnough.current = false;
+    setIsDragging(true);
+  }
 
-  const visibleSlots =
-    total === 1
-      ? [{ item: items[0], idx: 0, pos: 'center' as const }]
-      : total === 2
-      ? [
-          { item: items[active], idx: active, pos: 'center' as const },
-          { item: items[nextIdx], idx: nextIdx, pos: 'right' as const },
-        ]
-      : [
-          { item: items[prevIdx], idx: prevIdx, pos: 'left' as const },
-          { item: items[active], idx: active, pos: 'center' as const },
-          { item: items[nextIdx], idx: nextIdx, pos: 'right' as const },
-        ];
+  function moveDrag(x: number, y: number) {
+    if (pointerStartX.current === null || pointerStartY.current === null) return;
+    const dx = x - pointerStartX.current;
+    const dy = y - pointerStartY.current;
+    if (!pointerLocked.current && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      pointerLocked.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+    }
+    if (pointerLocked.current === 'x') {
+      if (Math.abs(dx) > 10) draggedEnough.current = true;
+      const clamped = Math.max(-220, Math.min(220, dx));
+      setDragX(clamped);
+    }
+  }
+
+  function endDrag() {
+    if (pointerStartX.current === null) return;
+    const finalDx = dragX;
+    pointerStartX.current = null;
+    pointerStartY.current = null;
+    pointerLocked.current = null;
+    setIsDragging(false);
+    setDragX(0);
+    if (finalDx <= -48) next();
+    else if (finalDx >= 48) prev();
+  }
+
+  const dragRot = Math.max(-18, Math.min(18, (dragX / 160) * 14));
+  const stageStyle = {
+    '--drag-x': `${dragX}px`,
+    '--drag-rot': `${dragRot}deg`,
+  } as CSSProperties;
 
   return (
     <div
       className="testi-carousel"
       onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onTouchStart={(e) => {
-        touchStartX.current = e.touches[0]?.clientX ?? null;
+      onMouseLeave={() => {
+        setPaused(false);
+        if (isDragging) endDrag();
       }}
-      onTouchEnd={(e) => {
-        if (touchStartX.current === null) return;
-        const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
-        const delta = endX - touchStartX.current;
-        touchStartX.current = null;
-        if (delta > 45) prev();
-        else if (delta < -45) next();
+      onWheel={(e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 4) {
+          const now = Date.now();
+          if (now - wheelLock.current < 560) return;
+          wheelAccum.current += e.deltaX;
+          if (Math.abs(wheelAccum.current) >= 34) {
+            wheelLock.current = now;
+            const dir = wheelAccum.current > 0 ? 1 : -1;
+            wheelAccum.current = 0;
+            if (dir > 0) next();
+            else prev();
+          }
+        }
       }}
     >
-      <div className="testi-stage">
-        {visibleSlots.map(({ item, idx, pos }) => (
-          <article
-            key={`${item.author}-${idx}-${pos}`}
-            className={`testi-slide-card is-${pos}`}
-            onClick={() => {
-              if (pos !== 'center') setActive(idx);
-            }}
-          >
-            <div className="testimonial-head">
-              <img src={item.avatar} alt={item.author} className="testimonial-avatar" loading="lazy" />
-              <div className="testimonial-author">
-                <strong>{item.author}</strong>
-                <span>{item.role}</span>
+      <div
+        className={`testi-stage ${isDragging ? 'is-dragging' : ''}`}
+        style={stageStyle}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          startDrag(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (!isDragging) return;
+          moveDrag(e.clientX, e.clientY);
+        }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        {items.map((item, idx) => {
+          const diff = getOffset(idx, active);
+          const prevDiff = getOffset(idx, prevActive);
+          const isWrapping = Math.abs(diff - prevDiff) > 1;
+
+          const posClass =
+            diff === 0
+              ? 'is-center'
+              : diff === -1
+              ? 'is-left'
+              : diff === 1
+              ? 'is-right'
+              : diff < -1
+              ? 'is-far-left'
+              : 'is-far-right';
+
+          return (
+            <article
+              key={`${item.author}-${idx}`}
+              className={`testi-slide-card ${posClass} ${isWrapping ? 'is-wrapping' : ''}`}
+              aria-hidden={diff !== 0}
+              onClick={() => {
+                if (draggedEnough.current) return;
+                if (diff !== 0) goTo(idx);
+              }}
+            >
+              <div className="testimonial-head">
+                <img
+                  src={item.avatar}
+                  alt={item.author}
+                  className="testimonial-avatar"
+                  loading="lazy"
+                  draggable={false}
+                />
+                <div className="testimonial-author">
+                  <strong>{item.author}</strong>
+                  <span>{item.role}</span>
+                </div>
               </div>
-            </div>
-            <div className="testimonial-stars" aria-label="5 dari 5 bintang">
-              ★★★★★
-            </div>
-            <blockquote>“{item.quote}”</blockquote>
-            <span className="testimonial-trip">✦ {item.trip}</span>
-          </article>
-        ))}
+              <div className="testimonial-stars" aria-label="5 dari 5 bintang">
+                ★★★★★
+              </div>
+              <blockquote>“{item.quote}”</blockquote>
+              <span className="testimonial-trip">✦ {item.trip}</span>
+            </article>
+          );
+        })}
       </div>
 
       {total > 1 && (
@@ -97,7 +194,7 @@ export default function TestimonialCarousel({ items }: { items: TestimonialItem[
                 aria-selected={i === active}
                 aria-label={`Testimoni ${i + 1}: ${t.author}`}
                 className={`testi-dot ${i === active ? 'active' : ''}`}
-                onClick={() => setActive(i)}
+                onClick={() => goTo(i)}
               />
             ))}
           </div>

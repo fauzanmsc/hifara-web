@@ -314,7 +314,7 @@ export const showcaseAddons: ShowcaseAddon[] = [
       'Galeri digital siap unduh & cetak berkualitas studio',
       'Pendampingan penuh sesuai itinerary perjalanan',
     ],
-    image: '/images/chauffeur-corporate.jpg',
+    image: '/images/addon-photography.jpg',
   },
   {
     id: 'videografi-sinematik',
@@ -328,7 +328,7 @@ export const showcaseAddons: ShowcaseAddon[] = [
       'Versi vertikal 9:16 siap unggah Instagram & TikTok',
       'Stabilizer gimbal, audio jernih & musik berlisensi',
     ],
-    image: '/images/hiace-executive.jpg',
+    image: '/images/addon-videography.jpg',
   },
   {
     id: 'dokumentasi-drone-4k',
@@ -342,7 +342,7 @@ export const showcaseAddons: ShowcaseAddon[] = [
       'Footage udara 4K ultra-stabil & sinematik',
       'File raw + klip highlight teredit (menyesuaikan cuaca & izin)',
     ],
-    image: '/images/hiace-premio-vip.jpg',
+    image: '/images/addon-drone.svg',
   },
   {
     id: 'paket-dokumentasi-lengkap',
@@ -356,7 +356,7 @@ export const showcaseAddons: ShowcaseAddon[] = [
       'Same-day teaser 30 detik untuk media sosial',
       'Lebih hemat dibanding pemesanan terpisah',
     ],
-    image: '/images/hero-alphard.jpg',
+    image: '/images/addon-allin-crew.svg',
   },
 ];
 

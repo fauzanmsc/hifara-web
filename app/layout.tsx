@@ -1,6 +1,13 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import TopProgressBar from './components/TopProgressBar';
+import FullscreenButton from './components/FullscreenButton';
 import './style.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   title: {
@@ -25,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <TopProgressBar />
         {children}
+        <FullscreenButton />
       </body>
     </html>
   );

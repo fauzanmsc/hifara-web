@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060d1b"/>
+      <stop offset="50%" stop-color="#0f203d"/>
+      <stop offset="100%" stop-color="#1a1812"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#f0cf70" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#060d1b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fae29c"/>
+      <stop offset="100%" stop-color="#c38e02"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+  <!-- Subtle Grid -->
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+    <line x1="0" y1="180" x2="1280" y2="180"/><line x1="0" y1="360" x2="1280" y2="360"/><line x1="0" y1="540" x2="1280" y2="540"/>
+    <line x1="320" y1="0" x2="320" y2="720"/><line x1="640" y1="0" x2="640" y2="720"/><line x1="960" y1="0" x2="960" y2="720"/>
+  </g>
+  <!-- 3 Connected Glass Production Modules -->
+  <line x1="390" y1="340" x2="520" y2="340" stroke="url(#g)" stroke-width="2" stroke-dasharray="6 6"/>
+  <line x1="760" y1="340" x2="890" y2="340" stroke="url(#g)" stroke-width="2" stroke-dasharray="6 6"/>
+  <!-- Left Card: Photo -->
+  <rect x="130" y="210" width="260" height="260" rx="28" fill="#ffffff" fill-opacity="0.06" stroke="#f0cf70" stroke-opacity="0.35" stroke-width="1.8"/>
+  <g transform="translate(260 315)" stroke="#f0cf70" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-46" y="-26" width="92" height="62" rx="14" fill="#0b1628"/>
+    <path d="M-20 -26 L-12 -40 H12 L20 -26"/>
+    <circle cx="0" cy="6" r="18" fill="#14294a"/>
+    <circle cx="28" cy="-12" r="3" fill="#f0cf70"/>
+  </g>
+  <text x="260" y="424" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="22" font-weight="700">Fotografi</text>
+  <!-- Center Card: Cinema Video (Highlighted) -->
+  <rect x="500" y="175" width="280" height="330" rx="32" fill="#f0cf70" fill-opacity="0.11" stroke="url(#g)" stroke-width="2.6"/>
+  <g transform="translate(640 310)" stroke="#fae29c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-52" y="-32" width="76" height="64" rx="14" fill="#0b1628"/>
+    <polygon points="24,-14 56,-30 56,30 24,14" fill="#14294a"/>
+    <circle cx="-16" cy="0" r="12" fill="#14294a"/>
+  </g>
+  <text x="640" y="428" text-anchor="middle" fill="#fae29c" font-family="system-ui,sans-serif" font-size="24" font-weight="800">Video &amp; Reels 4K</text>
+  <text x="640" y="458" text-anchor="middle" fill="#cbd5e4" font-family="system-ui,sans-serif" font-size="14" font-weight="600">FULL CREW BUNDLING</text>
+  <!-- Right Card: Drone -->
+  <rect x="890" y="210" width="260" height="260" rx="28" fill="#ffffff" fill-opacity="0.06" stroke="#f0cf70" stroke-opacity="0.35" stroke-width="1.8"/>
+  <g transform="translate(1020 315)" stroke="#f0cf70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="-46" y1="-16" x2="46" y2="-16"/>
+    <ellipse cx="-42" cy="-24" rx="22" ry="6" fill="#f0cf70" fill-opacity="0.2"/>
+    <ellipse cx="42" cy="-24" rx="22" ry="6" fill="#f0cf70" fill-opacity="0.2"/>
+    <rect x="-24" y="-12" width="48" height="24" rx="8" fill="#0b1628"/>
+    <circle cx="0" cy="22" r="11" fill="#14294a"/>
+  </g>
+  <text x="1020" y="424" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="22" font-weight="700">Aerial Drone 4K</text>
+  <!-- Bottom Pill -->
+  <rect x="440" y="566" width="400" height="50" rx="25" fill="#ffffff" fill-opacity="0.07" stroke="#f0cf70" stroke-opacity="0.4"/>
+  <text x="640" y="597" text-anchor="middle" fill="#f0cf70" font-family="system-ui,sans-serif" font-size="16" font-weight="700" letter-spacing="2">ALL-IN CREATIVE CREW · HIFARA</text>
+</svg>

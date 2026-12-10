@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071021"/>
+      <stop offset="52%" stop-color="#13294b"/>
+      <stop offset="100%" stop-color="#2c2419"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="54%" r="42%">
+      <stop offset="0%" stop-color="#f7d77e" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#c9a24b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#071021" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="450" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#193357"/>
+      <stop offset="100%" stop-color="#070e1b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fae29c"/>
+      <stop offset="100%" stop-color="#b88924"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect width="1280" height="720" fill="url(#sun)"/>
+  <!-- Lake Toba Highlands Silhouette -->
+  <path d="M0 460 Q220 340 430 415 T860 390 T1280 430 L1280 720 L0 720 Z" fill="#0d1b33"/>
+  <path d="M0 505 Q320 430 640 475 T1280 465 L1280 720 L0 720 Z" fill="url(#lake)"/>
+  <path d="M220 580 Q640 520 1060 590" stroke="#f0cf70" stroke-opacity="0.22" stroke-width="2" fill="none"/>
+  <path d="M360 630 Q640 595 920 635" stroke="#f0cf70" stroke-opacity="0.16" stroke-width="1.5" fill="none"/>
+  <!-- 4K Cinema Viewfinder Frame -->
+  <g stroke="#f0cf70" stroke-opacity="0.65" stroke-width="2.5">
+    <path d="M64 112 V64 H112"/><path d="M1216 112 V64 H1168"/>
+    <path d="M64 608 V656 H112"/><path d="M1216 608 V656 H1168"/>
+  </g>
+  <circle cx="110" cy="108" r="7" fill="#ef4444"/>
+  <text x="128" y="114" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="18" font-weight="700" letter-spacing="2">REC · 4K 60FPS</text>
+  <text x="1030" y="114" fill="#f0cf70" font-family="system-ui,sans-serif" font-size="16" font-weight="600" letter-spacing="1.5">ALT 120M · TOBA</text>
+  <!-- Sleek Cinema Drone Illustration -->
+  <g transform="translate(640 300)">
+    <!-- Propeller Motion Blur Discs -->
+    <ellipse cx="-200" cy="-34" rx="88" ry="12" fill="#f0cf70" fill-opacity="0.22" stroke="#f0cf70" stroke-opacity="0.55" stroke-width="1.5"/>
+    <ellipse cx="200" cy="-34" rx="88" ry="12" fill="#f0cf70" fill-opacity="0.22" stroke="#f0cf70" stroke-opacity="0.55" stroke-width="1.5"/>
+    <ellipse cx="-145" cy="-64" rx="64" ry="9" fill="#93c5fd" fill-opacity="0.16" stroke="#93c5fd" stroke-opacity="0.4" stroke-width="1.2"/>
+    <ellipse cx="145" cy="-64" rx="64" ry="9" fill="#93c5fd" fill-opacity="0.16" stroke="#93c5fd" stroke-opacity="0.4" stroke-width="1.2"/>
+    <!-- Arms -->
+    <path d="M-76 6 L-198 -22 L-198 -32 L-72 -12 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+    <path d="M76 6 L198 -22 L198 -32 L72 -12 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+    <path d="M-58 -14 L-145 -56 L-145 -64 L-50 -24 Z" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+    <path d="M58 -14 L145 -56 L145 -64 L50 -24 Z" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+    <!-- Motors -->
+    <rect x="-208" y="-38" width="20" height="22" rx="4" fill="#334155" stroke="#f0cf70" stroke-width="1.2"/>
+    <rect x="188" y="-38" width="20" height="22" rx="4" fill="#334155" stroke="#f0cf70" stroke-width="1.2"/>
+    <!-- Central Fuselage -->
+    <path d="M-84 -16 C-62 -44 62 -44 84 -16 L70 20 C42 32 -42 32 -70 20 Z" fill="#1e293b" stroke="url(#gold)" stroke-width="2.5"/>
+    <path d="M-48 -14 H48" stroke="#f0cf70" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+    <!-- Gimbal Camera -->
+    <rect x="-26" y="22" width="52" height="36" rx="10" fill="#091221" stroke="#f0cf70" stroke-width="2"/>
+    <circle cx="0" cy="40" r="13" fill="#1e3a5f" stroke="#fae29c" stroke-width="2"/>
+    <circle cx="0" cy="40" r="6" fill="#060c18"/>
+    <circle cx="4" cy="36" r="2.2" fill="#ffffff" fill-opacity="0.85"/>
+    <!-- Status LEDs -->
+    <circle cx="-198" cy="-14" r="4" fill="#22c55e"/>
+    <circle cx="198" cy="-14" r="4" fill="#22c55e"/>
+  </g>
+</svg>

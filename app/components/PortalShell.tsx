@@ -4,12 +4,30 @@ import { useEffect, useMemo, useState } from 'react';
 import AlertModal from './AlertModal';
 
 export type PortalAlertItem = {
+  id?: string;
   title: string;
   desc: string;
   href: string;
   count?: number;
   tone?: 'gold' | 'blue' | 'red' | 'green';
+  category?: 'booking' | 'action';
+  orderStatus?: string;
+  statusLabel?: string;
+  timeLabel?: string;
+  isNew?: boolean;
+  badgeText?: string;
 };
+
+const NOTIF_FILTERS = [
+  { key: 'all', label: 'Semua' },
+  { key: 'new', label: 'Baru / Perlu Aksi' },
+  { key: 'menunggu_dp', label: 'Menunggu DP' },
+  { key: 'menunggu_verifikasi', label: 'Verifikasi Bayar' },
+  { key: 'penawaran', label: 'Penawaran' },
+  { key: 'aktif', label: 'Terkonfirmasi / Jalan' },
+  { key: 'selesai', label: 'Selesai' },
+  { key: 'batal', label: 'Batal / Minta Batal' },
+];
 
 type NavSubItem = {
   slug: string;
@@ -200,7 +218,9 @@ export default function PortalShell({
   });
   const [search, setSearch] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifFilter, setNotifFilter] = useState('all');
   const [profileOpen, setProfileOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   useEffect(() => {
     setOpenGroups((prev) => ({ ...prev, [activeGroupId]: true }));
@@ -245,7 +265,33 @@ export default function PortalShell({
   }, [search, allItems]);
 
   const resolvedAvatar = userAvatar || (admin ? '/images/avatar-admin.jpg' : '');
-  const totalBadge = alerts.reduce((sum, a) => sum + (a.count ?? 1), 0);
+  const totalBadge = useMemo(() => {
+    if (!admin) return alerts.reduce((sum, a) => sum + (a.count ?? 1), 0);
+    return alerts.reduce((sum, a) => {
+      if (a.category === 'action') return sum + (a.count ?? 1);
+      if (a.isNew) return sum + 1;
+      return sum;
+    }, 0);
+  }, [alerts, admin]);
+
+  const matchesNotifFilter = (a: PortalAlertItem, key: string) => {
+    if (key === 'all') return true;
+    const st = a.orderStatus || '';
+    if (key === 'new') return !!a.isNew || a.category === 'action';
+    if (key === 'menunggu_dp') return st === 'menunggu_dp';
+    if (key === 'menunggu_verifikasi') return st === 'menunggu_verifikasi';
+    if (key === 'penawaran') return st === 'menunggu_penawaran' || st === 'penawaran_tersedia';
+    if (key === 'aktif') return st === 'terkonfirmasi' || st === 'berlangsung';
+    if (key === 'selesai') return st === 'selesai';
+    if (key === 'batal') return st === 'dibatalkan' || st === 'kedaluwarsa' || st === 'minta_batal';
+    return true;
+  };
+
+  const filteredAlerts = useMemo(
+    () => (admin ? alerts.filter((a) => matchesNotifFilter(a, notifFilter)) : alerts),
+    [alerts, admin, notifFilter]
+  );
+
   const initials = (userName || 'HF')
     .split(/\s+/)
     .slice(0, 2)
@@ -273,19 +319,6 @@ export default function PortalShell({
               <img src="/hifara-light.svg" alt="HIFARA" className="dash-brand-img" />
             )}
           </Link>
-          {!collapsed && (
-            <button
-              type="button"
-              className="dash-collapse-btn"
-              onClick={toggleCollapse}
-              title="Perkecil menu sidebar"
-              aria-label="Perkecil menu sidebar"
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-          )}
         </div>
 
         <div className="dash-nav-scroll">
@@ -468,7 +501,21 @@ export default function PortalShell({
               )}
             </div>
 
-            <div className="dash-topbar-logout">{logoutSlot}</div>
+            <div className="dash-topbar-logout">
+              <button
+                type="button"
+                className="btn danger-soft"
+                onClick={() => setConfirmLogout(true)}
+                title="Keluar dari akun"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>Keluar</span>
+              </button>
+            </div>
           </div>
         </header>
 
@@ -487,6 +534,43 @@ export default function PortalShell({
         </footer>
       </div>
 
+      {confirmLogout && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dash-logout-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmLogout(false);
+          }}
+        >
+          <div className="modal-card modal-alert tone-warning">
+            <div className="modal-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </div>
+            <h3 id="dash-logout-title">Yakin Ingin Keluar?</h3>
+            <p className="modal-text">
+              Sesi {admin ? 'Panel Pengelola' : 'Portal Pelanggan'} Anda akan diakhiri dan Anda
+              akan kembali ke halaman beranda HIFARA.
+            </p>
+            <div className="modal-actions modal-actions-row">
+              <button
+                type="button"
+                className="btn light"
+                onClick={() => setConfirmLogout(false)}
+              >
+                Batal
+              </button>
+              <div className="logout-confirm-slot">{logoutSlot}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {notifOpen && (
         <div
           className="modal-backdrop"
@@ -504,31 +588,89 @@ export default function PortalShell({
               aria-label="Tutup notifikasi"
               onClick={() => setNotifOpen(false)}
             >
-              ×
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
-            <span className="eyebrow">Pusat Notifikasi</span>
-            <h3 id="dash-notif-title">Perlu Perhatian &amp; Aktivitas</h3>
-            {alerts.length ? (
+            <span className="eyebrow">Pusat Notifikasi {admin ? 'Admin' : 'Pelanggan'}</span>
+            <h3 id="dash-notif-title">
+              {admin ? 'Booking Masuk & Antrean Status Order' : 'Perlu Perhatian & Aktivitas'}
+            </h3>
+
+            {admin && alerts.length > 0 && (
+              <div className="notif-filter-bar" role="tablist" aria-label="Filter notifikasi berdasarkan status order">
+                {NOTIF_FILTERS.map((f) => {
+                  const cnt = alerts.filter((a) => matchesNotifFilter(a, f.key)).length;
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={notifFilter === f.key}
+                      className={`notif-filter-pill ${notifFilter === f.key ? 'active' : ''}`}
+                      onClick={() => setNotifFilter(f.key)}
+                    >
+                      <span>{f.label}</span>
+                      <span className="notif-filter-cnt">{cnt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {filteredAlerts.length ? (
               <div className="notif-list">
-                {alerts.map((a, i) => (
+                {filteredAlerts.map((a, i) => (
                   <Link
-                    key={a.title + i}
+                    key={(a.id || a.title) + i}
                     href={a.href}
                     className={`notif-row tone-${a.tone || 'gold'}`}
                     onClick={() => setNotifOpen(false)}
                   >
-                    <div>
-                      <strong>{a.title}</strong>
+                    <div className="notif-row-main">
+                      <div className="notif-row-head">
+                        <strong>{a.title}</strong>
+                        {a.isNew && <span className="notif-new-dot">Baru</span>}
+                        {a.badgeText && <span className="notif-guest-tag">{a.badgeText}</span>}
+                      </div>
                       <p>{a.desc}</p>
+                      {(a.statusLabel || a.timeLabel) && (
+                        <div className="notif-row-meta">
+                          {a.statusLabel && (
+                            <span className={`notif-status-tag tone-${a.tone || 'gold'}`}>
+                              {a.statusLabel}
+                            </span>
+                          )}
+                          {a.timeLabel && <small>{a.timeLabel}</small>}
+                        </div>
+                      )}
                     </div>
-                    {a.count !== undefined && <span className="notif-count">{a.count}</span>}
+                    {a.count !== undefined ? (
+                      <span className="notif-count">{a.count}</span>
+                    ) : (
+                      <span className="notif-go" aria-hidden="true">→</span>
+                    )}
                   </Link>
                 ))}
               </div>
             ) : (
-              <p className="modal-text">Semua antrean sudah ditangani. Tidak ada notifikasi baru saat ini.</p>
+              <p className="modal-text">
+                {alerts.length
+                  ? 'Tidak ada notifikasi order pada filter status ini.'
+                  : 'Semua antrean sudah ditangani. Tidak ada notifikasi baru saat ini.'}
+              </p>
             )}
-            <div className="modal-actions">
+            <div className="modal-actions modal-actions-row">
+              {admin && (
+                <Link
+                  href="/admin/reservasi"
+                  className="btn light"
+                  onClick={() => setNotifOpen(false)}
+                >
+                  Semua Reservasi →
+                </Link>
+              )}
               <button type="button" className="btn gold" onClick={() => setNotifOpen(false)}>
                 Tutup
               </button>

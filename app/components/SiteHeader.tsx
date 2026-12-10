@@ -3,18 +3,96 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-const navLinks = [
-  ['/', 'Beranda'],
-  ['/armada', 'Armada'],
-  ['/paket-rental', 'Paket'],
-  ['/dokumentasi', 'Layanan'],
-  ['/korporat', 'Korporat'],
-  ['/galeri', 'Galeri'],
-  ['/tentang-kami', 'Tentang'],
-  ['/kontak', 'Kontak'],
+type NavEntry = {
+  href: string;
+  label: string;
+  icon: 'home' | 'car' | 'package' | 'camera' | 'briefcase' | 'gallery' | 'info' | 'phone' | 'faq';
+};
+
+const navEntries: NavEntry[] = [
+  { href: '/', label: 'Beranda', icon: 'home' },
+  { href: '/armada', label: 'Armada', icon: 'car' },
+  { href: '/paket-rental', label: 'Paket', icon: 'package' },
+  { href: '/dokumentasi', label: 'Layanan', icon: 'camera' },
+  { href: '/perusahaan', label: 'Korporat', icon: 'briefcase' },
+  { href: '/galeri', label: 'Galeri', icon: 'gallery' },
+  { href: '/tentang-kami', label: 'Tentang', icon: 'info' },
+  { href: '/kontak', label: 'Kontak', icon: 'phone' },
 ];
 
-const mobileExtraLinks = [['/faq', 'FAQ']];
+const mobileGridEntries: NavEntry[] = [
+  ...navEntries,
+  { href: '/faq', label: 'FAQ', icon: 'faq' },
+];
+
+function NavTileIcon({ name }: { name: NavEntry['icon'] }) {
+  switch (name) {
+    case 'home':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" />
+        </svg>
+      );
+    case 'car':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 17h14l1-5-2.5-5h-11L4 12z" />
+          <circle cx="7.5" cy="17.5" r="1.5" />
+          <circle cx="16.5" cy="17.5" r="1.5" />
+        </svg>
+      );
+    case 'package':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+          <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" />
+        </svg>
+      );
+    case 'camera':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+      );
+    case 'briefcase':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+        </svg>
+      );
+    case 'gallery':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="m21 15-5-5L5 21" />
+        </svg>
+      );
+    case 'info':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4M12 8h.01" />
+        </svg>
+      );
+    case 'phone':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+      );
+    default:
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      );
+  }
+}
 
 export default function SiteHeader({
   loggedIn,
@@ -49,7 +127,6 @@ export default function SiteHeader({
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  const navMapped = navLinks.map(([h, t]) => [h === '/korporat' ? '/perusahaan' : h, t] as const);
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
 
@@ -80,13 +157,13 @@ export default function SiteHeader({
           </Link>
 
           <nav className="nav" aria-label="Menu utama">
-            {navMapped.map(([href, label]) => (
+            {navEntries.map((item) => (
               <Link
-                key={href}
-                href={href}
-                className={`nav-item ${isActive(href) ? 'active' : ''}`}
+                key={item.href}
+                href={item.href}
+                className={`nav-item ${isActive(item.href) ? 'active' : ''}`}
               >
-                <span>{label}</span>
+                <span>{item.label}</span>
               </Link>
             ))}
           </nav>
@@ -138,44 +215,61 @@ export default function SiteHeader({
           className="modal-backdrop mobile-menu-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="Navigasi seluler"
+          aria-label="Menu navigasi cepat"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMenuOpen(false);
           }}
         >
-          <div className="mobile-menu-card">
+          <div className="mobile-menu-card mobile-grid-popup">
+            <div className="mobile-popup-glow" aria-hidden="true" />
             <div className="mobile-menu-head">
-              <img className="brand-logo" src="/hifara-light.svg" alt="HIFARA" />
+              <div className="mobile-head-brand">
+                <img className="brand-logo" src="/hifara-light.svg" alt="HIFARA" />
+                <span className="mobile-live-tag">
+                  <span className="wa-status-pulse" /> Medan · 24/7
+                </span>
+              </div>
               <button
                 type="button"
                 className="modal-close"
                 aria-label="Tutup menu"
                 onClick={() => setMenuOpen(false)}
               >
-                ×
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
-            <nav className="mobile-menu-links">
-              {[...navMapped, ...mobileExtraLinks].map(([href, label]) => (
+
+            <div className="mobile-grid-caption">Navigasi Utama</div>
+
+            <nav className="mobile-grid-menu" aria-label="Menu grid">
+              {mobileGridEntries.map((item, idx) => (
                 <Link
-                  key={href}
-                  href={href}
-                  className={isActive(href) ? 'active' : ''}
+                  key={item.href}
+                  href={item.href}
+                  style={{ animationDelay: `${idx * 28}ms` }}
+                  className={`mobile-grid-tile ${isActive(item.href) ? 'active' : ''}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {label}
+                  <span className="mobile-tile-icon" aria-hidden="true">
+                    <NavTileIcon name={item.icon} />
+                  </span>
+                  <span className="mobile-tile-label">{item.label}</span>
                 </Link>
               ))}
             </nav>
-            <div className="mobile-menu-foot">
-              <Link href="/reservasi" className="btn gold" onClick={() => setMenuOpen(false)}>
+
+            <div className="mobile-drawer-foot mobile-popup-foot">
+              <Link href="/reservasi" className="btn gold btn-shine" onClick={() => setMenuOpen(false)}>
                 Pesan Sekarang
               </Link>
               <Link href={accountHref} className="btn outline" onClick={() => setMenuOpen(false)}>
                 {loggedIn
                   ? isAdmin
-                    ? 'Buka Dashboard Admin'
-                    : 'Buka Dashboard Saya'
+                    ? 'Dashboard Admin'
+                    : 'Dashboard Saya'
                   : 'Masuk / Daftar'}
               </Link>
             </div>

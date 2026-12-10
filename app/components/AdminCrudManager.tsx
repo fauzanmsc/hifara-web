@@ -12,6 +12,31 @@ const formatIDR = (n: unknown) =>
     maximumFractionDigits: 0,
   }).format(Number(n) || 0);
 
+function getAddonThumb(row: Row) {
+  const hay = `${row.name || ''} ${row.description || ''}`.toLowerCase();
+  if (hay.includes('all') || hay.includes('lengkap') || hay.includes('bundl')) return '/images/addon-allin-crew.svg';
+  if (hay.includes('drone') || hay.includes('aerial')) return '/images/addon-drone.svg';
+  if (hay.includes('video') || hay.includes('reel') || hay.includes('sinematik')) return '/images/addon-videography.jpg';
+  return '/images/addon-photography.jpg';
+}
+
+function getContentCategory(slug: string) {
+  const s = String(slug || '').toLowerCase();
+  if (s.startsWith('galeri-')) return { key: 'galeri', label: 'Galeri', color: '#38bdf8' };
+  if (s.startsWith('faq-')) return { key: 'faq', label: 'FAQ', color: '#f0cf70' };
+  if (s.startsWith('testimoni-')) return { key: 'testimoni', label: 'Testimoni', color: '#34d399' };
+  if (s.startsWith('mitra-')) return { key: 'mitra', label: 'Mitra', color: '#a78bfa' };
+  return { key: 'halaman', label: 'Halaman', color: '#fb923c' };
+}
+
+function getInitials(name: string) {
+  return (name || 'HF')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
+}
+
 export default function AdminCrudManager({
   page,
   title,
@@ -30,25 +55,108 @@ export default function AdminCrudManager({
   action: (formData: FormData) => void | Promise<void>;
 }) {
   const [query, setQuery] = useState('');
+  const [tab, setTab] = useState('all');
   const [previewItem, setPreviewItem] = useState<Row | null>(null);
   const [editItem, setEditItem] = useState<Row | null>(null);
   const [creating, setCreating] = useState(false);
+  const [createPresetSlug, setCreatePresetSlug] = useState('');
   const [deleteItem, setDeleteItem] = useState<Row | null>(null);
 
-  const hasImage = fields.some((f) => f.name === 'image_url');
+  const isCrew = page === 'pengemudi-kru';
+  const isAddons = page === 'layanan-tambahan';
+  const isKonten = page === 'konten';
+  const hasImage = fields.some((f) => f.name === 'image_url') || isAddons;
   const hasPrice = fields.some((f) => f.name === 'price');
   const hasCapacity = fields.some((f) => f.name === 'capacity');
   const hasKind = fields.some((f) => f.name === 'kind');
 
+  const stats = useMemo(() => {
+    const activeCount = items.filter((x) =>
+      x.active !== undefined ? !!x.active : x.published !== undefined ? !!x.published : true
+    ).length;
+    const inactiveCount = items.length - activeCount;
+
+    if (isKonten) {
+      const galeri = items.filter((x) => String(x.slug || '').startsWith('galeri-')).length;
+      const faqTesti = items.filter((x) => {
+        const s = String(x.slug || '');
+        return s.startsWith('faq-') || s.startsWith('testimoni-') || s.startsWith('mitra-');
+      }).length;
+      return [
+        { label: 'Total Konten', value: String(items.length), accent: '#f0cf70' },
+        { label: 'Dipublikasikan', value: String(activeCount), accent: '#34d399' },
+        { label: 'Foto Galeri', value: String(galeri), accent: '#38bdf8' },
+        { label: 'FAQ / Testimoni / Mitra', value: String(faqTesti), accent: '#a78bfa' },
+      ];
+    }
+    if (isAddons) {
+      const avg = items.length
+        ? Math.round(items.reduce((t, x) => t + Number(x.price || 0), 0) / items.length)
+        : 0;
+      return [
+        { label: 'Total Layanan', value: String(items.length), accent: '#f0cf70' },
+        { label: 'Layanan Aktif', value: String(activeCount), accent: '#34d399' },
+        { label: 'Nonaktif', value: String(inactiveCount), accent: '#fb7185' },
+        { label: 'Rata-rata Tarif', value: formatIDR(avg), accent: '#38bdf8' },
+      ];
+    }
+    if (isCrew) {
+      const chauffeurs = items.filter((x) =>
+        `${x.kind || ''}`.toLowerCase().includes('supir') ||
+        `${x.kind || ''}`.toLowerCase().includes('driver') ||
+        `${x.kind || ''}`.toLowerCase().includes('chauffeur') ||
+        `${x.kind || ''}`.toLowerCase().includes('pengemudi')
+      ).length;
+      return [
+        { label: 'Total Kru', value: String(items.length), accent: '#f0cf70' },
+        { label: 'Siap Tugas', value: String(activeCount), accent: '#34d399' },
+        { label: 'Chauffeur / Pengemudi', value: String(chauffeurs), accent: '#38bdf8' },
+        { label: 'Kru Dokumentasi / Lain', value: String(Math.max(0, items.length - chauffeurs)), accent: '#a78bfa' },
+      ];
+    }
+    return [
+      { label: `Total ${title}`, value: String(items.length), accent: '#f0cf70' },
+      { label: 'Aktif / Publik', value: String(activeCount), accent: '#34d399' },
+      { label: 'Nonaktif / Draf', value: String(inactiveCount), accent: '#fb7185' },
+    ];
+  }, [items, isKonten, isAddons, isCrew, title]);
+
+  const filterTabs = useMemo(() => {
+    if (isKonten) {
+      return [
+        { key: 'all', label: 'Semua' },
+        { key: 'galeri', label: 'Galeri' },
+        { key: 'faq', label: 'FAQ' },
+        { key: 'testimoni', label: 'Testimoni' },
+        { key: 'mitra', label: 'Mitra' },
+        { key: 'halaman', label: 'Halaman & Legal' },
+      ];
+    }
+    return [
+      { key: 'all', label: 'Semua' },
+      { key: 'active', label: 'Aktif' },
+      { key: 'inactive', label: 'Nonaktif' },
+    ];
+  }, [isKonten]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((it) =>
-      `${it.name || ''} ${it.title || ''} ${it.slug || ''} ${it.kind || ''} ${it.description || ''} ${it.body || ''}`
+    return items.filter((it) => {
+      if (tab !== 'all') {
+        if (isKonten) {
+          if (getContentCategory(it.slug).key !== tab) return false;
+        } else {
+          const isAct = it.active !== undefined ? !!it.active : !!it.published;
+          if (tab === 'active' && !isAct) return false;
+          if (tab === 'inactive' && isAct) return false;
+        }
+      }
+      if (!q) return true;
+      return `${it.name || ''} ${it.title || ''} ${it.slug || ''} ${it.kind || ''} ${it.phone || ''} ${it.description || ''} ${it.body || ''}`
         .toLowerCase()
-        .includes(q)
-    );
-  }, [items, query]);
+        .includes(q);
+    });
+  }, [items, query, tab, isKonten]);
 
   useEffect(() => {
     if (!previewItem && !editItem && !creating && !deleteItem) return;
@@ -64,76 +172,132 @@ export default function AdminCrudManager({
     return () => window.removeEventListener('keydown', onKey);
   }, [previewItem, editItem, creating, deleteItem]);
 
+  function openCreate(prefix = '') {
+    setCreatePresetSlug(prefix);
+    setCreating(true);
+  }
+
   function renderFormFields(data?: Row) {
     return (
       <div className="admin-form-grid">
-        {fields.map((f) => (
-          <div key={f.name} className={f.span === 2 || f.name === 'image_url' ? 'field-span-2' : ''}>
-            {f.name === 'image_url' ? (
-              <ImageDropField
-                name={f.name}
-                label="Foto / Gambar (Drag & Drop atau Pilih Preset)"
-                defaultValue={data?.[f.name] || ''}
-              />
-            ) : f.type === 'checkbox' ? (
-              <label className="check">
-                <input type="checkbox" name={f.name} defaultChecked={!!data?.[f.name]} />
-                <span>{f.label}</span>
-              </label>
-            ) : f.type === 'textarea' ? (
-              <label>
-                {f.label}
-                <textarea
+        {fields.map((f) => {
+          const initialVal =
+            f.name === 'slug' && !data && createPresetSlug
+              ? createPresetSlug
+              : data?.[f.name] ?? '';
+          return (
+            <div key={f.name} className={f.span === 2 || f.name === 'image_url' ? 'field-span-2' : ''}>
+              {f.name === 'image_url' ? (
+                <ImageDropField
                   name={f.name}
-                  defaultValue={data?.[f.name] ?? ''}
-                  required={f.required}
-                  placeholder={f.placeholder}
-                  maxLength={10000}
+                  label="Foto / Gambar (Drag & Drop atau Pilih Preset)"
+                  defaultValue={data?.[f.name] || ''}
                 />
-              </label>
-            ) : (
-              <label>
-                {f.label}
-                <input
-                  name={f.name}
-                  type={f.type || 'text'}
-                  defaultValue={data?.[f.name] ?? ''}
-                  required={f.required}
-                  placeholder={f.placeholder}
-                  min={f.type === 'number' ? 0 : undefined}
-                  step={f.type === 'number' ? 1 : undefined}
-                />
-              </label>
-            )}
-          </div>
-        ))}
+              ) : f.type === 'checkbox' ? (
+                <label className="check">
+                  <input type="checkbox" name={f.name} defaultChecked={data ? !!data[f.name] : true} />
+                  <span>{f.label}</span>
+                </label>
+              ) : f.type === 'textarea' ? (
+                <label>
+                  {f.label}
+                  <textarea
+                    name={f.name}
+                    defaultValue={initialVal}
+                    required={f.required}
+                    placeholder={f.placeholder}
+                    maxLength={10000}
+                  />
+                </label>
+              ) : (
+                <label>
+                  {f.label}
+                  <input
+                    name={f.name}
+                    type={f.type || 'text'}
+                    defaultValue={initialVal}
+                    required={f.required}
+                    placeholder={f.placeholder}
+                    min={f.type === 'number' ? 0 : undefined}
+                    step={f.type === 'number' ? 1 : undefined}
+                  />
+                </label>
+              )}
+            </div>
+          );
+        })}
       </div>
     );
   }
 
   return (
     <div className="crud-manager">
-      <div className="crud-toolbar card">
-        <div className="crud-toolbar-left">
-          <div className="crud-search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Cari ${title.toLowerCase()}...`}
-              aria-label={`Cari ${title}`}
-            />
+      {/* Adaptive KPI Mini Strip */}
+      <div className="admin-mini-stats">
+        {stats.map((st) => (
+          <div className="dash-card admin-mini-stat" key={st.label}>
+            <small>{st.label}</small>
+            <strong style={{ color: st.accent }}>{st.value}</strong>
           </div>
-          <span className="crud-count-pill">{filtered.length} Data</span>
+        ))}
+      </div>
+
+      {/* Filter Tabs + Search + Add Toolbar */}
+      <div className="crud-toolbar card">
+        <div className="crud-toolbar-top">
+          <div className="crud-tab-pills" role="tablist" aria-label={`Filter ${title}`}>
+            {filterTabs.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.key}
+                className={`crud-tab-btn ${tab === t.key ? 'active' : ''}`}
+                onClick={() => setTab(t.key)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="crud-toolbar-right">
+            <div className="crud-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Cari ${title.toLowerCase()}...`}
+                aria-label={`Cari ${title}`}
+              />
+            </div>
+
+            <button type="button" className="btn gold btn-shine" onClick={() => openCreate('')}>
+              + Tambah {title}
+            </button>
+          </div>
         </div>
 
-        <button type="button" className="btn gold btn-shine" onClick={() => setCreating(true)}>
-          + Tambah {title}
-        </button>
+        {isKonten && (
+          <div className="cms-quick-bar">
+            <small>Buat cepat:</small>
+            <button type="button" className="cms-quick-chip" onClick={() => openCreate('galeri-')}>
+              + Foto Galeri
+            </button>
+            <button type="button" className="cms-quick-chip" onClick={() => openCreate('faq-')}>
+              + Item FAQ
+            </button>
+            <button type="button" className="cms-quick-chip" onClick={() => openCreate('testimoni-')}>
+              + Testimoni Klien
+            </button>
+            <button type="button" className="cms-quick-chip" onClick={() => openCreate('mitra-')}>
+              + Mitra Bisnis
+            </button>
+          </div>
+        )}
       </div>
 
       {filtered.length ? (
@@ -141,13 +305,15 @@ export default function AdminCrudManager({
           <table>
             <thead>
               <tr>
-                {hasImage && <th style={{ width: 84 }}>Foto</th>}
-                <th>Nama / Judul</th>
+                {hasImage && <th style={{ width: 84 }}>Visual</th>}
+                {isCrew && <th style={{ width: 58 }}>Kru</th>}
+                <th>{isKonten ? 'Judul & Kategori' : isCrew ? 'Nama & Kontak' : 'Nama / Judul'}</th>
                 {hasCapacity && <th>Kapasitas</th>}
                 {hasPrice && <th>Tarif</th>}
-                {hasKind && <th>Tugas / Peran</th>}
+                {hasKind && <th>Peran / Tugas</th>}
+                {(isKonten || isAddons) && <th>Ringkasan</th>}
                 <th>Status</th>
-                <th style={{ width: 170, textAlign: 'right' }}>Aksi</th>
+                <th style={{ width: 155, textAlign: 'right' }}>Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -164,28 +330,69 @@ export default function AdminCrudManager({
                       ? 'Publik'
                       : 'Draf'
                     : 'Aktif';
+                const cmsCat = isKonten ? getContentCategory(x.slug) : null;
+                const rowThumb = isAddons ? getAddonThumb(x) : x.image_url;
+                const cleanWa = String(x.phone || '').replace(/\D/g, '');
+                const waNumber = cleanWa.startsWith('0') ? '62' + cleanWa.slice(1) : cleanWa;
 
                 return (
                   <tr key={x.id}>
                     {hasImage && (
                       <td>
-                        {x.image_url ? (
-                          <img src={x.image_url} alt={x.name || x.title} className="crud-row-thumb" />
+                        {rowThumb ? (
+                          <img src={rowThumb} alt={x.name || x.title} className="crud-row-thumb" />
                         ) : (
                           <span className="crud-no-thumb">—</span>
                         )}
                       </td>
                     )}
+                    {isCrew && (
+                      <td>
+                        <span className="crew-avatar-badge">{getInitials(x.name)}</span>
+                      </td>
+                    )}
                     <td>
                       <strong className="crud-row-title">{x.name || x.title}</strong>
-                      {x.slug && <div className="crud-row-sub">/{x.slug}</div>}
-                      {x.phone && <div className="crud-row-sub">{x.phone}</div>}
+                      <div className="crud-row-meta">
+                        {cmsCat && (
+                          <span
+                            className="cms-cat-pill"
+                            style={{ borderColor: cmsCat.color, color: cmsCat.color }}
+                          >
+                            {cmsCat.label}
+                          </span>
+                        )}
+                        {x.slug && <span className="crud-row-sub">/{x.slug}</span>}
+                        {isCrew && x.phone && (
+                          <a
+                            href={`https://wa.me/${waNumber}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="crew-wa-link"
+                          >
+                            WA: {x.phone}
+                          </a>
+                        )}
+                      </div>
                     </td>
-                    {hasCapacity && <td>{x.capacity} Penumpang</td>}
+                    {hasCapacity && <td><strong>{x.capacity}</strong> Seat</td>}
                     {hasPrice && (
-                      <td>{x.quote_only ? 'Penawaran Khusus' : formatIDR(x.price)}</td>
+                      <td>
+                        <strong style={{ color: '#f0cf70' }}>
+                          {x.quote_only ? 'Penawaran Khusus' : formatIDR(x.price)}
+                        </strong>
+                      </td>
                     )}
-                    {hasKind && <td>{x.kind}</td>}
+                    {hasKind && (
+                      <td>
+                        <span className="rule-chip">{x.kind}</span>
+                      </td>
+                    )}
+                    {(isKonten || isAddons) && (
+                      <td>
+                        <div className="crud-clamp-2">{x.body || x.description || '—'}</div>
+                      </td>
+                    )}
                     <td>
                       <span className={`pill ${isStatusActive ? 'terkonfirmasi' : 'dibatalkan'}`}>
                         {statusLabel}
@@ -242,7 +449,7 @@ export default function AdminCrudManager({
         </div>
       ) : (
         <div className="blank">
-          Belum ada data {title.toLowerCase()} yang cocok. Klik <strong>+ Tambah {title}</strong> untuk menambahkan.
+          Belum ada data {title.toLowerCase()} pada filter ini. Klik <strong>+ Tambah {title}</strong> untuk menambahkan.
         </div>
       )}
 
@@ -263,13 +470,16 @@ export default function AdminCrudManager({
               aria-label="Tutup preview"
               onClick={() => setPreviewItem(null)}
             >
-              ×
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
             <span className="eyebrow">Preview Detail · {title}</span>
             <h3>{previewItem.name || previewItem.title}</h3>
-            {previewItem.image_url && (
+            {(previewItem.image_url || isAddons) && (
               <img
-                src={previewItem.image_url}
+                src={isAddons ? getAddonThumb(previewItem) : previewItem.image_url}
                 alt={previewItem.name || previewItem.title}
                 className="crud-preview-hero"
               />
@@ -298,7 +508,7 @@ export default function AdminCrudManager({
                   );
                 })}
             </div>
-            <div className="modal-actions" style={{ marginTop: 20 }}>
+            <div className="modal-actions modal-actions-row" style={{ marginTop: 20 }}>
               <button
                 type="button"
                 className="btn gold"
@@ -341,7 +551,10 @@ export default function AdminCrudManager({
                 setEditItem(null);
               }}
             >
-              ×
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
             <span className="eyebrow">{editItem ? 'Edit Data' : 'Tambah Data Baru'}</span>
             <h3>{editItem ? `Perbarui ${title}` : `Tambah ${title}`}</h3>
@@ -389,7 +602,7 @@ export default function AdminCrudManager({
               Data <strong>{deleteItem.name || deleteItem.title}</strong> akan dihapus permanen dari
               database Supabase.
             </p>
-            <form action={action} className="modal-actions">
+            <form action={action} className="modal-actions modal-actions-row">
               <input type="hidden" name="mode" value="delete" />
               <input type="hidden" name="page" value={page} />
               <input type="hidden" name="id" value={deleteItem.id} />
@@ -398,7 +611,7 @@ export default function AdminCrudManager({
                 Batal
               </button>
               <button type="submit" className="btn danger">
-                Ya, Hapus Permanen
+                Ya, Hapus
               </button>
             </form>
           </div>

@@ -4930,18 +4930,64 @@ __turbopack_context__.s([
     ()=>PartnerMarquee
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/compiled/react/jsx-dev-runtime.js [app-client] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/compiled/react/index.js [app-client] (ecmascript)");
+;
+var _s = __turbopack_context__.k.signature();
 'use client';
 ;
 function PartnerMarquee({ partners }) {
+    _s();
+    const scrollerRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const [paused, setPaused] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const resumeTimer = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
     const doubled = [
         ...partners,
         ...partners
     ];
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
+        "PartnerMarquee.useEffect": ()=>{
+            const el = scrollerRef.current;
+            if (!el) return;
+            let raf = 0;
+            const tick = {
+                "PartnerMarquee.useEffect.tick": ()=>{
+                    if (!paused && el) {
+                        el.scrollLeft += 0.55;
+                        const half = el.scrollWidth / 2;
+                        if (half > 0 && el.scrollLeft >= half) {
+                            el.scrollLeft -= half;
+                        }
+                    }
+                    raf = window.requestAnimationFrame(tick);
+                }
+            }["PartnerMarquee.useEffect.tick"];
+            raf = window.requestAnimationFrame(tick);
+            return ({
+                "PartnerMarquee.useEffect": ()=>window.cancelAnimationFrame(raf)
+            })["PartnerMarquee.useEffect"];
+        }
+    }["PartnerMarquee.useEffect"], [
+        paused
+    ]);
+    function pauseTemporarily() {
+        setPaused(true);
+        if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
+        resumeTimer.current = window.setTimeout(()=>setPaused(false), 2600);
+    }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "marquee-wrap",
-        "aria-label": "Mitra bisnis HIFARA",
+        ref: scrollerRef,
+        className: "marquee-wrap marquee-scrollable",
+        "aria-label": "Mitra bisnis HIFARA — geser kiri kanan dengan touchpad",
+        onMouseEnter: ()=>setPaused(true),
+        onMouseLeave: ()=>setPaused(false),
+        onTouchStart: pauseTemporarily,
+        onWheel: (e)=>{
+            if (Math.abs(e.deltaX) > 2) {
+                pauseTemporarily();
+            }
+        },
         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-            className: "marquee-track",
+            className: "marquee-track marquee-track-native",
             children: doubled.map((p, i)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                     className: "partner-pill",
                     children: [
@@ -4951,7 +4997,7 @@ function PartnerMarquee({ partners }) {
                             className: "partner-logo-img"
                         }, void 0, false, {
                             fileName: "[project]/app/components/PartnerMarquee.tsx",
-                            lineNumber: 13,
+                            lineNumber: 55,
                             columnNumber: 15
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                             className: "partner-monogram",
@@ -4959,7 +5005,7 @@ function PartnerMarquee({ partners }) {
                             children: p.monogram
                         }, void 0, false, {
                             fileName: "[project]/app/components/PartnerMarquee.tsx",
-                            lineNumber: 15,
+                            lineNumber: 57,
                             columnNumber: 15
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4968,39 +5014,40 @@ function PartnerMarquee({ partners }) {
                                     children: p.name
                                 }, void 0, false, {
                                     fileName: "[project]/app/components/PartnerMarquee.tsx",
-                                    lineNumber: 20,
+                                    lineNumber: 62,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                     children: p.sector
                                 }, void 0, false, {
                                     fileName: "[project]/app/components/PartnerMarquee.tsx",
-                                    lineNumber: 21,
+                                    lineNumber: 63,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/app/components/PartnerMarquee.tsx",
-                            lineNumber: 19,
+                            lineNumber: 61,
                             columnNumber: 13
                         }, this)
                     ]
                 }, `${p.name}-${i}`, true, {
                     fileName: "[project]/app/components/PartnerMarquee.tsx",
-                    lineNumber: 11,
+                    lineNumber: 53,
                     columnNumber: 11
                 }, this))
         }, void 0, false, {
             fileName: "[project]/app/components/PartnerMarquee.tsx",
-            lineNumber: 9,
+            lineNumber: 51,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/app/components/PartnerMarquee.tsx",
-        lineNumber: 8,
+        lineNumber: 38,
         columnNumber: 5
     }, this);
 }
+_s(PartnerMarquee, "Ptq+XLubZF87x2yNQnc/2onoCMU=");
 _c = PartnerMarquee;
 var _c;
 __turbopack_context__.k.register(_c, "PartnerMarquee");
@@ -5598,6 +5645,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
     const [search, setSearch] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])('');
     const [notifOpen, setNotifOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [profileOpen, setProfileOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [confirmLogout, setConfirmLogout] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "PortalShell.useEffect": ()=>{
             setOpenGroups({
@@ -5674,7 +5722,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                 message: notice
             }, void 0, false, {
                 fileName: "[project]/app/components/PortalShell.tsx",
-                lineNumber: 257,
+                lineNumber: 258,
                 columnNumber: 7
             }, this),
             mobileOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5683,7 +5731,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                 "aria-hidden": "true"
             }, void 0, false, {
                 fileName: "[project]/app/components/PortalShell.tsx",
-                lineNumber: 260,
+                lineNumber: 261,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("aside", {
@@ -5691,68 +5739,34 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "dash-brand-bar",
-                        children: [
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
-                                href: admin ? '/admin' : '/akun',
-                                className: "dash-brand-link",
-                                "aria-label": "HIFARA Dashboard",
-                                children: collapsed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                    className: "dash-brand-mini",
-                                    children: "H"
-                                }, void 0, false, {
-                                    fileName: "[project]/app/components/PortalShell.tsx",
-                                    lineNumber: 271,
-                                    columnNumber: 15
-                                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
-                                    src: "/hifara-light.svg",
-                                    alt: "HIFARA",
-                                    className: "dash-brand-img"
-                                }, void 0, false, {
-                                    fileName: "[project]/app/components/PortalShell.tsx",
-                                    lineNumber: 273,
-                                    columnNumber: 15
-                                }, this)
+                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
+                            href: admin ? '/admin' : '/akun',
+                            className: "dash-brand-link",
+                            "aria-label": "HIFARA Dashboard",
+                            children: collapsed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "dash-brand-mini",
+                                children: "H"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 269,
-                                columnNumber: 11
-                            }, this),
-                            !collapsed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                type: "button",
-                                className: "dash-collapse-btn",
-                                onClick: toggleCollapse,
-                                title: "Perkecil menu sidebar",
-                                "aria-label": "Perkecil menu sidebar",
-                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
-                                    width: "17",
-                                    height: "17",
-                                    viewBox: "0 0 24 24",
-                                    fill: "none",
-                                    stroke: "currentColor",
-                                    strokeWidth: "2.2",
-                                    strokeLinecap: "round",
-                                    strokeLinejoin: "round",
-                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
-                                        d: "M15 18l-6-6 6-6"
-                                    }, void 0, false, {
-                                        fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 285,
-                                        columnNumber: 17
-                                    }, this)
-                                }, void 0, false, {
-                                    fileName: "[project]/app/components/PortalShell.tsx",
-                                    lineNumber: 284,
-                                    columnNumber: 15
-                                }, this)
+                                lineNumber: 272,
+                                columnNumber: 15
+                            }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                                src: "/hifara-light.svg",
+                                alt: "HIFARA",
+                                className: "dash-brand-img"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 277,
-                                columnNumber: 13
+                                lineNumber: 274,
+                                columnNumber: 15
                             }, this)
-                        ]
-                    }, void 0, true, {
+                        }, void 0, false, {
+                            fileName: "[project]/app/components/PortalShell.tsx",
+                            lineNumber: 270,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
                         fileName: "[project]/app/components/PortalShell.tsx",
-                        lineNumber: 268,
+                        lineNumber: 269,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5768,7 +5782,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                         children: group.section
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 298,
+                                        lineNumber: 286,
                                         columnNumber: 19
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -5784,12 +5798,12 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                     name: group.icon
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 308,
+                                                    lineNumber: 296,
                                                     columnNumber: 21
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 307,
+                                                lineNumber: 295,
                                                 columnNumber: 19
                                             }, this),
                                             !collapsed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Fragment"], {
@@ -5799,7 +5813,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         children: group.label
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 312,
+                                                        lineNumber: 300,
                                                         columnNumber: 23
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -5807,19 +5821,19 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         children: "›"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 313,
+                                                        lineNumber: 301,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 311,
+                                                lineNumber: 299,
                                                 columnNumber: 21
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 300,
+                                        lineNumber: 288,
                                         columnNumber: 17
                                     }, this),
                                     !collapsed && isOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5832,37 +5846,37 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         className: "dash-subdot"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 326,
+                                                        lineNumber: 314,
                                                         columnNumber: 25
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                         children: item.label
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 327,
+                                                        lineNumber: 315,
                                                         columnNumber: 25
                                                     }, this)
                                                 ]
                                             }, item.href, true, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 321,
+                                                lineNumber: 309,
                                                 columnNumber: 23
                                             }, this))
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 319,
+                                        lineNumber: 307,
                                         columnNumber: 19
                                     }, this)
                                 ]
                             }, group.id, true, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 296,
+                                lineNumber: 284,
                                 columnNumber: 15
                             }, this);
                         })
                     }, void 0, false, {
                         fileName: "[project]/app/components/PortalShell.tsx",
-                        lineNumber: 291,
+                        lineNumber: 279,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5888,44 +5902,44 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                             r: "10"
                                         }, void 0, false, {
                                             fileName: "[project]/app/components/PortalShell.tsx",
-                                            lineNumber: 340,
+                                            lineNumber: 328,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                                             d: "M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
                                         }, void 0, false, {
                                             fileName: "[project]/app/components/PortalShell.tsx",
-                                            lineNumber: 341,
+                                            lineNumber: 329,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                    lineNumber: 339,
+                                    lineNumber: 327,
                                     columnNumber: 13
                                 }, this),
                                 !collapsed && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                     children: "Lihat Website"
                                 }, void 0, false, {
                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                    lineNumber: 343,
+                                    lineNumber: 331,
                                     columnNumber: 28
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/app/components/PortalShell.tsx",
-                            lineNumber: 338,
+                            lineNumber: 326,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/components/PortalShell.tsx",
-                        lineNumber: 337,
+                        lineNumber: 325,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/components/PortalShell.tsx",
-                lineNumber: 267,
+                lineNumber: 268,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -5945,7 +5959,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                         children: "☰"
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 351,
+                                        lineNumber: 339,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -5972,7 +5986,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                     rx: "3"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 368,
+                                                    lineNumber: 356,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("line", {
@@ -5982,31 +5996,31 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                     y2: "21"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 369,
+                                                    lineNumber: 357,
                                                     columnNumber: 17
                                                 }, this),
                                                 collapsed ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                                                     d: "m13 9 3 3-3 3"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 370,
+                                                    lineNumber: 358,
                                                     columnNumber: 30
                                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                                                     d: "m15 9-3 3 3 3"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 370,
+                                                    lineNumber: 358,
                                                     columnNumber: 59
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/PortalShell.tsx",
-                                            lineNumber: 367,
+                                            lineNumber: 355,
                                             columnNumber: 15
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 360,
+                                        lineNumber: 348,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6027,20 +6041,20 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         r: "8"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 376,
+                                                        lineNumber: 364,
                                                         columnNumber: 17
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                                                         d: "m21 21-4.3-4.3"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 377,
+                                                        lineNumber: 365,
                                                         columnNumber: 17
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 375,
+                                                lineNumber: 363,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -6051,7 +6065,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                 "aria-label": "Cari menu dashboard"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 379,
+                                                lineNumber: 367,
                                                 columnNumber: 15
                                             }, this),
                                             searchMatches.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6062,24 +6076,24 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         children: m.label
                                                     }, m.href, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 389,
+                                                        lineNumber: 377,
                                                         columnNumber: 21
                                                     }, this))
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 387,
+                                                lineNumber: 375,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 374,
+                                        lineNumber: 362,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 350,
+                                lineNumber: 338,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6091,7 +6105,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                         children: "+ Booking Armada"
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 404,
+                                        lineNumber: 392,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -6113,32 +6127,32 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                     d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 410,
+                                                    lineNumber: 398,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                                                     d: "M15 3h6v6"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 411,
+                                                    lineNumber: 399,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                                                     d: "M10 14 21 3"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 412,
+                                                    lineNumber: 400,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/PortalShell.tsx",
-                                            lineNumber: 409,
+                                            lineNumber: 397,
                                             columnNumber: 15
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 408,
+                                        lineNumber: 396,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -6162,20 +6176,20 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         d: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 424,
+                                                        lineNumber: 412,
                                                         columnNumber: 17
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                                                         d: "M10.3 21a1.94 1.94 0 0 0 3.4 0"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 425,
+                                                        lineNumber: 413,
                                                         columnNumber: 17
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 423,
+                                                lineNumber: 411,
                                                 columnNumber: 15
                                             }, this),
                                             totalBadge > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -6183,13 +6197,13 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                 children: totalBadge > 99 ? '99+' : totalBadge
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 427,
+                                                lineNumber: 415,
                                                 columnNumber: 34
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 416,
+                                        lineNumber: 404,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6210,12 +6224,12 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                             className: "dash-avatar-img"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/PortalShell.tsx",
-                                                            lineNumber: 439,
+                                                            lineNumber: 427,
                                                             columnNumber: 21
                                                         }, this) : initials || 'HF'
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 437,
+                                                        lineNumber: 425,
                                                         columnNumber: 17
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -6225,26 +6239,26 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                                 children: userName || (admin ? 'Admin HIFARA' : 'Pelanggan')
                                                             }, void 0, false, {
                                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                                lineNumber: 445,
+                                                                lineNumber: 433,
                                                                 columnNumber: 19
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                                 children: userRole
                                                             }, void 0, false, {
                                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                                lineNumber: 446,
+                                                                lineNumber: 434,
                                                                 columnNumber: 19
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 444,
+                                                        lineNumber: 432,
                                                         columnNumber: 17
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 431,
+                                                lineNumber: 419,
                                                 columnNumber: 15
                                             }, this),
                                             profileOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6257,20 +6271,20 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                                 children: userName || 'HIFARA User'
                                                             }, void 0, false, {
                                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                                lineNumber: 453,
+                                                                lineNumber: 441,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                                                                 children: userEmail
                                                             }, void 0, false, {
                                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                                lineNumber: 454,
+                                                                lineNumber: 442,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 452,
+                                                        lineNumber: 440,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -6279,7 +6293,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         children: admin ? 'Profil & Foto Admin' : 'Profil Saya'
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 456,
+                                                        lineNumber: 444,
                                                         columnNumber: 19
                                                     }, this),
                                                     admin && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -6288,7 +6302,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         children: "Pengaturan Bisnis"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 460,
+                                                        lineNumber: 448,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -6297,39 +6311,98 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                         children: "Halaman Publik"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                                        lineNumber: 464,
+                                                        lineNumber: 452,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                                lineNumber: 451,
+                                                lineNumber: 439,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 430,
+                                        lineNumber: 418,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         className: "dash-topbar-logout",
-                                        children: logoutSlot
+                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                            type: "button",
+                                            className: "btn danger-soft",
+                                            onClick: ()=>setConfirmLogout(true),
+                                            title: "Keluar dari akun",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
+                                                    width: "15",
+                                                    height: "15",
+                                                    viewBox: "0 0 24 24",
+                                                    fill: "none",
+                                                    stroke: "currentColor",
+                                                    strokeWidth: "2.1",
+                                                    strokeLinecap: "round",
+                                                    strokeLinejoin: "round",
+                                                    "aria-hidden": "true",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                                            d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/app/components/PortalShell.tsx",
+                                                            lineNumber: 467,
+                                                            columnNumber: 19
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("polyline", {
+                                                            points: "16 17 21 12 16 7"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/app/components/PortalShell.tsx",
+                                                            lineNumber: 468,
+                                                            columnNumber: 19
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("line", {
+                                                            x1: "21",
+                                                            y1: "12",
+                                                            x2: "9",
+                                                            y2: "12"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/app/components/PortalShell.tsx",
+                                                            lineNumber: 469,
+                                                            columnNumber: 19
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/app/components/PortalShell.tsx",
+                                                    lineNumber: 466,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    children: "Keluar"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/app/components/PortalShell.tsx",
+                                                    lineNumber: 471,
+                                                    columnNumber: 17
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/app/components/PortalShell.tsx",
+                                            lineNumber: 460,
+                                            columnNumber: 15
+                                        }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 471,
+                                        lineNumber: 459,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 402,
+                                lineNumber: 390,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/components/PortalShell.tsx",
-                        lineNumber: 349,
+                        lineNumber: 337,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -6342,34 +6415,34 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                         children: admin ? 'Panel Pengelola' : 'Portal Pelanggan'
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 477,
+                                        lineNumber: 479,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         children: "/"
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 478,
+                                        lineNumber: 480,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
                                         children: allItems.find((i)=>i.slug === section)?.label || 'HIFARA'
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/PortalShell.tsx",
-                                        lineNumber: 479,
+                                        lineNumber: 481,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 476,
+                                lineNumber: 478,
                                 columnNumber: 11
                             }, this),
                             children
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/components/PortalShell.tsx",
-                        lineNumber: 475,
+                        lineNumber: 477,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("footer", {
@@ -6383,27 +6456,144 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 485,
+                                lineNumber: 487,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 children: "Executive Operations System"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 486,
+                                lineNumber: 488,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/components/PortalShell.tsx",
-                        lineNumber: 484,
+                        lineNumber: 486,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/components/PortalShell.tsx",
-                lineNumber: 348,
+                lineNumber: 336,
                 columnNumber: 7
+            }, this),
+            confirmLogout && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "modal-backdrop",
+                role: "dialog",
+                "aria-modal": "true",
+                "aria-labelledby": "dash-logout-title",
+                onClick: (e)=>{
+                    if (e.target === e.currentTarget) setConfirmLogout(false);
+                },
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "modal-card modal-alert tone-warning",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "modal-icon",
+                            "aria-hidden": "true",
+                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
+                                width: "26",
+                                height: "26",
+                                viewBox: "0 0 24 24",
+                                fill: "none",
+                                stroke: "currentColor",
+                                strokeWidth: "2.2",
+                                strokeLinecap: "round",
+                                strokeLinejoin: "round",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                        d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                                    }, void 0, false, {
+                                        fileName: "[project]/app/components/PortalShell.tsx",
+                                        lineNumber: 505,
+                                        columnNumber: 17
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("polyline", {
+                                        points: "16 17 21 12 16 7"
+                                    }, void 0, false, {
+                                        fileName: "[project]/app/components/PortalShell.tsx",
+                                        lineNumber: 506,
+                                        columnNumber: 17
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("line", {
+                                        x1: "21",
+                                        y1: "12",
+                                        x2: "9",
+                                        y2: "12"
+                                    }, void 0, false, {
+                                        fileName: "[project]/app/components/PortalShell.tsx",
+                                        lineNumber: 507,
+                                        columnNumber: 17
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/app/components/PortalShell.tsx",
+                                lineNumber: 504,
+                                columnNumber: 15
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "[project]/app/components/PortalShell.tsx",
+                            lineNumber: 503,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                            id: "dash-logout-title",
+                            children: "Yakin Ingin Keluar?"
+                        }, void 0, false, {
+                            fileName: "[project]/app/components/PortalShell.tsx",
+                            lineNumber: 510,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                            className: "modal-text",
+                            children: [
+                                "Sesi ",
+                                admin ? 'Panel Pengelola' : 'Portal Pelanggan',
+                                " Anda akan diakhiri dan Anda akan kembali ke halaman beranda HIFARA."
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/app/components/PortalShell.tsx",
+                            lineNumber: 511,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "modal-actions modal-actions-row",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    type: "button",
+                                    className: "btn light",
+                                    onClick: ()=>setConfirmLogout(false),
+                                    children: "Batal"
+                                }, void 0, false, {
+                                    fileName: "[project]/app/components/PortalShell.tsx",
+                                    lineNumber: 516,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "logout-confirm-slot",
+                                    children: logoutSlot
+                                }, void 0, false, {
+                                    fileName: "[project]/app/components/PortalShell.tsx",
+                                    lineNumber: 523,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/app/components/PortalShell.tsx",
+                            lineNumber: 515,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/app/components/PortalShell.tsx",
+                    lineNumber: 502,
+                    columnNumber: 11
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/app/components/PortalShell.tsx",
+                lineNumber: 493,
+                columnNumber: 9
             }, this),
             notifOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "modal-backdrop",
@@ -6424,7 +6614,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                             children: "×"
                         }, void 0, false, {
                             fileName: "[project]/app/components/PortalShell.tsx",
-                            lineNumber: 501,
+                            lineNumber: 540,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -6432,7 +6622,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                             children: "Pusat Notifikasi"
                         }, void 0, false, {
                             fileName: "[project]/app/components/PortalShell.tsx",
-                            lineNumber: 509,
+                            lineNumber: 548,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -6440,7 +6630,7 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                             children: "Perlu Perhatian & Aktivitas"
                         }, void 0, false, {
                             fileName: "[project]/app/components/PortalShell.tsx",
-                            lineNumber: 510,
+                            lineNumber: 549,
                             columnNumber: 13
                         }, this),
                         alerts.length ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6456,20 +6646,20 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                                     children: a.title
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 521,
+                                                    lineNumber: 560,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                                     children: a.desc
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                                    lineNumber: 522,
+                                                    lineNumber: 561,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/PortalShell.tsx",
-                                            lineNumber: 520,
+                                            lineNumber: 559,
                                             columnNumber: 21
                                         }, this),
                                         a.count !== undefined && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -6477,25 +6667,25 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                             children: a.count
                                         }, void 0, false, {
                                             fileName: "[project]/app/components/PortalShell.tsx",
-                                            lineNumber: 524,
+                                            lineNumber: 563,
                                             columnNumber: 47
                                         }, this)
                                     ]
                                 }, a.title + i, true, {
                                     fileName: "[project]/app/components/PortalShell.tsx",
-                                    lineNumber: 514,
+                                    lineNumber: 553,
                                     columnNumber: 19
                                 }, this))
                         }, void 0, false, {
                             fileName: "[project]/app/components/PortalShell.tsx",
-                            lineNumber: 512,
+                            lineNumber: 551,
                             columnNumber: 15
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                             className: "modal-text",
                             children: "Semua antrean sudah ditangani. Tidak ada notifikasi baru saat ini."
                         }, void 0, false, {
                             fileName: "[project]/app/components/PortalShell.tsx",
-                            lineNumber: 529,
+                            lineNumber: 568,
                             columnNumber: 15
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -6507,33 +6697,33 @@ function PortalShell({ admin, section, userName, userRole, userEmail, userAvatar
                                 children: "Tutup"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/PortalShell.tsx",
-                                lineNumber: 532,
+                                lineNumber: 571,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/app/components/PortalShell.tsx",
-                            lineNumber: 531,
+                            lineNumber: 570,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/app/components/PortalShell.tsx",
-                    lineNumber: 500,
+                    lineNumber: 539,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/components/PortalShell.tsx",
-                lineNumber: 491,
+                lineNumber: 530,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/components/PortalShell.tsx",
-        lineNumber: 256,
+        lineNumber: 257,
         columnNumber: 5
     }, this);
 }
-_s(PortalShell, "c0jHnFYOprmsIb9k+op81IoSc5w=");
+_s(PortalShell, "7NvUTFf6XpqJ/VaY/usVRxE4Nd0=");
 _c1 = PortalShell;
 var _c, _c1;
 __turbopack_context__.k.register(_c, "MenuIcon");
@@ -6853,18 +7043,18 @@ function SiteHeader({ loggedIn, isAdmin = false, userName = '' }) {
                 columnNumber: 7
             }, this),
             menuOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "modal-backdrop mobile-menu-backdrop",
+                className: "mobile-drawer-backdrop",
                 role: "dialog",
                 "aria-modal": "true",
                 "aria-label": "Navigasi seluler",
                 onClick: (e)=>{
                     if (e.target === e.currentTarget) setMenuOpen(false);
                 },
-                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "mobile-menu-card",
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("aside", {
+                    className: "mobile-drawer",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "mobile-menu-head",
+                            className: "mobile-drawer-head",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
                                     className: "brand-logo",
@@ -6892,8 +7082,22 @@ function SiteHeader({ loggedIn, isAdmin = false, userName = '' }) {
                             lineNumber: 147,
                             columnNumber: 13
                         }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "mobile-drawer-tagline",
+                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                children: "Luxury Chauffeur · Medan & Kualanamu"
+                            }, void 0, false, {
+                                fileName: "[project]/app/components/SiteHeader.tsx",
+                                lineNumber: 160,
+                                columnNumber: 15
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "[project]/app/components/SiteHeader.tsx",
+                            lineNumber: 159,
+                            columnNumber: 13
+                        }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("nav", {
-                            className: "mobile-menu-links",
+                            className: "mobile-drawer-links",
                             children: [
                                 ...navMapped,
                                 ...mobileExtraLinks
@@ -6901,44 +7105,61 @@ function SiteHeader({ loggedIn, isAdmin = false, userName = '' }) {
                                     href: href,
                                     className: isActive(href) ? 'active' : '',
                                     onClick: ()=>setMenuOpen(false),
-                                    children: label
-                                }, href, false, {
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            children: label
+                                        }, void 0, false, {
+                                            fileName: "[project]/app/components/SiteHeader.tsx",
+                                            lineNumber: 171,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            className: "drawer-arrow",
+                                            "aria-hidden": "true",
+                                            children: "›"
+                                        }, void 0, false, {
+                                            fileName: "[project]/app/components/SiteHeader.tsx",
+                                            lineNumber: 172,
+                                            columnNumber: 19
+                                        }, this)
+                                    ]
+                                }, href, true, {
                                     fileName: "[project]/app/components/SiteHeader.tsx",
-                                    lineNumber: 160,
+                                    lineNumber: 165,
                                     columnNumber: 17
                                 }, this))
                         }, void 0, false, {
                             fileName: "[project]/app/components/SiteHeader.tsx",
-                            lineNumber: 158,
+                            lineNumber: 163,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "mobile-menu-foot",
+                            className: "mobile-drawer-foot",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                                     href: "/reservasi",
-                                    className: "btn gold",
+                                    className: "btn gold btn-shine",
                                     onClick: ()=>setMenuOpen(false),
                                     children: "Pesan Sekarang"
                                 }, void 0, false, {
                                     fileName: "[project]/app/components/SiteHeader.tsx",
-                                    lineNumber: 171,
+                                    lineNumber: 178,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                                     href: accountHref,
                                     className: "btn outline",
                                     onClick: ()=>setMenuOpen(false),
-                                    children: loggedIn ? isAdmin ? 'Buka Dashboard Admin' : 'Buka Dashboard Saya' : 'Masuk / Daftar'
+                                    children: loggedIn ? isAdmin ? 'Dashboard Admin' : 'Dashboard Saya' : 'Masuk / Daftar'
                                 }, void 0, false, {
                                     fileName: "[project]/app/components/SiteHeader.tsx",
-                                    lineNumber: 174,
+                                    lineNumber: 181,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/app/components/SiteHeader.tsx",
-                            lineNumber: 170,
+                            lineNumber: 177,
                             columnNumber: 13
                         }, this)
                     ]
@@ -6988,6 +7209,7 @@ function TestimonialCarousel({ items }) {
     const [active, setActive] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(0);
     const [paused, setPaused] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const touchStartX = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const wheelLock = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(0);
     const total = items.length;
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "TestimonialCarousel.useEffect": ()=>{
@@ -7061,6 +7283,15 @@ function TestimonialCarousel({ items }) {
             if (delta > 45) prev();
             else if (delta < -45) next();
         },
+        onWheel: (e)=>{
+            if (Math.abs(e.deltaX) > 22 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+                const now = Date.now();
+                if (now - wheelLock.current < 420) return;
+                wheelLock.current = now;
+                if (e.deltaX > 0) next();
+                else prev();
+            }
+        },
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "testi-stage",
@@ -7080,7 +7311,7 @@ function TestimonialCarousel({ items }) {
                                         loading: "lazy"
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                        lineNumber: 68,
+                                        lineNumber: 78,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7090,26 +7321,26 @@ function TestimonialCarousel({ items }) {
                                                 children: item.author
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                                lineNumber: 70,
+                                                lineNumber: 80,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                 children: item.role
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                                lineNumber: 71,
+                                                lineNumber: 81,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                        lineNumber: 69,
+                                        lineNumber: 79,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                lineNumber: 67,
+                                lineNumber: 77,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7118,7 +7349,7 @@ function TestimonialCarousel({ items }) {
                                 children: "★★★★★"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                lineNumber: 74,
+                                lineNumber: 84,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("blockquote", {
@@ -7129,7 +7360,7 @@ function TestimonialCarousel({ items }) {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                lineNumber: 77,
+                                lineNumber: 87,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -7140,18 +7371,18 @@ function TestimonialCarousel({ items }) {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                lineNumber: 78,
+                                lineNumber: 88,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, `${item.author}-${idx}-${pos}`, true, {
                         fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                        lineNumber: 60,
+                        lineNumber: 70,
                         columnNumber: 11
                     }, this))
             }, void 0, false, {
                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                lineNumber: 58,
+                lineNumber: 68,
                 columnNumber: 7
             }, this),
             total > 1 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7175,17 +7406,17 @@ function TestimonialCarousel({ items }) {
                                 d: "m15 18-6-6 6-6"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                lineNumber: 87,
+                                lineNumber: 97,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                            lineNumber: 86,
+                            lineNumber: 96,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                        lineNumber: 85,
+                        lineNumber: 95,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -7201,12 +7432,12 @@ function TestimonialCarousel({ items }) {
                                 onClick: ()=>setActive(i)
                             }, t.author + i, false, {
                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                lineNumber: 93,
+                                lineNumber: 103,
                                 columnNumber: 15
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                        lineNumber: 91,
+                        lineNumber: 101,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -7227,33 +7458,33 @@ function TestimonialCarousel({ items }) {
                                 d: "m9 18 6-6-6-6"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                                lineNumber: 107,
+                                lineNumber: 117,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                            lineNumber: 106,
+                            lineNumber: 116,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                        lineNumber: 105,
+                        lineNumber: 115,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/components/TestimonialCarousel.tsx",
-                lineNumber: 84,
+                lineNumber: 94,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/components/TestimonialCarousel.tsx",
-        lineNumber: 42,
+        lineNumber: 43,
         columnNumber: 5
     }, this);
 }
-_s(TestimonialCarousel, "1gJ6eBOjUNP5sRXgJJ7Ta9qLRAs=");
+_s(TestimonialCarousel, "cBHYmqq44mtvd6pB6AmaF1gsfCI=");
 _c = TestimonialCarousel;
 var _c;
 __turbopack_context__.k.register(_c, "TestimonialCarousel");
