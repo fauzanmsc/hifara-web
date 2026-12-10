@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///Users/c02gj1a9mlh/Documents/GITHUB/hifara-web/app/loading.tsx"],"sourcesContent":["export default function Loading() {\n  return (\n    <div className=\"page-loader-simple\" role=\"status\" aria-live=\"polite\" aria-label=\"Memuat halaman\">\n      <div className=\"simple-spinner\" />\n    </div>\n  );\n}\n"],"names":["Loading","className","role"],"mappings":";;;;;;AAAe,SAASA;IACtB,qBACE,8OAAC;QAAIC,WAAU;QAAqBC,MAAK;QAAS,aAAU;QAAS,cAAW;kBAC9E,cAAA,8OAAC;YAAID,WAAU;;;;;;;;;;;AAGrB"}}]
+}

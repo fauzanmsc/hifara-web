@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /akun
+Disallow: /admin
+Disallow: /auth
+Disallow: /atur-ulang-kata-sandi
+

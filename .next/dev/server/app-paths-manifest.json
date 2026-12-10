@@ -1,1 +1,4 @@
-{}
+{
+  "/[[...path]]/page": "app/[[...path]]/page.js",
+  "/admin/mfa/page": "app/admin/mfa/page.js"
+}

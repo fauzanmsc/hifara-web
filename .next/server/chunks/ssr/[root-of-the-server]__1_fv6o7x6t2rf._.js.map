@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../app/admin/mfa/page.tsx"],"sourcesContent":["import { redirect } from 'next/navigation';\n\nexport const dynamic = 'force-dynamic';\n\nexport default async function AdminMfa() {\n  redirect('/admin');\n}\n"],"names":["dynamic","AdminMfa"],"mappings":"AAAA,EAAA,CAAA,CAAA,OAAA,IAAA,EAAA,EAAA,CAAA,CAAA,wBAIe,eAAeC,EAC5B,CAAA,EAAA,EAAA,QAAQ,EAAC,SACX,cAJuB"}},
+    {"offset": {"line": 0, "column": 157}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 164}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 308}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 314}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 342}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

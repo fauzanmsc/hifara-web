@@ -1,0 +1,3 @@
+module.exports=[46309,a=>{"use strict";a.i(70396);var b=a.i(73727);a.s(["default",0,async function(){(0,b.redirect)("/admin")},"dynamic",0,"force-dynamic"])},93695,(a,b,c)=>{b.exports=a.x("next/dist/shared/lib/no-fallback-error.external.js",()=>require("next/dist/shared/lib/no-fallback-error.external.js"))},6520,function(a){a.n(a.i(46309))}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__1_fv6o7x6t2rf._.js.map

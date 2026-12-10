@@ -1,28 +1,318 @@
 'use server';
-import {db,configured,requireUser,requireAdmin,site} from '../lib/db';
-import {modules} from '../lib/modules';
-import {redirect} from 'next/navigation';
-import {revalidatePath} from 'next/cache';
-import {randomUUID} from 'node:crypto';
-const str=(f:FormData,k:string)=>String(f.get(k)||'').trim();
-const n=(f:FormData,k:string)=>Number(str(f,k));
-const flag=(f:FormData,k:string)=>f.get(k)==='on';
-const date=(f:FormData,k:string)=>{const v=str(f,k);return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)?v+':00+07:00':null};
-const safe=(v:string)=>/^\/(?!\/)[a-zA-Z0-9/_-]*(?:\?[^#\\]*)?$/.test(v)&&!v.includes('\\')?v:'/akun';
-function done(path:string,msg:string):never{revalidatePath('/', 'layout');redirect(path+(path.includes('?')?'&':'?')+'pesan='+encodeURIComponent(msg));}
-function check(error:unknown,path:string,msg='Data tidak dapat diproses. Periksa isian, izin, atau ketersediaan jadwal.'){if(error)done(path,msg)}
-export async function authAction(f:FormData){const mode=str(f,'mode');const path=mode==='register'?'/daftar':mode==='reset'?'/lupa-kata-sandi':mode==='update'?'/atur-ulang-kata-sandi':mode==='admin'?'/admin/masuk':'/masuk';if(!configured())done(path,'Database belum dikonfigurasi.');const s=await db(),email=str(f,'email'),password=str(f,'password'),next=safe(str(f,'next'));if(mode==='logout'){await s.auth.signOut();redirect('/');}if(mode==='register'){if(!flag(f,'consent')||password.length<8||!str(f,'name')||!str(f,'phone'))done(path,'Lengkapi data dan persetujuan. Kata sandi minimal 8 karakter.');const {error}=await s.auth.signUp({email,password,options:{data:{name:str(f,'name'),phone:str(f,'phone')},emailRedirectTo:site()+'/auth/confirm?next='+encodeURIComponent(next)}});check(error,path,'Pendaftaran gagal. Periksa email dan kata sandi.');done('/verifikasi-email','Periksa email untuk mengaktifkan akun.');}if(mode==='reset'){await s.auth.resetPasswordForEmail(email,{redirectTo:site()+'/auth/confirm?next=/atur-ulang-kata-sandi'});done(path,'Jika email terdaftar, tautan pengaturan ulang akan dikirim.');}if(mode==='update'){await requireUser();if(password.length<8)done(path,'Kata sandi minimal 8 karakter.');const {error}=await s.auth.updateUser({password});check(error,path);done('/akun','Kata sandi berhasil diperbarui.');}const {error}=await s.auth.signInWithPassword({email,password});check(error,path,'Email atau kata sandi salah, atau email belum diverifikasi.');if(mode==='admin'){const {data}=await s.auth.getUser();const {data:p}=await s.from('profiles').select('role').eq('id',data.user!.id).single();if(p?.role!=='admin'){await s.auth.signOut();done(path,'Akun ini tidak memiliki akses admin.');}redirect('/admin');}redirect(next);}
-export async function bookingAction(f:FormData){const admin=flag(f,'offline');if(admin)await requireAdmin();else await requireUser('/reservasi');const s=await db();const back=admin?'/admin/reservasi':'/reservasi';const {data,error}=await s.rpc('create_booking',{p_fleet:str(f,'fleet'),p_package:str(f,'package'),p_start:date(f,'start'),p_end:date(f,'end'),p_destination:str(f,'destination'),p_pickup:str(f,'pickup'),p_passengers:n(f,'passengers'),p_notes:str(f,'notes'),p_addons:f.getAll('addons').map(String),p_customer:admin?str(f,'customer'):null});check(error,back,'Reservasi gagal. Periksa tanggal, kapasitas, tarif dan ketersediaan armada.');if(admin)done('/admin/reservasi/'+data,'Reservasi dibuat.');const {data:b}=await s.from('bookings').select('code').eq('id',data).single();done('/akun/reservasi/'+b?.code,'Reservasi berhasil diajukan.');}
-export async function customerAction(f:FormData){const a=await requireUser(),s=await db(),mode=str(f,'mode'),id=str(f,'id'),back='/akun/reservasi/'+encodeURIComponent(str(f,'code'));if(mode==='profile'){const {error}=await s.from('profiles').update({name:str(f,'name').slice(0,120),phone:str(f,'phone').slice(0,30)}).eq('id',a.user.id);check(error,'/akun/profil');done('/akun/profil','Profil disimpan.');}if(mode==='inquiry'){const {error}=await s.from('inquiries').insert({customer_id:a.user.id,name:a.profile?.name||'',email:a.user.email||'',message:str(f,'message'),kind:str(f,'kind')==='perusahaan'?'perusahaan':'kontak'});check(error,'/akun/bantuan');done('/akun/bantuan','Pesan berhasil dikirim.');}if(mode==='payment'){const file=f.get('proof');if(!(file instanceof File)||!file.size||file.size>3*1024*1024||!['image/jpeg','image/png','application/pdf'].includes(file.type))done(back,'Gunakan JPG, PNG atau PDF maksimal 3 MB.');const ext=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':'jpg';const path=a.user.id+'/'+randomUUID()+'.'+ext;const {error:upload}=await s.storage.from('proofs').upload(path,file,{contentType:file.type});check(upload,back,'Bukti transfer gagal diunggah.');const {error}=await s.rpc('submit_payment',{p_id:id,p_amount:n(f,'amount'),p_path:path});check(error,back,'Pembayaran tidak dapat diajukan. Periksa nominal dan status.');done(back,'Bukti dikirim untuk diverifikasi.');}if(!['accept','cancel'].includes(mode))done('/akun','Tindakan tidak dikenal.');const {error}=await s.rpc(mode==='accept'?'accept_offer':'request_cancel',{p_id:id});check(error,back);done(back,mode==='accept'?'Penawaran diterima.':'Permintaan pembatalan dikirim.');}
-export async function adminAction(f:FormData){await requireAdmin();const s=await db(),mode=str(f,'mode'),id=str(f,'id'),page=str(f,'page'),back=safe(str(f,'back')||'/admin/'+page);let error:unknown;
-if(mode==='save'){const m=modules[page];if(!m)done('/admin','Modul tidak tersedia.');const data:Record<string,unknown>={};for(const field of m.fields){data[field.name]=field.type==='checkbox'?flag(f,field.name):field.type==='number'?n(f,field.name):str(f,field.name);if(field.name==='image_url'&&data[field.name]&&!/^https:\/\//.test(String(data[field.name])))done(back,'URL gambar wajib HTTPS.');}const r=id?await s.from(m.table).update(data).eq('id',id):await s.from(m.table).insert(data);error=r.error;}
-else if(mode==='offer')({error}=await s.rpc('offer_booking',{p_id:id,p_total:n(f,'total')}));
-else if(mode==='status')({error}=await s.rpc('change_booking',{p_id:id,p_status:str(f,'status')}));
-else if(mode==='verify')({error}=await s.rpc('verify_payment',{p_id:id,p_accept:str(f,'decision')==='accept',p_note:str(f,'note')}));
-else if(mode==='block')({error}=await s.rpc('block_fleet',{p_fleet:str(f,'fleet'),p_start:date(f,'start'),p_end:date(f,'end'),p_kind:str(f,'kind'),p_note:str(f,'note')}));
-else if(mode==='unblock')({error}=await s.rpc('unblock_fleet',{p_id:id}));
-else if(mode==='assign')({error}=await s.rpc('assign_crew',{p_id:id,p_crew:str(f,'crew')}));
-else if(mode==='refund')({error}=await s.rpc('record_refund',{p_id:id,p_amount:n(f,'amount'),p_note:str(f,'note')}));
-else if(mode==='inquiry')({error}=await s.from('inquiries').update({status:'ditangani'}).eq('id',id));
-else if(mode==='media'){const file=f.get('file');if(!(file instanceof File)||!file.size||file.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))done(back,'Pilih gambar JPG, PNG atau WebP maksimal 3 MB.');const path=randomUUID()+'.'+(file.type.split('/')[1]);({error}=await s.storage.from('media').upload(path,file,{contentType:file.type}));if(!error)done(back,s.storage.from('media').getPublicUrl(path).data.publicUrl);}
-else done('/admin','Tindakan tidak dikenal.');check(error,back);done(back,'Perubahan berhasil disimpan.');}
+import { db, configured, requireUser, requireAdmin, site } from '../lib/db';
+import { modules } from '../lib/modules';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { randomUUID } from 'node:crypto';
+
+const str = (f: FormData, k: string) => String(f.get(k) || '').trim();
+const n = (f: FormData, k: string) => Number(str(f, k));
+const flag = (f: FormData, k: string) => f.get(k) === 'on';
+const date = (f: FormData, k: string) => {
+  const v = str(f, k);
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? v + ':00+07:00' : null;
+};
+const safe = (v: string) =>
+  /^\/(?!\/)[a-zA-Z0-9/_-]*(?:\?[^#\\]*)?$/.test(v) && !v.includes('\\') ? v : '/akun';
+
+function done(path: string, msg: string): never {
+  revalidatePath('/', 'layout');
+  redirect(path + (path.includes('?') ? '&' : '?') + 'pesan=' + encodeURIComponent(msg));
+}
+
+function check(
+  error: unknown,
+  path: string,
+  msg = 'Data tidak dapat diproses. Periksa isian, izin, atau ketersediaan jadwal.'
+) {
+  if (error) done(path, msg);
+}
+
+async function uploadMediaFile(s: Awaited<ReturnType<typeof db>>, file: FormDataEntryValue | null, back: string) {
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (file.size > 3 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    done(back, 'Gambar harus JPG, PNG, atau WebP maksimal 3 MB.');
+  }
+  const ext = file.type.split('/')[1];
+  const path = randomUUID() + '.' + ext;
+  const { error: upErr } = await s.storage.from('media').upload(path, file, { contentType: file.type });
+  if (upErr) done(back, 'Gagal mengunggah gambar ke penyimpanan.');
+  return s.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
+export async function authAction(f: FormData) {
+  const mode = str(f, 'mode');
+  const path =
+    mode === 'register'
+      ? '/daftar'
+      : mode === 'reset'
+      ? '/lupa-kata-sandi'
+      : mode === 'update'
+      ? '/atur-ulang-kata-sandi'
+      : mode === 'admin'
+      ? '/admin/masuk'
+      : '/masuk';
+  if (!configured()) done(path, 'Database belum dikonfigurasi.');
+  const s = await db();
+  const email = str(f, 'email');
+  const password = str(f, 'password');
+  const next = safe(str(f, 'next'));
+
+  if (mode === 'logout') {
+    await s.auth.signOut();
+    redirect('/');
+  }
+  if (mode === 'register') {
+    if (!flag(f, 'consent') || password.length < 8 || !str(f, 'name') || !str(f, 'phone')) {
+      done(path, 'Lengkapi data dan persetujuan. Kata sandi minimal 8 karakter.');
+    }
+    const { error } = await s.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { name: str(f, 'name'), phone: str(f, 'phone') },
+        emailRedirectTo: site() + '/auth/confirm?next=' + encodeURIComponent(next),
+      },
+    });
+    check(error, path, 'Pendaftaran gagal. Periksa email dan kata sandi.');
+    done('/verifikasi-email', 'Periksa email untuk mengaktifkan akun.');
+  }
+  if (mode === 'reset') {
+    await s.auth.resetPasswordForEmail(email, {
+      redirectTo: site() + '/auth/confirm?next=/atur-ulang-kata-sandi',
+    });
+    done(path, 'Jika email terdaftar, tautan pengaturan ulang akan dikirim.');
+  }
+  if (mode === 'update') {
+    await requireUser();
+    if (password.length < 8) done(path, 'Kata sandi minimal 8 karakter.');
+    const { error } = await s.auth.updateUser({ password });
+    check(error, path);
+    done('/akun', 'Kata sandi berhasil diperbarui.');
+  }
+
+  const { error } = await s.auth.signInWithPassword({ email, password });
+  check(error, path, 'Email atau kata sandi salah, atau email belum diverifikasi.');
+
+  const { data: uData } = await s.auth.getUser();
+  const { data: prof } = uData.user
+    ? await s.from('profiles').select('role').eq('id', uData.user.id).maybeSingle()
+    : { data: null };
+
+  if (mode === 'admin') {
+    if (prof?.role !== 'admin') {
+      await s.auth.signOut();
+      done(path, 'Akun ini tidak memiliki akses admin.');
+    }
+    redirect('/admin');
+  }
+  if (prof?.role === 'admin') redirect('/admin');
+  redirect(next);
+}
+
+export async function bookingAction(f: FormData) {
+  const admin = flag(f, 'offline');
+  if (admin) await requireAdmin();
+  else await requireUser('/reservasi');
+  const s = await db();
+  const back = admin ? '/admin/reservasi' : '/reservasi';
+  const { data, error } = await s.rpc('create_booking', {
+    p_fleet: str(f, 'fleet'),
+    p_package: str(f, 'package'),
+    p_start: date(f, 'start'),
+    p_end: date(f, 'end'),
+    p_destination: str(f, 'destination'),
+    p_pickup: str(f, 'pickup'),
+    p_passengers: n(f, 'passengers'),
+    p_notes: str(f, 'notes'),
+    p_addons: f.getAll('addons').map(String),
+    p_customer: admin ? str(f, 'customer') : null,
+  });
+  check(error, back, 'Reservasi gagal. Periksa tanggal, kapasitas, tarif dan ketersediaan armada.');
+  if (admin) done('/admin/reservasi/' + data, 'Reservasi dibuat.');
+  const { data: b } = await s.from('bookings').select('code').eq('id', data).single();
+  done('/akun/reservasi/' + b?.code, 'Reservasi berhasil diajukan.');
+}
+
+export async function customerAction(f: FormData) {
+  const a = await requireUser();
+  const s = await db();
+  const mode = str(f, 'mode');
+  const id = str(f, 'id');
+  const back = '/akun/reservasi/' + encodeURIComponent(str(f, 'code'));
+
+  if (mode === 'profile') {
+    const payload: Record<string, unknown> = {
+      name: str(f, 'name').slice(0, 120),
+      phone: str(f, 'phone').slice(0, 30),
+    };
+    const uploaded = await uploadMediaFile(s, f.get('image_file'), '/akun/profil');
+    const avatarInput = str(f, 'avatar_url');
+    if (uploaded) payload.avatar_url = uploaded;
+    else if (avatarInput && /^(https:\/\/|\/images\/)/.test(avatarInput)) payload.avatar_url = avatarInput;
+
+    let { error } = await s.from('profiles').update(payload).eq('id', a.user.id);
+    if (error && 'avatar_url' in payload) {
+      delete payload.avatar_url;
+      ({ error } = await s.from('profiles').update(payload).eq('id', a.user.id));
+    }
+    check(error, '/akun/profil');
+    done('/akun/profil', 'Profil berhasil disimpan.');
+  }
+
+  if (mode === 'inquiry') {
+    const { error } = await s.from('inquiries').insert({
+      customer_id: a.user.id,
+      name: a.profile?.name || '',
+      email: a.user.email || '',
+      message: str(f, 'message'),
+      kind: str(f, 'kind') === 'perusahaan' ? 'perusahaan' : 'kontak',
+    });
+    check(error, '/akun/bantuan');
+    done('/akun/bantuan', 'Pesan berhasil dikirim.');
+  }
+
+  if (mode === 'payment') {
+    const file = f.get('proof');
+    if (
+      !(file instanceof File) ||
+      !file.size ||
+      file.size > 3 * 1024 * 1024 ||
+      !['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)
+    ) {
+      done(back, 'Gunakan JPG, PNG atau PDF maksimal 3 MB.');
+    }
+    const ext = file.type === 'application/pdf' ? 'pdf' : file.type === 'image/png' ? 'png' : 'jpg';
+    const path = a.user.id + '/' + randomUUID() + '.' + ext;
+    const { error: upload } = await s.storage.from('proofs').upload(path, file, { contentType: file.type });
+    check(upload, back, 'Bukti transfer gagal diunggah.');
+    const { error } = await s.rpc('submit_payment', { p_id: id, p_amount: n(f, 'amount'), p_path: path });
+    check(error, back, 'Pembayaran tidak dapat diajukan. Periksa nominal dan status.');
+    done(back, 'Bukti dikirim untuk diverifikasi.');
+  }
+
+  if (!['accept', 'cancel'].includes(mode)) done('/akun', 'Tindakan tidak dikenal.');
+  const { error } = await s.rpc(mode === 'accept' ? 'accept_offer' : 'request_cancel', { p_id: id });
+  check(error, back);
+  done(back, mode === 'accept' ? 'Penawaran diterima.' : 'Permintaan pembatalan dikirim.');
+}
+
+export async function adminAction(f: FormData) {
+  const me = await requireAdmin();
+  const s = await db();
+  const mode = str(f, 'mode');
+  const id = str(f, 'id');
+  const page = str(f, 'page');
+  const back = safe(str(f, 'back') || '/admin/' + page);
+  let error: unknown;
+
+  if (mode === 'admin_profile') {
+    const payload: Record<string, unknown> = {
+      name: str(f, 'name').slice(0, 120),
+      phone: str(f, 'phone').slice(0, 30),
+    };
+    const uploaded = await uploadMediaFile(s, f.get('image_file'), '/admin/profil');
+    const avatarInput = str(f, 'avatar_url');
+    if (uploaded) payload.avatar_url = uploaded;
+    else if (avatarInput && /^(https:\/\/|\/images\/)/.test(avatarInput)) payload.avatar_url = avatarInput;
+
+    let res = await s.from('profiles').update(payload).eq('id', me.user.id);
+    if (res.error && 'avatar_url' in payload) {
+      delete payload.avatar_url;
+      res = await s.from('profiles').update(payload).eq('id', me.user.id);
+      check(res.error, '/admin/profil');
+      done('/admin/profil', 'Nama & WhatsApp disimpan. Jalankan migrasi 003 di Supabase SQL Editor untuk mengaktifkan simpan foto profil.');
+    }
+    check(res.error, '/admin/profil');
+    done('/admin/profil', 'Profil & foto admin berhasil diperbarui.');
+  } else if (mode === 'save') {
+    const m = modules[page];
+    if (!m) done('/admin', 'Modul tidak tersedia.');
+    const data: Record<string, unknown> = {};
+    for (const field of m.fields) {
+      if (field.name === 'map_lat' || field.name === 'map_lng') {
+        const parsed = parseFloat(str(f, field.name));
+        if (Number.isFinite(parsed)) data[field.name] = parsed;
+      } else {
+        data[field.name] =
+          field.type === 'checkbox'
+            ? flag(f, field.name)
+            : field.type === 'number'
+            ? n(f, field.name)
+            : str(f, field.name);
+      }
+      if (field.name === 'phone' && typeof data[field.name] === 'string') {
+        const digits = String(data[field.name]).replace(/\D/g, '');
+        if (digits.startsWith('0')) data[field.name] = '62' + digits.slice(1);
+        else if (digits) data[field.name] = digits;
+      }
+      if (field.name === 'image_url' && data[field.name] && !/^(https:\/\/|\/images\/)/.test(String(data[field.name]))) {
+        done(back, 'URL gambar wajib HTTPS atau path /images/.');
+      }
+    }
+    if (m.fields.some((x) => x.name === 'image_url')) {
+      const uploaded = await uploadMediaFile(s, f.get('image_file'), back);
+      if (uploaded) data.image_url = uploaded;
+    }
+
+    let r = id ? await s.from(m.table).update(data).eq('id', id) : await s.from(m.table).insert(data);
+    // Graceful fallback for settings if migration 003 columns haven't been added yet
+    if (r.error && page === 'pengaturan') {
+      const coreKeys = ['phone', 'email', 'address', 'bank_details', 'dp_percent', 'hold_minutes', 'buffer_minutes', 'booking_enabled'];
+      const coreData: Record<string, unknown> = {};
+      coreKeys.forEach((k) => {
+        if (k in data) coreData[k] = data[k];
+      });
+      r = await s.from('settings').update(coreData).eq('id', id || 'main');
+    }
+    error = r.error;
+  } else if (mode === 'delete') {
+    const m = modules[page];
+    if (!m || !m.canDelete || !id) done(back, 'Data ini tidak dapat dihapus.');
+    const r = await s.from(m.table).delete().eq('id', id);
+    if (r.error) {
+      done(back, 'Data tidak dapat dihapus karena masih terhubung dengan reservasi/transaksi aktif. Nonaktifkan saja statusnya.');
+    }
+    done(back, 'Data berhasil dihapus dari database.');
+  } else if (mode === 'media_delete') {
+    const fileName = str(f, 'file_name');
+    if (!fileName) done('/admin/media', 'Nama file tidak valid.');
+    ({ error } = await s.storage.from('media').remove([fileName]));
+    check(error, '/admin/media', 'Gagal menghapus file media.');
+    done('/admin/media', 'File media berhasil dihapus.');
+  } else if (mode === 'offer') {
+    ({ error } = await s.rpc('offer_booking', { p_id: id, p_total: n(f, 'total') }));
+  } else if (mode === 'status') {
+    ({ error } = await s.rpc('change_booking', { p_id: id, p_status: str(f, 'status') }));
+  } else if (mode === 'verify') {
+    ({ error } = await s.rpc('verify_payment', {
+      p_id: id,
+      p_accept: str(f, 'decision') === 'accept',
+      p_note: str(f, 'note'),
+    }));
+  } else if (mode === 'block') {
+    ({ error } = await s.rpc('block_fleet', {
+      p_fleet: str(f, 'fleet'),
+      p_start: date(f, 'start'),
+      p_end: date(f, 'end'),
+      p_kind: str(f, 'kind'),
+      p_note: str(f, 'note'),
+    }));
+  } else if (mode === 'unblock') {
+    ({ error } = await s.rpc('unblock_fleet', { p_id: id }));
+  } else if (mode === 'assign') {
+    ({ error } = await s.rpc('assign_crew', { p_id: id, p_crew: str(f, 'crew') }));
+  } else if (mode === 'refund') {
+    ({ error } = await s.rpc('record_refund', { p_id: id, p_amount: n(f, 'amount'), p_note: str(f, 'note') }));
+  } else if (mode === 'inquiry') {
+    ({ error } = await s.from('inquiries').update({ status: 'ditangani' }).eq('id', id));
+  } else if (mode === 'media') {
+    const url = await uploadMediaFile(s, f.get('file'), back);
+    if (url) done(back, 'Media berhasil diunggah: ' + url);
+  } else {
+    done('/admin', 'Tindakan tidak dikenal.');
+  }
+
+  check(error, back);
+  done(back, 'Perubahan berhasil disimpan ke database.');
+}

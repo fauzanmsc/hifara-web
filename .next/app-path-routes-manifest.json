@@ -1,0 +1,9 @@
+{
+  "/[[...path]]/page": "/[[...path]]",
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/admin/mfa/page": "/admin/mfa",
+  "/auth/confirm/route": "/auth/confirm",
+  "/robots.txt/route": "/robots.txt",
+  "/sitemap.xml/route": "/sitemap.xml"
+}

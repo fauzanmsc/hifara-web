@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../app/loading.tsx"],"sourcesContent":["export default function Loading() {\n  return (\n    <div className=\"page-loader-simple\" role=\"status\" aria-live=\"polite\" aria-label=\"Memuat halaman\">\n      <div className=\"simple-spinner\" />\n    </div>\n  );\n}\n"],"names":["Loading","className","role"],"mappings":"iCAAe,SAASA,EACtB,MACE,CAAA,EAAA,EAAA,GAAA,EAAC,MAAA,CAAIC,UAAU,qBAAqBC,KAAK,SAAS,YAAU,SAAS,aAAW,0BAC9E,CAAA,EAAA,EAAA,GAAA,EAAC,MAAA,CAAID,UAAU,oBAGrB"}},
+    {"offset": {"line": 0, "column": 262}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 269}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 297}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

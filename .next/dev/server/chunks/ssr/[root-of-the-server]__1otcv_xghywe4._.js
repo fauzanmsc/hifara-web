@@ -64,17 +64,39 @@ function done(path, msg) {
 function check(error, path, msg = 'Data tidak dapat diproses. Periksa isian, izin, atau ketersediaan jadwal.') {
     if (error) done(path, msg);
 }
+async function uploadMediaFile(s, file, back) {
+    if (!(file instanceof File) || file.size === 0) return null;
+    if (file.size > 3 * 1024 * 1024 || ![
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+    ].includes(file.type)) {
+        done(back, 'Gambar harus JPG, PNG, atau WebP maksimal 3 MB.');
+    }
+    const ext = file.type.split('/')[1];
+    const path = (0, __TURBOPACK__imported__module__$5b$externals$5d2f$node$3a$crypto__$5b$external$5d$__$28$node$3a$crypto$2c$__cjs$29$__["randomUUID"])() + '.' + ext;
+    const { error: upErr } = await s.storage.from('media').upload(path, file, {
+        contentType: file.type
+    });
+    if (upErr) done(back, 'Gagal mengunggah gambar ke penyimpanan.');
+    return s.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
 async function authAction(f) {
     const mode = str(f, 'mode');
     const path = mode === 'register' ? '/daftar' : mode === 'reset' ? '/lupa-kata-sandi' : mode === 'update' ? '/atur-ulang-kata-sandi' : mode === 'admin' ? '/admin/masuk' : '/masuk';
     if (!(0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["configured"])()) done(path, 'Database belum dikonfigurasi.');
-    const s = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["db"])(), email = str(f, 'email'), password = str(f, 'password'), next = safe(str(f, 'next'));
+    const s = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["db"])();
+    const email = str(f, 'email');
+    const password = str(f, 'password');
+    const next = safe(str(f, 'next'));
     if (mode === 'logout') {
         await s.auth.signOut();
         (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/');
     }
     if (mode === 'register') {
-        if (!flag(f, 'consent') || password.length < 8 || !str(f, 'name') || !str(f, 'phone')) done(path, 'Lengkapi data dan persetujuan. Kata sandi minimal 8 karakter.');
+        if (!flag(f, 'consent') || password.length < 8 || !str(f, 'name') || !str(f, 'phone')) {
+            done(path, 'Lengkapi data dan persetujuan. Kata sandi minimal 8 karakter.');
+        }
         const { error } = await s.auth.signUp({
             email,
             password,
@@ -109,15 +131,18 @@ async function authAction(f) {
         password
     });
     check(error, path, 'Email atau kata sandi salah, atau email belum diverifikasi.');
+    const { data: uData } = await s.auth.getUser();
+    const { data: prof } = uData.user ? await s.from('profiles').select('role').eq('id', uData.user.id).maybeSingle() : {
+        data: null
+    };
     if (mode === 'admin') {
-        const { data } = await s.auth.getUser();
-        const { data: p } = await s.from('profiles').select('role').eq('id', data.user.id).single();
-        if (p?.role !== 'admin') {
+        if (prof?.role !== 'admin') {
             await s.auth.signOut();
             done(path, 'Akun ini tidak memiliki akses admin.');
         }
         (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/admin');
     }
+    if (prof?.role === 'admin') (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/admin');
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])(next);
 }
 async function bookingAction(f) {
@@ -144,14 +169,27 @@ async function bookingAction(f) {
     done('/akun/reservasi/' + b?.code, 'Reservasi berhasil diajukan.');
 }
 async function customerAction(f) {
-    const a = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireUser"])(), s = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["db"])(), mode = str(f, 'mode'), id = str(f, 'id'), back = '/akun/reservasi/' + encodeURIComponent(str(f, 'code'));
+    const a = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireUser"])();
+    const s = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["db"])();
+    const mode = str(f, 'mode');
+    const id = str(f, 'id');
+    const back = '/akun/reservasi/' + encodeURIComponent(str(f, 'code'));
     if (mode === 'profile') {
-        const { error } = await s.from('profiles').update({
+        const payload = {
             name: str(f, 'name').slice(0, 120),
             phone: str(f, 'phone').slice(0, 30)
-        }).eq('id', a.user.id);
+        };
+        const uploaded = await uploadMediaFile(s, f.get('image_file'), '/akun/profil');
+        const avatarInput = str(f, 'avatar_url');
+        if (uploaded) payload.avatar_url = uploaded;
+        else if (avatarInput && /^(https:\/\/|\/images\/)/.test(avatarInput)) payload.avatar_url = avatarInput;
+        let { error } = await s.from('profiles').update(payload).eq('id', a.user.id);
+        if (error && 'avatar_url' in payload) {
+            delete payload.avatar_url;
+            ({ error } = await s.from('profiles').update(payload).eq('id', a.user.id));
+        }
         check(error, '/akun/profil');
-        done('/akun/profil', 'Profil disimpan.');
+        done('/akun/profil', 'Profil berhasil disimpan.');
     }
     if (mode === 'inquiry') {
         const { error } = await s.from('inquiries').insert({
@@ -170,7 +208,9 @@ async function customerAction(f) {
             'image/jpeg',
             'image/png',
             'application/pdf'
-        ].includes(file.type)) done(back, 'Gunakan JPG, PNG atau PDF maksimal 3 MB.');
+        ].includes(file.type)) {
+            done(back, 'Gunakan JPG, PNG atau PDF maksimal 3 MB.');
+        }
         const ext = file.type === 'application/pdf' ? 'pdf' : file.type === 'image/png' ? 'png' : 'jpg';
         const path = a.user.id + '/' + (0, __TURBOPACK__imported__module__$5b$externals$5d2f$node$3a$crypto__$5b$external$5d$__$28$node$3a$crypto$2c$__cjs$29$__["randomUUID"])() + '.' + ext;
         const { error: upload } = await s.storage.from('proofs').upload(path, file, {
@@ -196,69 +236,142 @@ async function customerAction(f) {
     done(back, mode === 'accept' ? 'Penawaran diterima.' : 'Permintaan pembatalan dikirim.');
 }
 async function adminAction(f) {
-    await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireAdmin"])();
-    const s = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["db"])(), mode = str(f, 'mode'), id = str(f, 'id'), page = str(f, 'page'), back = safe(str(f, 'back') || '/admin/' + page);
+    const me = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["requireAdmin"])();
+    const s = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$db$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["db"])();
+    const mode = str(f, 'mode');
+    const id = str(f, 'id');
+    const page = str(f, 'page');
+    const back = safe(str(f, 'back') || '/admin/' + page);
     let error;
-    if (mode === 'save') {
+    if (mode === 'admin_profile') {
+        const payload = {
+            name: str(f, 'name').slice(0, 120),
+            phone: str(f, 'phone').slice(0, 30)
+        };
+        const uploaded = await uploadMediaFile(s, f.get('image_file'), '/admin/profil');
+        const avatarInput = str(f, 'avatar_url');
+        if (uploaded) payload.avatar_url = uploaded;
+        else if (avatarInput && /^(https:\/\/|\/images\/)/.test(avatarInput)) payload.avatar_url = avatarInput;
+        let res = await s.from('profiles').update(payload).eq('id', me.user.id);
+        if (res.error && 'avatar_url' in payload) {
+            delete payload.avatar_url;
+            res = await s.from('profiles').update(payload).eq('id', me.user.id);
+            check(res.error, '/admin/profil');
+            done('/admin/profil', 'Nama & WhatsApp disimpan. Jalankan migrasi 003 di Supabase SQL Editor untuk mengaktifkan simpan foto profil.');
+        }
+        check(res.error, '/admin/profil');
+        done('/admin/profil', 'Profil & foto admin berhasil diperbarui.');
+    } else if (mode === 'save') {
         const m = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$modules$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["modules"][page];
         if (!m) done('/admin', 'Modul tidak tersedia.');
         const data = {};
         for (const field of m.fields){
-            data[field.name] = field.type === 'checkbox' ? flag(f, field.name) : field.type === 'number' ? n(f, field.name) : str(f, field.name);
-            if (field.name === 'image_url' && data[field.name] && !/^https:\/\//.test(String(data[field.name]))) done(back, 'URL gambar wajib HTTPS.');
+            if (field.name === 'map_lat' || field.name === 'map_lng') {
+                const parsed = parseFloat(str(f, field.name));
+                if (Number.isFinite(parsed)) data[field.name] = parsed;
+            } else {
+                data[field.name] = field.type === 'checkbox' ? flag(f, field.name) : field.type === 'number' ? n(f, field.name) : str(f, field.name);
+            }
+            if (field.name === 'phone' && typeof data[field.name] === 'string') {
+                const digits = String(data[field.name]).replace(/\D/g, '');
+                if (digits.startsWith('0')) data[field.name] = '62' + digits.slice(1);
+                else if (digits) data[field.name] = digits;
+            }
+            if (field.name === 'image_url' && data[field.name] && !/^(https:\/\/|\/images\/)/.test(String(data[field.name]))) {
+                done(back, 'URL gambar wajib HTTPS atau path /images/.');
+            }
         }
-        const r = id ? await s.from(m.table).update(data).eq('id', id) : await s.from(m.table).insert(data);
+        if (m.fields.some((x)=>x.name === 'image_url')) {
+            const uploaded = await uploadMediaFile(s, f.get('image_file'), back);
+            if (uploaded) data.image_url = uploaded;
+        }
+        let r = id ? await s.from(m.table).update(data).eq('id', id) : await s.from(m.table).insert(data);
+        // Graceful fallback for settings if migration 003 columns haven't been added yet
+        if (r.error && page === 'pengaturan') {
+            const coreKeys = [
+                'phone',
+                'email',
+                'address',
+                'bank_details',
+                'dp_percent',
+                'hold_minutes',
+                'buffer_minutes',
+                'booking_enabled'
+            ];
+            const coreData = {};
+            coreKeys.forEach((k)=>{
+                if (k in data) coreData[k] = data[k];
+            });
+            r = await s.from('settings').update(coreData).eq('id', id || 'main');
+        }
         error = r.error;
-    } else if (mode === 'offer') ({ error } = await s.rpc('offer_booking', {
-        p_id: id,
-        p_total: n(f, 'total')
-    }));
-    else if (mode === 'status') ({ error } = await s.rpc('change_booking', {
-        p_id: id,
-        p_status: str(f, 'status')
-    }));
-    else if (mode === 'verify') ({ error } = await s.rpc('verify_payment', {
-        p_id: id,
-        p_accept: str(f, 'decision') === 'accept',
-        p_note: str(f, 'note')
-    }));
-    else if (mode === 'block') ({ error } = await s.rpc('block_fleet', {
-        p_fleet: str(f, 'fleet'),
-        p_start: date(f, 'start'),
-        p_end: date(f, 'end'),
-        p_kind: str(f, 'kind'),
-        p_note: str(f, 'note')
-    }));
-    else if (mode === 'unblock') ({ error } = await s.rpc('unblock_fleet', {
-        p_id: id
-    }));
-    else if (mode === 'assign') ({ error } = await s.rpc('assign_crew', {
-        p_id: id,
-        p_crew: str(f, 'crew')
-    }));
-    else if (mode === 'refund') ({ error } = await s.rpc('record_refund', {
-        p_id: id,
-        p_amount: n(f, 'amount'),
-        p_note: str(f, 'note')
-    }));
-    else if (mode === 'inquiry') ({ error } = await s.from('inquiries').update({
-        status: 'ditangani'
-    }).eq('id', id));
-    else if (mode === 'media') {
-        const file = f.get('file');
-        if (!(file instanceof File) || !file.size || file.size > 3 * 1024 * 1024 || ![
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ].includes(file.type)) done(back, 'Pilih gambar JPG, PNG atau WebP maksimal 3 MB.');
-        const path = (0, __TURBOPACK__imported__module__$5b$externals$5d2f$node$3a$crypto__$5b$external$5d$__$28$node$3a$crypto$2c$__cjs$29$__["randomUUID"])() + '.' + file.type.split('/')[1];
-        ({ error } = await s.storage.from('media').upload(path, file, {
-            contentType: file.type
+    } else if (mode === 'delete') {
+        const m = __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$modules$2e$ts__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["modules"][page];
+        if (!m || !m.canDelete || !id) done(back, 'Data ini tidak dapat dihapus.');
+        const r = await s.from(m.table).delete().eq('id', id);
+        if (r.error) {
+            done(back, 'Data tidak dapat dihapus karena masih terhubung dengan reservasi/transaksi aktif. Nonaktifkan saja statusnya.');
+        }
+        done(back, 'Data berhasil dihapus dari database.');
+    } else if (mode === 'media_delete') {
+        const fileName = str(f, 'file_name');
+        if (!fileName) done('/admin/media', 'Nama file tidak valid.');
+        ({ error } = await s.storage.from('media').remove([
+            fileName
+        ]));
+        check(error, '/admin/media', 'Gagal menghapus file media.');
+        done('/admin/media', 'File media berhasil dihapus.');
+    } else if (mode === 'offer') {
+        ({ error } = await s.rpc('offer_booking', {
+            p_id: id,
+            p_total: n(f, 'total')
         }));
-        if (!error) done(back, s.storage.from('media').getPublicUrl(path).data.publicUrl);
-    } else done('/admin', 'Tindakan tidak dikenal.');
+    } else if (mode === 'status') {
+        ({ error } = await s.rpc('change_booking', {
+            p_id: id,
+            p_status: str(f, 'status')
+        }));
+    } else if (mode === 'verify') {
+        ({ error } = await s.rpc('verify_payment', {
+            p_id: id,
+            p_accept: str(f, 'decision') === 'accept',
+            p_note: str(f, 'note')
+        }));
+    } else if (mode === 'block') {
+        ({ error } = await s.rpc('block_fleet', {
+            p_fleet: str(f, 'fleet'),
+            p_start: date(f, 'start'),
+            p_end: date(f, 'end'),
+            p_kind: str(f, 'kind'),
+            p_note: str(f, 'note')
+        }));
+    } else if (mode === 'unblock') {
+        ({ error } = await s.rpc('unblock_fleet', {
+            p_id: id
+        }));
+    } else if (mode === 'assign') {
+        ({ error } = await s.rpc('assign_crew', {
+            p_id: id,
+            p_crew: str(f, 'crew')
+        }));
+    } else if (mode === 'refund') {
+        ({ error } = await s.rpc('record_refund', {
+            p_id: id,
+            p_amount: n(f, 'amount'),
+            p_note: str(f, 'note')
+        }));
+    } else if (mode === 'inquiry') {
+        ({ error } = await s.from('inquiries').update({
+            status: 'ditangani'
+        }).eq('id', id));
+    } else if (mode === 'media') {
+        const url = await uploadMediaFile(s, f.get('file'), back);
+        if (url) done(back, 'Media berhasil diunggah: ' + url);
+    } else {
+        done('/admin', 'Tindakan tidak dikenal.');
+    }
     check(error, back);
-    done(back, 'Perubahan berhasil disimpan.');
+    done(back, 'Perubahan berhasil disimpan ke database.');
 }
 ;
 (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$webpack$2f$loaders$2f$next$2d$flight$2d$loader$2f$action$2d$validate$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["ensureServerEntryExports"])([
@@ -338,9 +451,6 @@ async function requireUser(next = '/akun') {
 async function requireAdmin() {
     const a = await requireUser('/admin');
     if (a.profile?.role !== 'admin') (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/akun?pesan=Akses+admin+ditolak');
-    const s = await db();
-    const { data } = await s.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (data?.currentLevel !== 'aal2') (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$components$2f$navigation$2e$react$2d$server$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["redirect"])('/admin/mfa');
     return a;
 }
 async function rows(table, order = 'created_at') {
@@ -364,7 +474,7 @@ const waktu = (n)=>n ? new Intl.DateTimeFormat('id-ID', {
         timeZone: 'Asia/Jakarta'
     }).format(new Date(String(n))) + ' WIB' : '—';
 const label = (s)=>String(s ?? '—').replaceAll('_', ' ');
-const site = ()=>(("TURBOPACK compile-time value", "https://hifara-web.vercel.app") || (process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost:3000')).replace(/\/$/, '');
+const site = ()=>(("TURBOPACK compile-time value", "http://localhost:3000") || (process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost:3000')).replace(/\/$/, '');
 }),"[project]/lib/modules.ts [app-rsc] (ecmascript)",((__turbopack_context__) => {
 
 
@@ -374,203 +484,294 @@ __turbopack_context__.s([
 ]);
 const modules = {
     armada: {
-        title: 'Armada',
+        title: 'Armada Mobil',
+        subtitle: 'Kelola daftar Toyota Alphard, Hiace Premio, kapasitas, deskripsi & foto unit.',
         table: 'fleet',
+        canDelete: true,
         fields: [
             {
-                name: 'slug',
-                label: 'Slug unik',
-                required: true
+                name: 'name',
+                label: 'Nama Armada',
+                required: true,
+                placeholder: 'Toyota Alphard HEV Executive Lounge'
             },
             {
-                name: 'name',
-                label: 'Nama armada',
-                required: true
+                name: 'slug',
+                label: 'Slug URL Unik',
+                required: true,
+                placeholder: 'toyota-alphard-hev-executive'
             },
             {
                 name: 'capacity',
-                label: 'Kapasitas penumpang',
+                label: 'Kapasitas Penumpang',
                 type: 'number',
                 required: true
             },
             {
+                name: 'active',
+                label: 'Tampilkan di Website (Aktif)',
+                type: 'checkbox'
+            },
+            {
                 name: 'description',
-                label: 'Deskripsi',
-                type: 'textarea'
+                label: 'Deskripsi & Spesifikasi Ringkas',
+                type: 'textarea',
+                span: 2
             },
             {
                 name: 'image_url',
-                label: 'URL foto HTTPS'
-            },
-            {
-                name: 'active',
-                label: 'Aktif',
-                type: 'checkbox'
+                label: 'Foto Armada',
+                span: 2
             }
         ]
     },
     paket: {
-        title: 'Paket rental',
+        title: 'Paket Rental',
+        subtitle: 'Atur paket perjalanan per 24 jam atau skema penawaran khusus korporat.',
         table: 'packages',
+        canDelete: true,
         fields: [
             {
-                name: 'slug',
-                label: 'Slug unik',
-                required: true
-            },
-            {
                 name: 'name',
-                label: 'Nama paket',
-                required: true
+                label: 'Nama Paket',
+                required: true,
+                placeholder: 'Executive Full Day Medan'
             },
             {
-                name: 'description',
-                label: 'Deskripsi dan ketentuan',
-                type: 'textarea'
+                name: 'slug',
+                label: 'Slug URL Unik',
+                required: true,
+                placeholder: 'executive-full-day-medan'
             },
             {
                 name: 'price',
-                label: 'Tarif per 24 jam (Rp)',
+                label: 'Tarif per 24 Jam (Rp)',
                 type: 'number',
                 required: true
             },
             {
                 name: 'quote_only',
-                label: 'Perlu penawaran',
+                label: 'Harga via Penawaran Admin',
                 type: 'checkbox'
             },
             {
                 name: 'active',
-                label: 'Aktif',
+                label: 'Aktifkan Paket',
                 type: 'checkbox'
+            },
+            {
+                name: 'description',
+                label: 'Deskripsi & Ketentuan Paket',
+                type: 'textarea',
+                span: 2
             }
         ]
     },
     'layanan-tambahan': {
-        title: 'Layanan tambahan',
+        title: 'Layanan Tambahan',
+        subtitle: 'Dokumentasi fotografi, videografi sinematik, aerial drone 4K, dan dekorasi VIP.',
         table: 'addons',
+        canDelete: true,
         fields: [
             {
                 name: 'name',
-                label: 'Nama layanan',
-                required: true
-            },
-            {
-                name: 'description',
-                label: 'Deskripsi',
-                type: 'textarea'
+                label: 'Nama Layanan',
+                required: true,
+                placeholder: 'Fotografi Perjalanan Profesional'
             },
             {
                 name: 'price',
-                label: 'Tarif per perjalanan (Rp)',
+                label: 'Tarif per Perjalanan (Rp)',
                 type: 'number',
                 required: true
             },
             {
                 name: 'active',
-                label: 'Aktif',
+                label: 'Aktifkan Layanan',
                 type: 'checkbox'
+            },
+            {
+                name: 'description',
+                label: 'Deskripsi & Hasil Layanan',
+                type: 'textarea',
+                span: 2
             }
         ]
     },
     'pengemudi-kru': {
-        title: 'Pengemudi dan kru',
+        title: 'Pengemudi & Kru',
+        subtitle: 'Kelola chauffeur VIP, fotografer, videografer, dan pilot drone.',
         table: 'crew',
+        canDelete: true,
         fields: [
             {
                 name: 'name',
-                label: 'Nama',
-                required: true
+                label: 'Nama Lengkap',
+                required: true,
+                placeholder: 'Budi Santoso'
             },
             {
                 name: 'kind',
-                label: 'Jenis tugas',
-                required: true
+                label: 'Peran / Tugas',
+                required: true,
+                placeholder: 'Chauffeur VIP / Pilot Drone'
             },
             {
                 name: 'phone',
-                label: 'Telepon'
+                label: 'No. WhatsApp / Telepon',
+                placeholder: '62812...'
             },
             {
                 name: 'active',
-                label: 'Aktif',
+                label: 'Status Aktif Siap Tugas',
                 type: 'checkbox'
             }
         ]
     },
     konten: {
-        title: 'Konten website',
+        title: 'Konten Website (CMS)',
+        subtitle: 'Gunakan prefix slug: galeri-... untuk Galeri, faq-... untuk FAQ, testimoni-... untuk Testimoni, mitra-... untuk Mitra Bisnis.',
         table: 'content',
+        canDelete: true,
         fields: [
             {
-                name: 'slug',
-                label: 'Slug halaman atau galeri',
-                required: true
-            },
-            {
                 name: 'title',
-                label: 'Judul',
-                required: true
+                label: 'Judul Konten / Nama',
+                required: true,
+                placeholder: 'Judul halaman, pertanyaan FAQ, atau nama mitra'
             },
             {
-                name: 'body',
-                label: 'Isi konten',
-                type: 'textarea'
-            },
-            {
-                name: 'image_url',
-                label: 'URL foto HTTPS'
+                name: 'slug',
+                label: 'Slug Konten',
+                required: true,
+                placeholder: 'galeri-..., faq-..., testimoni-..., mitra-..., tentang-kami'
             },
             {
                 name: 'published',
-                label: 'Publikasikan',
+                label: 'Publikasikan ke Website',
                 type: 'checkbox'
+            },
+            {
+                name: 'body',
+                label: 'Isi Konten / Jawaban / Testimoni',
+                type: 'textarea',
+                span: 2
+            },
+            {
+                name: 'image_url',
+                label: 'Foto / Logo Konten',
+                span: 2
             }
         ]
     },
     pengaturan: {
-        title: 'Pengaturan bisnis',
+        title: 'Pengaturan Bisnis',
+        subtitle: 'Kelola kontak Medan, lokasi peta, sosial media, tarif DP, dan status reservasi online.',
         table: 'settings',
+        canDelete: false,
         fields: [
             {
                 name: 'phone',
-                label: 'WhatsApp resmi (format 62...)'
+                label: 'WhatsApp Resmi (62...)',
+                placeholder: '6281242099798',
+                group: 'Kontak & Lokasi Medan'
             },
             {
                 name: 'email',
-                label: 'Email resmi'
+                label: 'Email Resmi',
+                placeholder: 'concierge@hifara.id',
+                group: 'Kontak & Lokasi Medan'
             },
             {
                 name: 'address',
-                label: 'Alamat'
+                label: 'Alamat Kantor Medan',
+                span: 2,
+                placeholder: 'Jl. Diponegoro / Medan Kota, Sumatera Utara',
+                group: 'Kontak & Lokasi Medan'
             },
             {
-                name: 'bank_details',
-                label: 'Instruksi transfer (rekening perusahaan)',
-                type: 'textarea'
+                name: 'map_lat',
+                label: 'Latitude Peta (Medan)',
+                type: 'text',
+                placeholder: '3.5952',
+                group: 'Kontak & Lokasi Medan'
+            },
+            {
+                name: 'map_lng',
+                label: 'Longitude Peta (Medan)',
+                type: 'text',
+                placeholder: '98.6722',
+                group: 'Kontak & Lokasi Medan'
             },
             {
                 name: 'dp_percent',
-                label: 'DP (%)',
+                label: 'Persentase DP (%)',
                 type: 'number',
-                required: true
+                required: true,
+                group: 'Aturan Reservasi & Jadwal'
             },
             {
                 name: 'hold_minutes',
-                label: 'Batas pembayaran (menit)',
+                label: 'Batas Hold DP (Menit)',
                 type: 'number',
-                required: true
+                required: true,
+                group: 'Aturan Reservasi & Jadwal'
             },
             {
                 name: 'buffer_minutes',
-                label: 'Jeda persiapan (menit)',
+                label: 'Jeda Persiapan (Menit)',
                 type: 'number',
-                required: true
+                required: true,
+                group: 'Aturan Reservasi & Jadwal'
             },
             {
                 name: 'booking_enabled',
-                label: 'Aktifkan reservasi',
-                type: 'checkbox'
+                label: 'Aktifkan Reservasi Online',
+                type: 'checkbox',
+                group: 'Aturan Reservasi & Jadwal'
+            },
+            {
+                name: 'instagram_url',
+                label: 'Link Instagram',
+                placeholder: 'https://instagram.com/hifara.id',
+                group: 'Sosial Media Resmi'
+            },
+            {
+                name: 'tiktok_url',
+                label: 'Link TikTok',
+                placeholder: 'https://tiktok.com/@hifara.id',
+                group: 'Sosial Media Resmi'
+            },
+            {
+                name: 'facebook_url',
+                label: 'Link Facebook',
+                placeholder: 'https://facebook.com/hifara.id',
+                group: 'Sosial Media Resmi'
+            },
+            {
+                name: 'youtube_url',
+                label: 'Link YouTube',
+                placeholder: 'https://youtube.com/@hifara',
+                group: 'Sosial Media Resmi'
+            },
+            {
+                name: 'hero_title',
+                label: 'Judul Utama Hero (Opsional)',
+                placeholder: 'Perjalanan Berkelas. Tanpa Kompromi.',
+                group: 'Teks Hero Beranda'
+            },
+            {
+                name: 'hero_subtitle',
+                label: 'Subjudul Hero (Opsional)',
+                placeholder: 'Layanan Toyota Alphard & Hiace Premio VIP di Medan...',
+                group: 'Teks Hero Beranda'
+            },
+            {
+                name: 'bank_details',
+                label: 'Instruksi Transfer Rekening Perusahaan',
+                type: 'textarea',
+                span: 2,
+                group: 'Pembayaran & Rekening'
             }
         ]
     }

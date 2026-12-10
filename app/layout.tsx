@@ -1,3 +1,31 @@
-import type {Metadata} from 'next';import './style.css';
-export const metadata:Metadata={title:{default:'HIFARA | Rental & perjalanan',template:'%s | HIFARA'},description:'Layanan transportasi HIFARA, PT. Hilya Fatiyah Rachmat. Reservasi perjalanan dan kelola rental secara online.'};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="id"><body>{children}</body></html>}
+import type { Metadata } from 'next';
+import TopProgressBar from './components/TopProgressBar';
+import './style.css';
+
+export const metadata: Metadata = {
+  title: {
+    default: 'HIFARA Medan | Luxury Chauffeur, Alphard & Hiace Premio',
+    template: '%s | HIFARA Medan',
+  },
+  description:
+    'PT. Hilya Fatiyah Rachmat (Medan) — Layanan rental Toyota Alphard Executive & Hiace Premio VIP dengan pengemudi profesional untuk Medan, Bandara Kualanamu (KNO), Berastagi & Danau Toba.',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id" data-scroll-behavior="smooth">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body>
+        <TopProgressBar />
+        {children}
+      </body>
+    </html>
+  );
+}
