@@ -593,10 +593,25 @@ export default function PortalShell({
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
-            <span className="eyebrow">Pusat Notifikasi {admin ? 'Admin' : 'Pelanggan'}</span>
-            <h3 id="dash-notif-title">
-              {admin ? 'Booking Masuk & Antrean Status Order' : 'Perlu Perhatian & Aktivitas'}
-            </h3>
+            <div className="notif-modal-head">
+              <div className="notif-head-orb" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+              </div>
+              <div>
+                <span className="eyebrow">Pusat Notifikasi {admin ? 'Admin' : 'Pelanggan'}</span>
+                <h3 id="dash-notif-title">
+                  {admin ? 'Booking Masuk & Antrean Status Order' : 'Perlu Perhatian & Aktivitas'}
+                </h3>
+                <p className="notif-head-sub">
+                  {alerts.length
+                    ? `${alerts.length} aktivitas terbaru · klik kartu untuk langsung membuka detail`
+                    : 'Semua antrean bersih dan terkendali'}
+                </p>
+              </div>
+            </div>
 
             {admin && alerts.length > 0 && (
               <div className="notif-filter-bar" role="tablist" aria-label="Filter notifikasi berdasarkan status order">
@@ -621,38 +636,76 @@ export default function PortalShell({
 
             {filteredAlerts.length ? (
               <div className="notif-list">
-                {filteredAlerts.map((a, i) => (
-                  <Link
-                    key={(a.id || a.title) + i}
-                    href={a.href}
-                    className={`notif-row tone-${a.tone || 'gold'}`}
-                    onClick={() => setNotifOpen(false)}
-                  >
-                    <div className="notif-row-main">
-                      <div className="notif-row-head">
-                        <strong>{a.title}</strong>
-                        {a.isNew && <span className="notif-new-dot">Baru</span>}
-                        {a.badgeText && <span className="notif-guest-tag">{a.badgeText}</span>}
-                      </div>
-                      <p>{a.desc}</p>
-                      {(a.statusLabel || a.timeLabel) && (
-                        <div className="notif-row-meta">
-                          {a.statusLabel && (
-                            <span className={`notif-status-tag tone-${a.tone || 'gold'}`}>
-                              {a.statusLabel}
-                            </span>
-                          )}
-                          {a.timeLabel && <small>{a.timeLabel}</small>}
+                {filteredAlerts.map((a, i) => {
+                  const tone = a.tone || 'gold';
+                  return (
+                    <Link
+                      key={(a.id || a.title) + i}
+                      href={a.href}
+                      className={`notif-row tone-${tone}`}
+                      onClick={() => setNotifOpen(false)}
+                    >
+                      <span className={`notif-ico-orb tone-${tone}`} aria-hidden="true">
+                        {tone === 'red' ? (
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                          </svg>
+                        ) : tone === 'green' ? (
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        ) : tone === 'blue' ? (
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                          </svg>
+                        ) : (
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <path d="M16 2v4M8 2v4M3 10h18" />
+                          </svg>
+                        )}
+                      </span>
+                      <div className="notif-row-main">
+                        <div className="notif-row-head">
+                          <strong>{a.title}</strong>
+                          {a.isNew && <span className="notif-new-dot">Baru</span>}
+                          {a.badgeText && <span className="notif-guest-tag">{a.badgeText}</span>}
                         </div>
+                        <p>{a.desc}</p>
+                        {(a.statusLabel || a.timeLabel) && (
+                          <div className="notif-row-meta">
+                            {a.statusLabel && (
+                              <span className={`notif-status-tag tone-${tone}`}>
+                                {a.statusLabel}
+                              </span>
+                            )}
+                            {a.timeLabel && (
+                              <small className="notif-time-stamp">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <circle cx="12" cy="12" r="10" />
+                                  <polyline points="12 6 12 12 16 14" />
+                                </svg>
+                                {a.timeLabel}
+                              </small>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      {a.count !== undefined ? (
+                        <span className="notif-count">{a.count}</span>
+                      ) : (
+                        <span className="notif-go-orb" aria-hidden="true">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m9 18 6-6-6-6" />
+                          </svg>
+                        </span>
                       )}
-                    </div>
-                    {a.count !== undefined ? (
-                      <span className="notif-count">{a.count}</span>
-                    ) : (
-                      <span className="notif-go" aria-hidden="true">→</span>
-                    )}
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             ) : (
               <p className="modal-text">

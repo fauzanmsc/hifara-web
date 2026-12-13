@@ -3,7 +3,10 @@
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
   "/admin/mfa/page": "/admin/mfa",
+  "/api/og/route": "/api/og",
+  "/apple-icon.png/route": "/apple-icon.png",
   "/auth/confirm/route": "/auth/confirm",
+  "/icon.png/route": "/icon.png",
   "/robots.txt/route": "/robots.txt",
   "/sitemap.xml/route": "/sitemap.xml"
 }

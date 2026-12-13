@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { site } from '../lib/db';
 import TopProgressBar from './components/TopProgressBar';
 import FullscreenButton from './components/FullscreenButton';
 import './style.css';
@@ -7,15 +8,52 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: '#060c18',
 };
 
+const defaultTitle = 'HIFARA Medan — Sewa Alphard & Hiace Premio VIP';
+const defaultDesc =
+  'Rental Toyota Alphard & Hiace Premio dengan chauffeur profesional di Medan, Kualanamu (KNO), Berastagi & Danau Toba.';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site()),
   title: {
-    default: 'HIFARA Medan | Luxury Chauffeur, Alphard & Hiace Premio',
+    default: defaultTitle,
     template: '%s | HIFARA Medan',
   },
-  description:
-    'PT. Hilya Fatiyah Rachmat (Medan) — Layanan rental Toyota Alphard Executive & Hiace Premio VIP dengan pengemudi profesional untuk Medan, Bandara Kualanamu (KNO), Berastagi & Danau Toba.',
+  description: defaultDesc,
+  applicationName: 'HIFARA Medan',
+  icons: {
+    icon: [
+      { url: '/icon.png', type: 'image/png', sizes: '128x128' },
+      { url: '/favicon.png', type: 'image/png' },
+    ],
+    shortcut: '/favicon.png',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'id_ID',
+    siteName: 'HIFARA Medan',
+    title: defaultTitle,
+    description: defaultDesc,
+    images: [
+      {
+        url: `/api/og?title=${encodeURIComponent('Sewa Alphard & Hiace VIP Medan')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA MEDAN')}`,
+        width: 1200,
+        height: 630,
+        alt: 'HIFARA Medan — Sewa Alphard & Hiace Premio VIP',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: defaultTitle,
+    description: defaultDesc,
+    images: [
+      `/api/og?title=${encodeURIComponent('Sewa Alphard & Hiace VIP Medan')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA MEDAN')}`,
+    ],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
