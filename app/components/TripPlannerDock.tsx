@@ -112,7 +112,7 @@ export default function TripPlannerDock({ waPhone }: { waPhone: string }) {
             yang sesuai dengan kebutuhan Anda.
           </p>
         </div>
-        <span className="glass-badge badge-gold">Standar 12 Jam / Hari</span>
+        <span className="dock-std-pill">Standar 12 Jam / Hari</span>
       </div>
 
       <div className="trip-planner-grid">

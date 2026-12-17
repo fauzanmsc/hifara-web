@@ -760,7 +760,7 @@ export default function UnitBookingClient({
               <h3>
                 Catatan Tambahan <span className="opt-badge">(Opsional)</span>
               </h3>
-              <small>Sampaikan nomor penerbangan, rundown acara, atau permintaan khusus lainnya.</small>
+              <small>Sampaikan nomor penerbangan, susunan acara, atau permintaan khusus lainnya.</small>
             </div>
           </div>
 

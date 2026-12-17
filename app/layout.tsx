@@ -13,7 +13,7 @@ export const viewport: Viewport = {
 
 const defaultTitle = 'HIFARA Medan — Sewa Alphard & Hiace Premio VIP';
 const defaultDesc =
-  'Rental Toyota Alphard & Hiace Premio dengan chauffeur profesional di Medan, Kualanamu (KNO), Berastagi & Danau Toba.';
+  'Rental Toyota Alphard & Hiace Premio dengan supir profesional di Medan, Kualanamu (KNO), Berastagi & Danau Toba.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site()),

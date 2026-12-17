@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   const title = (searchParams.get('title') || 'Sewa Alphard & Hiace VIP Medan').slice(0, 80);
   const desc = (
     searchParams.get('desc') ||
-    'Mobilitas eksekutif dengan chauffeur profesional untuk Medan, Bandara Kualanamu, Berastagi & Danau Toba.'
+    'Rental Toyota Alphard & Hiace Premio dengan supir profesional untuk Medan, Bandara Kualanamu, Berastagi & Danau Toba.'
   ).slice(0, 155);
   const tag = (searchParams.get('tag') || 'HIFARA MEDAN').slice(0, 36).toUpperCase();
   const imgKey = searchParams.get('img') || 'hero';
@@ -229,7 +229,7 @@ export async function GET(req: Request) {
           }}
         >
           <div style={{ display: 'flex', gap: '12px' }}>
-            {['Toyota Alphard', 'Hiace Premio VIP', 'Chauffeur Medan & KNO'].map((chip) => (
+            {['Toyota Alphard', 'Hiace Premio VIP', 'Supir Medan & KNO'].map((chip) => (
               <span
                 key={chip}
                 style={{

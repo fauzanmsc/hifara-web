@@ -124,25 +124,25 @@ function FleetCard({
 
         <div className="spec-chips">
           <span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
             </svg>
             {v.capacity} Seat
           </span>
           <span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <rect width="16" height="14" x="4" y="6" rx="2" />
               <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
             </svg>
-            {v.luggage}
+            {v.luggage.replace(/\s*(Besar|Sedang)/gi, '')}
           </span>
           <span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7v5l3 2" />
             </svg>
-            12 Jam / Hari
+            12 Jam/Hari
           </span>
         </div>
 
@@ -312,7 +312,7 @@ export default function FleetCatalog({
                     <small>Standar Durasi Sewa</small>
                     <strong>12 Jam / Hari</strong>
                   </div>
-                  <span className="qv-driver-pill">Termasuk Chauffeur</span>
+                  <span className="qv-driver-pill">Termasuk Supir</span>
                 </div>
 
                 <p className="qv-desc">{selected.description}</p>

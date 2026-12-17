@@ -34,6 +34,7 @@ export default function LocationAutocomplete({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [provider, setProvider] = useState('');
   const [activeIdx, setActiveIdx] = useState(-1);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -62,8 +63,9 @@ export default function LocationAutocomplete({
           signal: ctrl.signal,
         });
         if (res.ok) {
-          const data = (await res.json()) as { suggestions?: Suggestion[] };
+          const data = (await res.json()) as { suggestions?: Suggestion[]; provider?: string };
           setSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
+          setProvider(data.provider || '');
           setActiveIdx(-1);
         }
       } catch {
@@ -173,28 +175,45 @@ export default function LocationAutocomplete({
           {loading && suggestions.length === 0 ? (
             <div className="loc-auto-empty">Mencari saran lokasi di Indonesia...</div>
           ) : suggestions.length > 0 ? (
-            suggestions.map((item, idx) => (
-              <button
-                key={item.id + idx}
-                type="button"
-                role="option"
-                aria-selected={idx === activeIdx}
-                className={`loc-auto-item ${idx === activeIdx ? 'is-active' : ''}`}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  pickSuggestion(item);
-                }}
-              >
-                <div className="loc-auto-item-copy">
-                  <strong>{item.label}</strong>
-                  <small>{item.secondary}</small>
-                </div>
-                <span className="loc-auto-cat">{item.category}</span>
-              </button>
-            ))
+            <>
+              {suggestions.map((item, idx) => (
+                <button
+                  key={item.id + idx}
+                  type="button"
+                  role="option"
+                  aria-selected={idx === activeIdx}
+                  className={`loc-auto-item ${idx === activeIdx ? 'is-active' : ''}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    pickSuggestion(item);
+                  }}
+                >
+                  <div className="loc-auto-item-copy">
+                    <strong>{item.label}</strong>
+                    <small>{item.secondary}</small>
+                  </div>
+                  <span className="loc-auto-cat">{item.category}</span>
+                </button>
+              ))}
+              {provider.startsWith('google') && (
+                <div className="loc-auto-powered">Didukung oleh Google Maps</div>
+              )}
+            </>
           ) : (
             <div className="loc-auto-empty">
-              Tidak ditemukan di daftar saran — Anda tetap dapat menggunakan alamat yang diketik manual.
+              <div>Tidak ditemukan di daftar saran — Anda tetap dapat memakai alamat manual.</div>
+              {value.trim() && (
+                <button
+                  type="button"
+                  className="loc-auto-manual-btn"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setOpen(false);
+                  }}
+                >
+                  Gunakan “{value.trim()}”
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -84,7 +84,7 @@ export default function LocationMap({
           </a>
           {phone && /^62\d{7,14}$/.test(phone) && (
             <a href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer" className="btn light btn-sm">
-              Hubungi Concierge
+              Hubungi Admin WA
             </a>
           )}
         </div>

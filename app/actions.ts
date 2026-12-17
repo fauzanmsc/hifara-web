@@ -295,6 +295,21 @@ export async function adminAction(f: FormData) {
         if (digits.startsWith('0')) data[field.name] = '62' + digits.slice(1);
         else if (digits) data[field.name] = digits;
       }
+      if (
+        ['instagram_url', 'tiktok_url', 'facebook_url', 'youtube_url'].includes(field.name) &&
+        typeof data[field.name] === 'string'
+      ) {
+        const rawUrl = String(data[field.name]).trim();
+        if (!rawUrl) {
+          data[field.name] = '';
+        } else if (/^https?:\/\//i.test(rawUrl)) {
+          data[field.name] = rawUrl;
+        } else if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(rawUrl)) {
+          data[field.name] = 'https://' + rawUrl;
+        } else {
+          done(back, `Format URL ${field.label} tidak valid. Gunakan format https://...`);
+        }
+      }
       if (field.name === 'image_url' && data[field.name] && !/^(https:\/\/|\/images\/)/.test(String(data[field.name]))) {
         done(back, 'URL gambar wajib HTTPS atau path /images/.');
       }
@@ -308,11 +323,48 @@ export async function adminAction(f: FormData) {
     // Graceful fallback for settings if migration 003 columns haven't been added yet
     if (r.error && page === 'pengaturan') {
       const coreKeys = ['phone', 'email', 'address', 'bank_details', 'dp_percent', 'hold_minutes', 'buffer_minutes', 'booking_enabled'];
+      const extKeys = ['instagram_url', 'tiktok_url', 'facebook_url', 'youtube_url', 'map_lat', 'map_lng', 'hero_title', 'hero_subtitle'];
       const coreData: Record<string, unknown> = {};
+      const extData: Record<string, unknown> = {};
       coreKeys.forEach((k) => {
         if (k in data) coreData[k] = data[k];
       });
+      extKeys.forEach((k) => {
+        if (k in data) extData[k] = data[k];
+      });
       r = await s.from('settings').update(coreData).eq('id', id || 'main');
+      if (!r.error) {
+        await s.from('content').upsert(
+          {
+            slug: 'site-config-ext',
+            title: 'Konfigurasi Sosial Media & Situs',
+            body: JSON.stringify(extData),
+            published: true,
+          },
+          { onConflict: 'slug' }
+        );
+      }
+    } else if (!r.error && page === 'pengaturan') {
+      // Keep fallback in sync in case columns exist
+      const extData = {
+        instagram_url: data.instagram_url ?? '',
+        tiktok_url: data.tiktok_url ?? '',
+        facebook_url: data.facebook_url ?? '',
+        youtube_url: data.youtube_url ?? '',
+        map_lat: data.map_lat ?? 3.5952,
+        map_lng: data.map_lng ?? 98.6722,
+        hero_title: data.hero_title ?? '',
+        hero_subtitle: data.hero_subtitle ?? '',
+      };
+      await s.from('content').upsert(
+        {
+          slug: 'site-config-ext',
+          title: 'Konfigurasi Sosial Media & Situs',
+          body: JSON.stringify(extData),
+          published: true,
+        },
+        { onConflict: 'slug' }
+      );
     }
     error = r.error;
   } else if (mode === 'delete') {

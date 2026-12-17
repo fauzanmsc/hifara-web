@@ -17,7 +17,7 @@ export default function NotFound() {
         <h1>Sepertinya Kita Keluar Jalur</h1>
         <p className="notfound-desc">
           Halaman atau data armada yang Anda cari mungkin telah dipindahkan, belum dipublikasikan,
-          atau memerlukan izin akses. Tenang — chauffeur kami siap mengantar Anda kembali.
+          atau memerlukan izin akses. Tenang — tim supir kami siap mengantar Anda kembali.
         </p>
 
         <div className="notfound-quick-grid">
@@ -34,7 +34,7 @@ export default function NotFound() {
             <small>Booking online Medan</small>
           </Link>
           <Link href="/kontak" className="nf-route-tile">
-            <strong>Concierge WA</strong>
+            <strong>Chat Admin WA</strong>
             <small>Hubungi tim kami 24/7</small>
           </Link>
         </div>

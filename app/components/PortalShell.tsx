@@ -128,7 +128,7 @@ const customerGroups: NavGroup[] = [
     items: [
       { slug: 'notifikasi', label: 'Notifikasi', href: '/akun/notifikasi' },
       { slug: 'profil', label: 'Profil Saya', href: '/akun/profil' },
-      { slug: 'bantuan', label: 'Bantuan Concierge', href: '/akun/bantuan' },
+      { slug: 'bantuan', label: 'Bantuan Admin', href: '/akun/bantuan' },
     ],
   },
 ];

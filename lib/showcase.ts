@@ -24,11 +24,16 @@ export type ShowcasePackage = {
   slug: string;
   name: string;
   badge: string;
+  scopeTag: string;
   duration: string;
   quote_only: boolean;
   description: string;
   features: string[];
   image: string;
+  ctaLabel: string;
+  ctaWaPrompt: string;
+  secondaryLabel: string;
+  secondaryHref: string;
 };
 
 export type ShowcaseAddon = {
@@ -73,7 +78,7 @@ export const showcaseVehicles: VehicleSpec[] = [
   {
     slug: 'toyota-alphard-hev-executive',
     name: 'Toyota Alphard HEV Executive Lounge',
-    subtitle: 'Flagship VIP Chauffeur MPV · Medan & Kualanamu',
+    subtitle: 'MPV Mewah + Supir Profesional · Medan & Kualanamu',
     category: 'luxury-mpv',
     categoryLabel: 'Luxury MPV',
     badge: 'Flagship VIP',
@@ -102,7 +107,7 @@ export const showcaseVehicles: VehicleSpec[] = [
     ],
     included: [
       'Durasi sewa standar 12 jam per hari',
-      'Chauffeur profesional berseragam & berpengalaman rute Sumut',
+      'Supir profesional berseragam & berpengalaman rute Sumut',
       'Unit terawat bengkel resmi, steril & wangi sebelum penjemputan',
       'Air mineral premium, tisu & payung eksklusif di kabin',
       'Koordinasi jadwal & pemantauan penerbangan Bandara Kualanamu',
@@ -176,7 +181,7 @@ export const showcaseVehicles: VehicleSpec[] = [
     gallery: [
       { src: '/images/alphard-pearl.jpg', caption: 'Eksterior Pearl White Elegan' },
       { src: '/images/alphard-interior.jpg', caption: 'Kabin Luas Berkelas dengan Captain Seat' },
-      { src: '/images/chauffeur-corporate.jpg', caption: 'Standar Layanan Chauffeur Formal' },
+      { src: '/images/chauffeur-corporate.jpg', caption: 'Standar Layanan Supir Formal' },
     ],
     shortDesc:
       'Tampilan Pearl White yang anggun dan berwibawa—pilihan terpopuler untuk mobil pengantin di Medan, perjalanan keluarga, dan penjemputan Kualanamu.',
@@ -192,7 +197,7 @@ export const showcaseVehicles: VehicleSpec[] = [
     ],
     included: [
       'Durasi sewa standar 12 jam per hari',
-      'Chauffeur rapi, ramah & tepat waktu',
+      'Supir rapi, ramah & tepat waktu',
       'Koordinasi langsung dengan Wedding Organizer (WO) atau Hotel',
       'Air mineral & perlengkapan kenyamanan kabin',
       'Dukungan pelanggan responsif 24 jam',
@@ -240,7 +245,7 @@ export const showcaseVehicles: VehicleSpec[] = [
       'Pengemudi berpengalaman, sopan & menguasai rute wisata/bisnis Sumut',
       'Unit rutin servis bengkel resmi & layak jalan',
       'Air mineral & perlengkapan P3K standar',
-      'Koordinasi itinerary fleksibel bersama tim HIFARA Medan',
+      'Koordinasi rencana perjalanan fleksibel bersama tim HIFARA Medan',
     ],
     excluded: [
       'BBM sesuai pemakaian perjalanan',
@@ -255,67 +260,91 @@ export const showcaseVehicles: VehicleSpec[] = [
 export const showcasePackages: ShowcasePackage[] = [
   {
     slug: 'executive-full-day-chauffeur',
-    name: 'Executive Harian Medan',
+    name: 'Layanan Harian Dalam Kota',
     badge: 'Paling Diminati',
-    duration: 'Standar 12 Jam / Hari · Dalam Kota Medan',
+    scopeTag: 'Medan · Binjai · Deli Serdang',
+    duration: 'Dalam Kota Medan',
     quote_only: false,
     description:
-      'Sewa Alphard atau Hiace Premio lengkap dengan chauffeur berseragam untuk mobilitas harian, rapat lintas lokasi, dan agenda keluarga di Kota Medan.',
+      'Mobilitas nyaman untuk rapat lintas lokasi, kunjungan bisnis, hingga agenda keluarga bersama supir rapi dan berpengalaman.',
     features: [
-      'Durasi sewa standar 12 jam per hari',
-      'Pilihan armada Alphard atau Hiace Premio terawat',
-      'Pengemudi profesional berseragam & tepat waktu',
-      'Fleksibel multi-destinasi Medan, Binjai & Deli Serdang',
+      'Pilihan Alphard atau Hiace Premio terbaru',
+      'Supir rapi, ramah & paham rute Medan',
+      'Bebas atur titik jemput dan beberapa tujuan',
+      'Kabin dingin, harum & siap berangkat tepat waktu',
     ],
     image: '/images/chauffeur-corporate.jpg',
+    ctaLabel: 'Pesan Layanan Harian',
+    ctaWaPrompt:
+      'Halo Admin HIFARA, saya ingin memesan Layanan Harian Dalam Kota Medan. Mohon info ketersediaan unit dan penawarannya.',
+    secondaryLabel: 'Pilih Armada',
+    secondaryHref: '/armada',
   },
   {
     slug: 'vip-airport-transfer',
-    name: 'VIP Bandara Kualanamu (KNO)',
-    badge: 'Tepat Waktu',
-    duration: 'Pick-Up / Drop-Off Kualanamu',
+    name: 'Antar-Jemput Bandara Kualanamu',
+    badge: 'Prioritas KNO',
+    scopeTag: 'Bandara Kualanamu (KNO) ⇄ Hotel & Kantor',
+    duration: 'Bandara Kualanamu (KNO)',
     quote_only: false,
     description:
-      'Penjemputan & pengantaran Bandara Internasional Kualanamu ke hotel atau kantor di Medan dengan flight tracking otomatis dan sambutan VIP.',
+      'Penjemputan langsung di Bandara Kualanamu tanpa antre. Jadwal pesawat dipantau otomatis dan supir sudah siaga sebelum Anda mendarat.',
     features: [
-      'Pemantauan jadwal pesawat Kualanamu secara real-time',
-      'Bantuan bagasi penuh oleh chauffeur terlatih',
-      'Kabin dingin, harum & siap berangkat tanpa antre',
-      'Ideal untuk direksi, tamu ekspatriat & delegasi',
+      'Pantauan jadwal penerbangan KNO secara langsung',
+      'Bantuan koper & bagasi penuh oleh supir',
+      'Tunggu fleksibel jika jadwal pesawat berubah',
+      'Cocok untuk direksi, tamu VIP & keluarga',
     ],
     image: '/images/hero-alphard.jpg',
+    ctaLabel: 'Jadwalkan Jemput KNO',
+    ctaWaPrompt:
+      'Halo Admin HIFARA, saya ingin menjadwalkan Antar-Jemput Bandara Kualanamu (KNO). Mohon info unit Alphard/Hiace yang tersedia.',
+    secondaryLabel: 'Booking Unit',
+    secondaryHref: '/booking',
   },
   {
     slug: 'luxury-wedding-event',
-    name: 'Luxury Wedding Car Medan',
+    name: 'Mobil Pengantin & Acara Spesial',
     badge: 'Edisi Spesial',
-    duration: 'Standar 12 Jam / Hari · Acara Pernikahan',
+    scopeTag: 'Wedding · Akad · Resepsi Medan',
+    duration: 'Acara Pernikahan & VIP',
     quote_only: false,
     description:
-      'Hadirkan kemewahan di hari bahagia Anda dengan Toyota Alphard bersih mengilap, chauffeur berjas formal, dan opsi unit Hiace pendamping keluarga.',
+      'Tampil elegan di hari bahagia dengan Toyota Alphard bersih mengilap, supir berjas formal, serta opsi Hiace pendamping keluarga.',
     features: [
-      'Toyota Alphard Obsidian Black atau Pearl White',
-      'Chauffeur formal siap siaga sepanjang rangkaian acara',
-      'Koordinasi langsung dengan Wedding Organizer Medan',
-      'Tersedia tambahan tim fotografi & videografi wedding convoy',
+      'Pilihan Alphard Hitam Elegan atau Putih Mutiara',
+      'Supir formal siaga mengikuti susunan acara',
+      'Koordinasi langsung bersama tim Wedding Organizer',
+      'Bisa tambah tim foto, video & drone dokumentasi',
     ],
     image: '/images/alphard-pearl.jpg',
+    ctaLabel: 'Konsultasi Mobil Pengantin',
+    ctaWaPrompt:
+      'Halo Admin HIFARA, saya ingin konsultasi paket Mobil Pengantin (Wedding Car) Medan. Mohon informasi unit dan jadwal yang tersedia.',
+    secondaryLabel: 'Lihat Alphard',
+    secondaryHref: '/armada/toyota-alphard-25-g-pearl',
   },
   {
     slug: 'corporate-overland-charter',
-    name: 'Overland Danau Toba & Korporat',
-    badge: 'Penawaran Khusus',
-    duration: 'Multi-Hari (12 Jam/Hari) · Sumut & Korporat',
+    name: 'Wisata Danau Toba & Dinas Luar Kota',
+    badge: 'Layanan Khusus',
+    scopeTag: 'Berastagi · Danau Toba · Samosir · Sumut',
+    duration: 'Luar Kota & Korporat',
     quote_only: true,
     description:
-      'Paket khusus wisata Berastagi–Danau Toba–Samosir, kunjungan dinas proyek, konferensi, atau kontrak bulanan perusahaan dengan invoice resmi.',
+      'Perjalanan nyaman lintas Sumatera Utara untuk liburan keluarga besar, outing kantor, maupun kunjungan dinas dengan tagihan resmi PT.',
     features: [
-      'Penawaran khusus untuk multi-hari atau beberapa unit',
-      'Dedicated Account Officer HIFARA Medan 24/7',
-      'Dokumen tagihan lengkap PT. Hilya Fatiyah Rachmat',
-      'Dapat digabung dengan kru foto, video & drone 4K',
+      'Rute fleksibel Berastagi, Parapat, Samosir & Sumut',
+      'Bisa pesan multi-hari atau beberapa unit sekaligus',
+      'Tersedia invoice resmi PT. Hilya Fatiyah Rachmat',
+      'Opsi dokumentasi foto, video & drone sepanjang trip',
     ],
     image: '/images/hiace-premio-vip.jpg',
+    ctaLabel: 'Rencanakan Rute & Penawaran',
+    ctaWaPrompt:
+      'Halo Admin HIFARA, saya ingin merencanakan perjalanan Wisata Danau Toba / Dinas Luar Kota. Mohon dibantu rekomendasi unit dan penawarannya.',
+    secondaryLabel: 'Layanan Perusahaan',
+    secondaryHref: '/perusahaan',
   },
 ];
 
@@ -329,7 +358,7 @@ export const showcaseAddons: ShowcaseAddon[] = [
     deliverables: [
       '80–150 foto resolusi tinggi hasil color-grading',
       'Galeri digital siap unduh & cetak berkualitas studio',
-      'Pendampingan penuh sesuai itinerary perjalanan',
+      'Pendampingan penuh sesuai jadwal perjalanan',
     ],
     image: '/images/addon-photography.jpg',
   },
@@ -398,7 +427,7 @@ export const showcaseGallery: GalleryItem[] = [
   },
   {
     slug: 'galeri-chauffeur-hospitality',
-    title: 'Standar Hospitality Chauffeur HIFARA',
+    title: 'Standar Pelayanan Supir HIFARA',
     category: 'Layanan',
     body: 'Setiap pengemudi HIFARA Medan melewati kurasi etika layanan, pemahaman rute Sumut, serta standar seragam formal rapi.',
     image_url: '/images/chauffeur-corporate.jpg',
@@ -421,46 +450,46 @@ export const showcaseGallery: GalleryItem[] = [
 
 export const showcaseFaqs: FaqItem[] = [
   {
+    category: 'Cara Pesan',
+    q: 'Bagaimana cara memesan Alphard atau Hiace Premio di HIFARA?',
+    a: 'Cukup pilih mobil di halaman Armada lalu klik Booking Unit, atau isi tujuan dan tanggal pada formulir Rencanakan Perjalanan di beranda. Setelah itu Anda langsung terhubung ke WhatsApp Admin Medan kami untuk cek ketersediaan dan info harga.',
+  },
+  {
+    category: 'Supir & Layanan',
+    q: 'Apakah sewa mobil sudah termasuk supir? Apakah bisa lepas kunci?',
+    a: 'Semua unit HIFARA disewakan lengkap bersama supir resmi yang rapi, sopan, dan paham rute Sumatera Utara. Kami berfokus pada layanan dengan supir agar perjalanan Anda selalu nyaman, aman, dan bebas repot.',
+  },
+  {
+    category: 'Bandara Kualanamu',
+    q: 'Bagaimana jika pesawat saya ke Bandara Kualanamu mengalami delay?',
+    a: 'Tidak perlu khawatir. Cukup kirimkan nomor penerbangan Anda saat pemesanan. Tim kami memantau jadwal kedatangan pesawat secara langsung, sehingga supir tetap menunggu dan siap menjemput saat Anda mendarat.',
+  },
+  {
+    category: 'Luar Kota & Wisata',
+    q: 'Apakah melayani perjalanan ke Berastagi, Danau Toba, dan luar kota lainnya?',
+    a: 'Ya, selain dalam kota Medan dan Bandara Kualanamu, kami rutin melayani perjalanan multi-hari ke Berastagi, Parapat, Danau Toba, Samosir, Pematangsiantar, Bukit Lawang, hingga kota lainnya di Sumatera Utara.',
+  },
+  {
+    category: 'Perusahaan & Invoice',
+    q: 'Apakah tersedia invoice resmi untuk keperluan dinas kantor atau kontrak bulanan?',
+    a: 'Tersedia. Di bawah badan usaha resmi PT. Hilya Fatiyah Rachmat, kami melayani kunjungan dinas, tamu VIP, event kantor, serta kontrak sewa bulanan lengkap dengan penawaran dan invoice resmi perusahaan.',
+  },
+  {
     category: 'Durasi Sewa',
-    q: 'Berapa durasi sewa standar di HIFARA Medan?',
-    a: 'Durasi sewa standar adalah 12 jam per hari. Untuk kebutuhan di luar durasi tersebut atau perjalanan multi-hari, silakan konsultasikan langsung dengan admin kami melalui WhatsApp.',
-  },
-  {
-    category: 'Reservasi',
-    q: 'Bagaimana cara mengajukan booking Alphard atau Hiace Premio?',
-    a: 'Pilih unit di katalog lalu klik Booking Unit, lengkapi data diri, jadwal, lokasi penjemputan dan tujuan, serta layanan tambahan bila perlu. Klik Cek Ketersediaan via WhatsApp dan tim HIFARA akan segera mengonfirmasi unit serta penawaran harga terbaik.',
-  },
-  {
-    category: 'Area Layanan',
-    q: 'Area mana saja yang dilayani HIFARA dari Medan?',
-    a: 'Berbasis di Kota Medan, kami melayani dalam kota Medan, Bandara Internasional Kualanamu (KNO), Binjai, Deli Serdang, hingga perjalanan luar kota seperti Berastagi, Danau Toba, Parapat, Samosir, Tebing Tinggi, Pematangsiantar, dan seluruh Sumatera Utara.',
-  },
-  {
-    category: 'Informasi Harga',
-    q: 'Bagaimana cara mendapatkan informasi harga sewa dan penawaran?',
-    a: 'Klik tombol Chat untuk Info Harga pada kartu unit atau kirim detail perjalanan melalui formulir Rencanakan Perjalanan Anda. Tim kami akan memberikan penawaran terbaik sesuai rute, tanggal, dan kebutuhan perjalanan Anda.',
-  },
-  {
-    category: 'Layanan',
-    q: 'Apakah sewa sudah termasuk pengemudi profesional?',
-    a: 'Ya. Seluruh armada HIFARA menggunakan sistem chauffeur-driven dengan pengemudi profesional berseragam dan berpengalaman rute dalam maupun luar kota Sumatera Utara.',
+    q: 'Berapa durasi pemakaian sewa harian di HIFARA?',
+    a: 'Pemakaian standar harian adalah 12 jam per hari. Jika jadwal acara atau perjalanan Anda memerlukan waktu tambahan maupun multi-hari, tim admin kami siap menyesuaikan dengan kebutuhan Anda.',
   },
   {
     category: 'Dokumentasi',
-    q: 'Bisakah saya menambahkan fotografer, videografer, atau drone?',
-    a: 'Tentu. Pada halaman booking unit Anda cukup mencentang layanan tambahan yang tersedia seperti Fotografi, Videografi Sinematik, atau Aerial Drone 4K sesuai kebutuhan.',
-  },
-  {
-    category: 'Korporat',
-    q: 'Apakah tersedia layanan kontrak perusahaan dan invoice resmi?',
-    a: 'Ya, PT. Hilya Fatiyah Rachmat melayani penjemputan delegasi, kunjungan dinas, event konferensi, dan kontrak korporat lengkap dengan dokumen tagihan resmi perusahaan.',
+    q: 'Bisakah sekalian menambah fotografer, videografer, atau drone?',
+    a: 'Bisa. Saat mengisi formulir Booking Unit, Anda tinggal mencentang layanan dokumentasi tambahan (Foto, Video Sinematik, atau Aerial Drone 4K) agar kru kreatif ikut mendampingi perjalanan Anda.',
   },
 ];
 
 export const testimonials: TestimonialItem[] = [
   {
     quote:
-      'Penjemputan direksi kami dari Bandara Kualanamu ke JW Marriott Medan berjalan sangat mulus. Alphard Executive-nya sangat senyap, harum, dan chauffeur sudah tiba 30 menit lebih awal.',
+      'Penjemputan direksi kami dari Bandara Kualanamu ke JW Marriott Medan berjalan sangat mulus. Alphard Executive-nya sangat senyap, harum, dan supirnya sudah tiba 30 menit lebih awal.',
     author: 'Ir. Hendra Wijaya',
     role: 'Direktur Operasional · Medan Kota',
     avatar: '/images/avatar-client-1.jpg',
@@ -484,7 +513,7 @@ export const testimonials: TestimonialItem[] = [
   },
   {
     quote:
-      'Untuk acara pernikahan adik kami di Hotel Adimulia Medan, Alphard Pearl White datang dalam kondisi super bersih mengilap dan sopirnya sangat santun mengikuti rundown WO.',
+      'Untuk acara pernikahan adik kami di Hotel Adimulia Medan, Alphard Pearl White datang dalam kondisi super bersih mengilap dan supirnya sangat santun mengikuti susunan acara WO.',
     author: 'Aulia Rahman',
     role: 'Pengusaha Properti · Medan Polonia',
     avatar: '/images/avatar-client-1.jpg',
@@ -501,9 +530,9 @@ export const testimonials: TestimonialItem[] = [
 ];
 
 export const showcasePartners: PartnerItem[] = [
-  { name: 'Kualanamu Executive Transfer', sector: 'Aviation Hospitality', monogram: 'KE' },
-  { name: 'Medan Grand Hotel Network', sector: '5-Star Hospitality', monogram: 'MG' },
-  { name: 'Sumatera Energy Corp', sector: 'Corporate Mobility', monogram: 'SE' },
+  { name: 'Kualanamu Executive Transfer', sector: 'Layanan Bandara', monogram: 'KE' },
+  { name: 'Medan Grand Hotel Network', sector: 'Perhotelan Bintang 5', monogram: 'MG' },
+  { name: 'Sumatera Energy Corp', sector: 'Transportasi Perusahaan', monogram: 'SE' },
   { name: 'Toba Heritage Resort', sector: 'Luxury Tourism', monogram: 'TH' },
   { name: 'Deli Executive Golf Club', sector: 'VIP Leisure', monogram: 'DE' },
   { name: 'Nusantara Medical Summit', sector: 'Conference & Event', monogram: 'NM' },

@@ -110,7 +110,7 @@ export default function AdminCrudManager({
       return [
         { label: 'Total Kru', value: String(items.length), accent: '#f0cf70' },
         { label: 'Siap Tugas', value: String(activeCount), accent: '#34d399' },
-        { label: 'Chauffeur / Pengemudi', value: String(chauffeurs), accent: '#38bdf8' },
+        { label: 'Supir / Pengemudi', value: String(chauffeurs), accent: '#38bdf8' },
         { label: 'Kru Dokumentasi / Lain', value: String(Math.max(0, items.length - chauffeurs)), accent: '#a78bfa' },
       ];
     }

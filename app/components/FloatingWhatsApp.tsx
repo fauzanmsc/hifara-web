@@ -48,7 +48,7 @@ export default function FloatingWhatsApp({
                 <span className="wa-online-dot" aria-hidden="true" />
               </div>
               <div>
-                <strong>Concierge Admin HIFARA</strong>
+                <strong>Admin HIFARA Medan</strong>
                 <small>
                   <span className="wa-status-pulse" /> Online · Medan &amp; Kualanamu
                 </small>
