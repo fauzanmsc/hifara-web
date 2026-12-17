@@ -42,22 +42,36 @@ export default function LuxuryDatePicker({
   name,
   label,
   mode = 'datetime',
+  value: controlledValue,
   defaultValue = '',
+  minDate = '',
   required = false,
+  showRequiredStar = false,
+  error = '',
+  buttonId,
+  buttonRef,
   onValueChange,
 }: {
   name: string;
   label: string;
   mode?: 'date' | 'datetime';
+  value?: string;
   defaultValue?: string;
+  minDate?: string;
   required?: boolean;
+  showRequiredStar?: boolean;
+  error?: string;
+  buttonId?: string;
+  buttonRef?: React.Ref<HTMLButtonElement>;
   onValueChange?: (val: string) => void;
 }) {
   const withTime = mode === 'datetime';
-  const [value, setValue] = useState(defaultValue || '');
+  const [innerValue, setInnerValue] = useState(controlledValue ?? defaultValue ?? '');
+  const value = controlledValue !== undefined ? controlledValue : innerValue;
   const [open, setOpen] = useState(false);
 
   const today = useMemo(() => new Date(), []);
+  const todayYmd = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
   const parsed = useMemo(() => parseVal(value, withTime), [value, withTime]);
 
   const [viewYear, setViewYear] = useState(parsed?.year ?? today.getFullYear());
@@ -69,8 +83,10 @@ export default function LuxuryDatePicker({
   const hiddenRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setValue(defaultValue || '');
-  }, [defaultValue]);
+    if (controlledValue === undefined) {
+      setInnerValue(defaultValue || '');
+    }
+  }, [defaultValue, controlledValue]);
 
   useEffect(() => {
     if (parsed) {
@@ -100,7 +116,7 @@ export default function LuxuryDatePicker({
   }, [open]);
 
   function commitValue(nextVal: string) {
-    setValue(nextVal);
+    if (controlledValue === undefined) setInnerValue(nextVal);
     onValueChange?.(nextVal);
     requestAnimationFrame(() => {
       if (hiddenRef.current) {
@@ -110,7 +126,14 @@ export default function LuxuryDatePicker({
     });
   }
 
+  function isDisabledDay(y: number, m: number, d: number) {
+    if (!minDate) return false;
+    const ymd = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    return ymd < minDate;
+  }
+
   function pickDay(day: number) {
+    if (isDisabledDay(viewYear, viewMonth, day)) return;
     const iso = formatIso(viewYear, viewMonth, day, hour, minute, withTime);
     commitValue(iso);
     if (!withTime) setOpen(false);
@@ -144,6 +167,7 @@ export default function LuxuryDatePicker({
   }
 
   function pickToday() {
+    if (minDate && todayYmd < minDate) return;
     const y = today.getFullYear();
     const m = today.getMonth();
     const d = today.getDate();
@@ -163,16 +187,26 @@ export default function LuxuryDatePicker({
   }, [viewYear, viewMonth]);
 
   const displayLabel = parsed
-    ? `${pad2(parsed.day)} ${MONTHS_SHORT[parsed.month]} ${parsed.year}${
+    ? `${parsed.day} ${MONTHS[parsed.month] || MONTHS_SHORT[parsed.month]} ${parsed.year}${
         withTime ? ` · ${pad2(parsed.hour)}:${pad2(parsed.minute)} WIB` : ''
       }`
     : withTime
     ? 'Pilih tanggal & jam'
     : 'Pilih tanggal';
 
+  const errId = buttonId ? `${buttonId}-error` : undefined;
+  const canPickToday = !minDate || todayYmd >= minDate;
+
   return (
-    <div className="lux-date-root" ref={rootRef}>
-      <span className="lux-date-label">{label}</span>
+    <div className={`lux-date-root ${error ? 'has-error' : ''}`} ref={rootRef}>
+      <span className="lux-date-label">
+        {label}
+        {(showRequiredStar || required) && (
+          <span className="req-star" aria-hidden="true">
+            *
+          </span>
+        )}
+      </span>
       <input
         ref={hiddenRef}
         type="text"
@@ -186,10 +220,16 @@ export default function LuxuryDatePicker({
       />
 
       <button
+        ref={buttonRef}
+        id={buttonId}
         type="button"
-        className={`lux-date-trigger ${open ? 'is-open' : ''} ${parsed ? 'has-val' : ''}`}
+        className={`lux-date-trigger ${open ? 'is-open' : ''} ${parsed ? 'has-val' : ''} ${
+          error ? 'is-invalid' : ''
+        }`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error && errId ? errId : undefined}
       >
         <span className="lux-date-text">{displayLabel}</span>
         <span className="lux-date-ico" aria-hidden="true">
@@ -223,6 +263,7 @@ export default function LuxuryDatePicker({
           <div className="lux-cal-grid">
             {cells.map((d, i) => {
               if (!d) return <span key={`e-${i}`} className="lux-cal-empty" />;
+              const disabled = isDisabledDay(viewYear, viewMonth, d);
               const isSelected =
                 parsed && parsed.year === viewYear && parsed.month === viewMonth && parsed.day === d;
               const isToday =
@@ -233,7 +274,10 @@ export default function LuxuryDatePicker({
                 <button
                   key={d}
                   type="button"
-                  className={`lux-cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}`}
+                  disabled={disabled}
+                  className={`lux-cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''} ${
+                    disabled ? 'disabled' : ''
+                  }`}
                   onClick={() => pickDay(d)}
                 >
                   {d}
@@ -274,15 +318,23 @@ export default function LuxuryDatePicker({
               Hapus
             </button>
             <div className="lux-cal-foot-right">
-              <button type="button" className="lux-cal-link accent" onClick={pickToday}>
-                Hari Ini
-              </button>
+              {canPickToday && (
+                <button type="button" className="lux-cal-link accent" onClick={pickToday}>
+                  Hari Ini
+                </button>
+              )}
               <button type="button" className="lux-cal-done" onClick={() => setOpen(false)}>
                 Selesai
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {error && (
+        <p id={errId} className="field-err-msg" role="alert">
+          {error}
+        </p>
       )}
     </div>
   );

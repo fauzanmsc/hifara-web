@@ -74,10 +74,22 @@
       "namedRegex": "^/admin/mfa(?:/)?$"
     },
     {
+      "page": "/api/booking-request",
+      "regex": "^/api/booking\\-request(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/booking\\-request(?:/)?$"
+    },
+    {
       "page": "/api/og",
       "regex": "^/api/og(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/og(?:/)?$"
+    },
+    {
+      "page": "/api/places",
+      "regex": "^/api/places(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/places(?:/)?$"
     },
     {
       "page": "/apple-icon.png",

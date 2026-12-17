@@ -408,6 +408,20 @@ export async function adminAction(f: FormData) {
     ({ error } = await s.rpc('offer_booking', { p_id: id, p_total: n(f, 'total') }));
   } else if (mode === 'status') {
     ({ error } = await s.rpc('change_booking', { p_id: id, p_status: str(f, 'status') }));
+  } else if (mode === 'request_status') {
+    const allowed = [
+      'Permintaan Baru',
+      'Sedang Diproses',
+      'Menunggu Konfirmasi',
+      'Dikonfirmasi',
+      'Selesai',
+      'Dibatalkan',
+    ];
+    const nextStatus = str(f, 'status');
+    if (!id || !allowed.includes(nextStatus)) done(back, 'Status permintaan tidak valid.');
+    ({ error } = await s.from('booking_requests').update({ status: nextStatus }).eq('booking_id', id));
+    check(error, back, 'Gagal memperbarui status permintaan.');
+    done(back, `Status permintaan diperbarui menjadi "${nextStatus}".`);
   } else if (mode === 'verify') {
     ({ error } = await s.rpc('verify_payment', {
       p_id: id,

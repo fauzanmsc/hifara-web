@@ -86,10 +86,30 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/booking-request/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/booking-request">> = Specific
+  const handler = {} as typeof import("../../app/api/booking-request/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/og/route.tsx
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/og">> = Specific
   const handler = {} as typeof import("../../app/api/og/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/places/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/places">> = Specific
+  const handler = {} as typeof import("../../app/api/places/route.js")
   type __Check = __IsExpected<typeof handler>
   
   // @ts-ignore

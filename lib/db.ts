@@ -8,6 +8,7 @@ export const identity = cache(async () => {if(!configured())return null;const s=
 export async function requireUser(next='/akun'){const a=await identity();if(!a)redirect('/masuk?next='+encodeURIComponent(next));return a;}
 export async function requireAdmin(){const a=await requireUser('/admin');if(a.profile?.role!=='admin')redirect('/akun?pesan=Akses+admin+ditolak');return a;}
 export const rows = cache(async (table:string, order='created_at') => {if(!configured())return [];const s=await db();const {data,error}=await s.from(table).select('*').order(order,{ascending:false}).limit(200);if(error)throw new Error('Gagal membaca data: '+table);return data||[];});
+export const publicRows = cache(async (table:string, columns:string, order='created_at') => {if(!configured())return [];const s=await db();const {data,error}=await s.from(table).select(columns).order(order,{ascending:false}).limit(200);if(error)return [];return data||[];});
 export const rupiah=(n:unknown)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 export const waktu=(n:unknown)=>n?new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(String(n)))+' WIB':'—';
 export const label=(s:unknown)=>String(s??'—').replaceAll('_',' ');

@@ -28,13 +28,13 @@ export const modules: Record<
   },
   paket: {
     title: 'Paket Rental',
-    subtitle: 'Atur paket perjalanan per 24 jam atau skema penawaran khusus korporat.',
+    subtitle: 'Atur paket perjalanan standar 12 jam per hari atau skema penawaran khusus korporat (tarif hanya terlihat oleh admin).',
     table: 'packages',
     canDelete: true,
     fields: [
-      { name: 'name', label: 'Nama Paket', required: true, placeholder: 'Executive Full Day Medan' },
-      { name: 'slug', label: 'Slug URL Unik', required: true, placeholder: 'executive-full-day-medan' },
-      { name: 'price', label: 'Tarif per 24 Jam (Rp)', type: 'number', required: true },
+      { name: 'name', label: 'Nama Paket', required: true, placeholder: 'Executive Harian Medan' },
+      { name: 'slug', label: 'Slug URL Unik', required: true, placeholder: 'executive-full-day-chauffeur' },
+      { name: 'price', label: 'Tarif Internal per 12 Jam/Hari (Rp)', type: 'number', required: true },
       { name: 'quote_only', label: 'Harga via Penawaran Admin', type: 'checkbox' },
       { name: 'active', label: 'Aktifkan Paket', type: 'checkbox' },
       { name: 'description', label: 'Deskripsi & Ketentuan Paket', type: 'textarea', span: 2 },
@@ -42,12 +42,12 @@ export const modules: Record<
   },
   'layanan-tambahan': {
     title: 'Layanan Tambahan',
-    subtitle: 'Dokumentasi fotografi, videografi sinematik, aerial drone 4K, dan dekorasi VIP.',
+    subtitle: 'Dokumentasi fotografi, videografi sinematik, aerial drone 4K, dan dekorasi VIP (tarif hanya terlihat oleh admin).',
     table: 'addons',
     canDelete: true,
     fields: [
       { name: 'name', label: 'Nama Layanan', required: true, placeholder: 'Fotografi Perjalanan Profesional' },
-      { name: 'price', label: 'Tarif per Perjalanan (Rp)', type: 'number', required: true },
+      { name: 'price', label: 'Tarif Internal (Rp)', type: 'number', required: true },
       { name: 'active', label: 'Aktifkan Layanan', type: 'checkbox' },
       { name: 'description', label: 'Deskripsi & Hasil Layanan', type: 'textarea', span: 2 },
     ],

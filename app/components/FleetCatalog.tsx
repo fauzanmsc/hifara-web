@@ -2,19 +2,13 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { VehicleSpec } from '../../lib/showcase';
+import { buildPriceInquiryUrl, resolveAdminWa } from '../../lib/whatsapp';
 
 export type CatalogVehicle = VehicleSpec & {
   id?: string;
   dbId?: string;
   isFromDb?: boolean;
 };
-
-const formatIDR = (n: number) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(n);
 
 function WaIcon() {
   return (
@@ -45,10 +39,8 @@ function FleetCard({
     return () => window.clearInterval(t);
   }, [hovered, photos.length]);
 
-  const reserveHref = v.dbId ? `/reservasi?fleet=${v.dbId}` : '/reservasi';
-  const waHref = `https://wa.me/${waPhone}?text=${encodeURIComponent(
-    `Halo Admin HIFARA Medan, saya tertarik menyewa unit *${v.name}* (${v.capacity} penumpang). Mohon info ketersediaan dan tarifnya.`
-  )}`;
+  const bookingHref = `/booking/${v.slug}`;
+  const waHref = buildPriceInquiryUrl(waPhone, v.name);
 
   return (
     <article
@@ -132,53 +124,42 @@ function FleetCard({
 
         <div className="spec-chips">
           <span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+            </svg>
             {v.capacity} Seat
           </span>
           <span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect width="16" height="14" x="4" y="6" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect width="16" height="14" x="4" y="6" rx="2" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
             {v.luggage}
           </span>
           <span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            Chauffeur
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            12 Jam / Hari
           </span>
         </div>
 
-        <div className="fleet-foot fleet-foot-inline">
-          <div className="fleet-price">
-            <small>Mulai</small>
-            <strong>
-              {formatIDR(v.priceFrom)}
-              <span>/24j</span>
-            </strong>
-          </div>
-          <div className="fleet-actions">
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-wa-icon"
-              title={`WhatsApp ${v.name}`}
-              aria-label={`WhatsApp ${v.name}`}
-            >
-              <WaIcon />
-            </a>
-            <Link
-              href={`/armada/${v.slug}`}
-              className="btn-detail-icon"
-              title={`Detail ${v.name}`}
-              aria-label={`Lihat detail ${v.name}`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </Link>
-            <Link href={reserveHref} className="btn gold btn-sm fleet-book-btn">
-              Pesan
-            </Link>
-          </div>
+        <div className="fleet-foot fleet-foot-wa">
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noreferrer"
+            className="btn wa-price-btn"
+            aria-label={`Chat untuk Info Harga ${v.name}`}
+          >
+            <WaIcon />
+            <span>Chat untuk Info Harga</span>
+          </a>
+          <Link href={bookingHref} className="btn gold btn-shine fleet-booking-unit-btn">
+            Booking Unit
+          </Link>
         </div>
       </div>
     </article>
@@ -200,7 +181,7 @@ export default function FleetCatalog({
   const [selected, setSelected] = useState<CatalogVehicle | null>(null);
   const [photoIdx, setPhotoIdx] = useState(0);
 
-  const cleanWa = waPhone && /^62\d{7,14}$/.test(waPhone) ? waPhone : '6281242099798';
+  const cleanWa = resolveAdminWa(waPhone);
 
   const rawFiltered =
     filter === 'all' ? vehicles : vehicles.filter((v) => v.category === filter);
@@ -328,10 +309,8 @@ export default function FleetCatalog({
 
                 <div className="qv-price-bar">
                   <div>
-                    <small>Estimasi Tarif Mulai</small>
-                    <strong>
-                      {formatIDR(selected.priceFrom)} <span>/ 24 jam</span>
-                    </strong>
+                    <small>Standar Durasi Sewa</small>
+                    <strong>12 Jam / Hari</strong>
                   </div>
                   <span className="qv-driver-pill">Termasuk Chauffeur</span>
                 </div>
@@ -352,46 +331,46 @@ export default function FleetCatalog({
                     <strong>{selected.transmission}</strong>
                   </div>
                   <div>
-                    <small>Tahun Unit</small>
+                    <small>Tahun</small>
                     <strong>{selected.year}</strong>
                   </div>
                 </div>
 
-                <div className="qv-highlights">
-                  <h4>Keunggulan Kabin</h4>
-                  <ul>
-                    {selected.highlights.slice(0, 4).map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="check-list qv-highlights">
+                  {selected.highlights.slice(0, 4).map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+
+                <p className="qv-std-note">
+                  Durasi sewa standar adalah 12 jam per hari. Untuk kebutuhan di luar durasi
+                  tersebut, silakan konsultasikan dengan admin kami.
+                </p>
 
                 <div className="qv-actions">
+                  <a
+                    href={buildPriceInquiryUrl(cleanWa, selected.name)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn wa-price-btn"
+                  >
+                    <WaIcon />
+                    <span>Chat untuk Info Harga</span>
+                  </a>
                   <Link
-                    href={selected.dbId ? `/reservasi?fleet=${selected.dbId}` : '/reservasi'}
+                    href={`/booking/${selected.slug}`}
                     className="btn gold btn-shine"
                     onClick={() => setSelected(null)}
                   >
-                    Pesan Unit Ini →
+                    Booking Unit
                   </Link>
                   <Link
                     href={`/armada/${selected.slug}`}
                     className="btn light"
                     onClick={() => setSelected(null)}
                   >
-                    Spesifikasi Lengkap
+                    Detail Lengkap
                   </Link>
-                  <a
-                    href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
-                      `Halo Admin HIFARA Medan, saya ingin menanyakan ketersediaan *${selected.name}*.`
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-wa-pill"
-                  >
-                    <WaIcon />
-                    <span>Tanya via WhatsApp</span>
-                  </a>
                 </div>
               </div>
             </div>

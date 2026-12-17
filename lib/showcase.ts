@@ -10,13 +10,13 @@ export type VehicleSpec = {
   transmission: string;
   fuel: string;
   year: string;
-  priceFrom: number;
   image: string;
   gallery: { src: string; caption: string }[];
   shortDesc: string;
   description: string;
   highlights: string[];
   included: string[];
+  excluded: string[];
   idealFor: string[];
 };
 
@@ -25,7 +25,6 @@ export type ShowcasePackage = {
   name: string;
   badge: string;
   duration: string;
-  price: number;
   quote_only: boolean;
   description: string;
   features: string[];
@@ -36,7 +35,6 @@ export type ShowcaseAddon = {
   id: string;
   name: string;
   category: string;
-  price: number;
   description: string;
   deliverables: string[];
   image: string;
@@ -84,7 +82,6 @@ export const showcaseVehicles: VehicleSpec[] = [
     transmission: 'Hybrid e-CVT',
     fuel: 'Hybrid Bensin',
     year: '2025 / 2026',
-    priceFrom: 3500000,
     image: '/images/alphard-executive.jpg',
     gallery: [
       { src: '/images/alphard-executive.jpg', caption: 'Eksterior Black Obsidian Executive' },
@@ -104,10 +101,17 @@ export const showcaseVehicles: VehicleSpec[] = [
       'Sistem Audio Premium + Air Purifier Nanoe-X',
     ],
     included: [
+      'Durasi sewa standar 12 jam per hari',
       'Chauffeur profesional berseragam & berpengalaman rute Sumut',
       'Unit terawat bengkel resmi, steril & wangi sebelum penjemputan',
       'Air mineral premium, tisu & payung eksklusif di kabin',
       'Koordinasi jadwal & pemantauan penerbangan Bandara Kualanamu',
+    ],
+    excluded: [
+      'BBM sesuai pemakaian perjalanan',
+      'Biaya tol, parkir bandara/hotel, dan retribusi area',
+      'Tiket masuk destinasi wisata atau biaya penyeberangan',
+      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
     idealFor: ['Tamu VVIP & Direksi', 'Transfer Kualanamu (KNO)', 'Wedding Car Medan', 'Kunjungan Bisnis'],
   },
@@ -123,7 +127,6 @@ export const showcaseVehicles: VehicleSpec[] = [
     transmission: 'Manual 6-Speed Smooth',
     fuel: 'Diesel Euro 4',
     year: '2025 / 2026',
-    priceFrom: 2600000,
     image: '/images/hiace-premio-vip.jpg',
     gallery: [
       { src: '/images/hiace-premio-vip.jpg', caption: 'Eksterior Hiace Premio Silver Luxury' },
@@ -143,10 +146,17 @@ export const showcaseVehicles: VehicleSpec[] = [
       'Suspensi Halus & Stabil untuk Rute Pegunungan Berastagi–Toba',
     ],
     included: [
+      'Durasi sewa standar 12 jam per hari',
       'Pengemudi senior spesialis rute Medan, Berastagi & Danau Toba',
       'Kabin higienis dengan inspeksi teknis pra-keberangkatan',
       'Air mineral dingin & perlengkapan perjalanan',
       'Dukungan operasional siaga dari tim HIFARA Medan',
+    ],
+    excluded: [
+      'BBM sesuai pemakaian perjalanan',
+      'Biaya tol, parkir, dan tiket masuk lokasi wisata',
+      'Biaya penyeberangan kapal/ferry (mis. Samosir)',
+      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
     idealFor: ['Wisata VIP Danau Toba', 'Rombongan Direksi & Golf', 'Family Vacation Medan', 'Site Visit Korporat'],
   },
@@ -162,7 +172,6 @@ export const showcaseVehicles: VehicleSpec[] = [
     transmission: 'Automatic CVT',
     fuel: 'Bensin',
     year: '2024 / 2025',
-    priceFrom: 2900000,
     image: '/images/alphard-pearl.jpg',
     gallery: [
       { src: '/images/alphard-pearl.jpg', caption: 'Eksterior Pearl White Elegan' },
@@ -182,10 +191,17 @@ export const showcaseVehicles: VehicleSpec[] = [
       'Opsi Dekorasi Pita & Bunga Wedding (By Request)',
     ],
     included: [
+      'Durasi sewa standar 12 jam per hari',
       'Chauffeur rapi, ramah & tepat waktu',
       'Koordinasi langsung dengan Wedding Organizer (WO) atau Hotel',
       'Air mineral & perlengkapan kenyamanan kabin',
       'Dukungan pelanggan responsif 24 jam',
+    ],
+    excluded: [
+      'BBM, tol, dan parkir lokasi acara/hotel',
+      'Dekorasi bunga mobil (tersedia sebagai layanan tambahan)',
+      'Tambahan waktu di luar durasi standar 12 jam/hari',
+      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
     idealFor: ['Mobil Pengantin Medan', 'Keluarga Premium', 'City Tour Eksekutif', 'Antar-Jemput Kualanamu'],
   },
@@ -201,7 +217,6 @@ export const showcaseVehicles: VehicleSpec[] = [
     transmission: 'Manual 6-Speed',
     fuel: 'Diesel Euro 4',
     year: '2024 / 2025',
-    priceFrom: 1850000,
     image: '/images/hiace-executive.jpg',
     gallery: [
       { src: '/images/hiace-executive.jpg', caption: 'Hiace Premio Pearl White Siap Touring' },
@@ -221,10 +236,17 @@ export const showcaseVehicles: VehicleSpec[] = [
       'Ruang Bagasi Luas & Rapi di Bagian Belakang',
     ],
     included: [
+      'Durasi sewa standar 12 jam per hari',
       'Pengemudi berpengalaman, sopan & menguasai rute wisata/bisnis Sumut',
       'Unit rutin servis bengkel resmi & layak jalan',
       'Air mineral & perlengkapan P3K standar',
       'Koordinasi itinerary fleksibel bersama tim HIFARA Medan',
+    ],
+    excluded: [
+      'BBM sesuai pemakaian perjalanan',
+      'Biaya tol, parkir, dan retribusi area wisata',
+      'Biaya penyeberangan ferry & tiket masuk destinasi',
+      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
     idealFor: ['Outing & Gathering Kantor', 'Wisata Danau Toba & Berastagi', 'Rombongan Pernikahan', 'Kunjungan Dinas'],
   },
@@ -233,18 +255,17 @@ export const showcaseVehicles: VehicleSpec[] = [
 export const showcasePackages: ShowcasePackage[] = [
   {
     slug: 'executive-full-day-chauffeur',
-    name: 'Executive Full Day Medan',
+    name: 'Executive Harian Medan',
     badge: 'Paling Diminati',
-    duration: 'Per 24 Jam · Dalam Kota Medan',
-    price: 1850000,
+    duration: 'Standar 12 Jam / Hari · Dalam Kota Medan',
     quote_only: false,
     description:
       'Sewa Alphard atau Hiace Premio lengkap dengan chauffeur berseragam untuk mobilitas harian, rapat lintas lokasi, dan agenda keluarga di Kota Medan.',
     features: [
+      'Durasi sewa standar 12 jam per hari',
       'Pilihan armada Alphard atau Hiace Premio terawat',
       'Pengemudi profesional berseragam & tepat waktu',
       'Fleksibel multi-destinasi Medan, Binjai & Deli Serdang',
-      'Jadwal terkunci otomatis anti-bentrok di sistem',
     ],
     image: '/images/chauffeur-corporate.jpg',
   },
@@ -253,7 +274,6 @@ export const showcasePackages: ShowcasePackage[] = [
     name: 'VIP Bandara Kualanamu (KNO)',
     badge: 'Tepat Waktu',
     duration: 'Pick-Up / Drop-Off Kualanamu',
-    price: 1250000,
     quote_only: false,
     description:
       'Penjemputan & pengantaran Bandara Internasional Kualanamu ke hotel atau kantor di Medan dengan flight tracking otomatis dan sambutan VIP.',
@@ -269,8 +289,7 @@ export const showcasePackages: ShowcasePackage[] = [
     slug: 'luxury-wedding-event',
     name: 'Luxury Wedding Car Medan',
     badge: 'Edisi Spesial',
-    duration: 'Paket Acara Pernikahan',
-    price: 3800000,
+    duration: 'Standar 12 Jam / Hari · Acara Pernikahan',
     quote_only: false,
     description:
       'Hadirkan kemewahan di hari bahagia Anda dengan Toyota Alphard bersih mengilap, chauffeur berjas formal, dan opsi unit Hiace pendamping keluarga.',
@@ -286,13 +305,12 @@ export const showcasePackages: ShowcasePackage[] = [
     slug: 'corporate-overland-charter',
     name: 'Overland Danau Toba & Korporat',
     badge: 'Penawaran Khusus',
-    duration: 'Multi-Hari · Sumut & Korporat',
-    price: 0,
+    duration: 'Multi-Hari (12 Jam/Hari) · Sumut & Korporat',
     quote_only: true,
     description:
       'Paket khusus wisata Berastagi–Danau Toba–Samosir, kunjungan dinas proyek, konferensi, atau kontrak bulanan perusahaan dengan invoice resmi.',
     features: [
-      'Skema harga fleksibel untuk multi-hari atau beberapa unit',
+      'Penawaran khusus untuk multi-hari atau beberapa unit',
       'Dedicated Account Officer HIFARA Medan 24/7',
       'Dokumen tagihan lengkap PT. Hilya Fatiyah Rachmat',
       'Dapat digabung dengan kru foto, video & drone 4K',
@@ -306,7 +324,6 @@ export const showcaseAddons: ShowcaseAddon[] = [
     id: 'fotografi-perjalanan',
     name: 'Fotografi Perjalanan & Event',
     category: 'Foto Profesional',
-    price: 750000,
     description:
       'Fotografer profesional mendampingi perjalanan bisnis, gathering kantor, wedding convoy, maupun wisata Danau Toba & Berastagi.',
     deliverables: [
@@ -320,7 +337,6 @@ export const showcaseAddons: ShowcaseAddon[] = [
     id: 'videografi-sinematik',
     name: 'Videografi Sinematik & Reels',
     category: 'Video Sinematik',
-    price: 1250000,
     description:
       'Rekam momen terbaik rombongan atau acara korporat Anda menjadi film pendek berkelas sinematik dan konten Reels/TikTok siap tayang.',
     deliverables: [
@@ -334,7 +350,6 @@ export const showcaseAddons: ShowcaseAddon[] = [
     id: 'dokumentasi-drone-4k',
     name: 'Aerial Drone 4K Cinematography',
     category: 'Aerial Drone',
-    price: 1000000,
     description:
       'Pengambilan sudut pandang udara yang dramatis untuk wisata alam Danau Toba, Berastagi, konvoi armada VIP, hingga dokumentasi proyek lapangan.',
     deliverables: [
@@ -347,14 +362,13 @@ export const showcaseAddons: ShowcaseAddon[] = [
   {
     id: 'paket-dokumentasi-lengkap',
     name: 'All-In Dokumentasi (Foto + Video + Drone)',
-    category: 'Bundling Hemat',
-    price: 2650000,
+    category: 'Bundling Kru',
     description:
       'Paket lengkap 1 tim kreatif (Fotografer + Videografer + Pilot Drone) untuk acara korporat, family trip VIP, atau dokumentasi wedding eksklusif.',
     deliverables: [
       'Liputan penuh foto, video sinematik & aerial drone 4K',
       'Same-day teaser 30 detik untuk media sosial',
-      'Lebih hemat dibanding pemesanan terpisah',
+      'Koordinasi langsung bersama tim operasional HIFARA',
     ],
     image: '/images/addon-allin-crew.svg',
   },
@@ -407,9 +421,14 @@ export const showcaseGallery: GalleryItem[] = [
 
 export const showcaseFaqs: FaqItem[] = [
   {
+    category: 'Durasi Sewa',
+    q: 'Berapa durasi sewa standar di HIFARA Medan?',
+    a: 'Durasi sewa standar adalah 12 jam per hari. Untuk kebutuhan di luar durasi tersebut atau perjalanan multi-hari, silakan konsultasikan langsung dengan admin kami melalui WhatsApp.',
+  },
+  {
     category: 'Reservasi',
-    q: 'Bagaimana cara memesan Alphard atau Hiace Premio di HIFARA Medan?',
-    a: 'Pilih tanggal mulai, selesai, dan jumlah penumpang pada formulir Cek Jadwal atau halaman Reservasi. Sistem menampilkan unit tersedia secara real-time, lalu masuk ke akun Anda untuk mengajukan booking dan mengunggah bukti DP.',
+    q: 'Bagaimana cara mengajukan booking Alphard atau Hiace Premio?',
+    a: 'Pilih unit di katalog lalu klik Booking Unit, lengkapi data diri, jadwal, lokasi penjemputan dan tujuan, serta layanan tambahan bila perlu. Klik Cek Ketersediaan via WhatsApp dan tim HIFARA akan segera mengonfirmasi unit serta penawaran harga terbaik.',
   },
   {
     category: 'Area Layanan',
@@ -417,9 +436,9 @@ export const showcaseFaqs: FaqItem[] = [
     a: 'Berbasis di Kota Medan, kami melayani dalam kota Medan, Bandara Internasional Kualanamu (KNO), Binjai, Deli Serdang, hingga perjalanan luar kota seperti Berastagi, Danau Toba, Parapat, Samosir, Tebing Tinggi, Pematangsiantar, dan seluruh Sumatera Utara.',
   },
   {
-    category: 'Pembayaran',
-    q: 'Berapa besaran DP dan berapa lama batas waktu pembayarannya?',
-    a: 'Besaran DP mengikuti pengaturan resmi HIFARA (standar 50%) dengan masa penahanan jadwal (hold) otomatis agar unit tidak dipesan pihak lain saat Anda menyelesaikan transfer ke rekening perusahaan.',
+    category: 'Informasi Harga',
+    q: 'Bagaimana cara mendapatkan informasi harga sewa dan penawaran?',
+    a: 'Klik tombol Chat untuk Info Harga pada kartu unit atau kirim detail perjalanan melalui formulir Rencanakan Perjalanan Anda. Tim kami akan memberikan penawaran terbaik sesuai rute, tanggal, dan kebutuhan perjalanan Anda.',
   },
   {
     category: 'Layanan',
@@ -429,12 +448,12 @@ export const showcaseFaqs: FaqItem[] = [
   {
     category: 'Dokumentasi',
     q: 'Bisakah saya menambahkan fotografer, videografer, atau drone?',
-    a: 'Tentu. Saat mengajukan reservasi Anda cukup mencentang layanan tambahan Fotografi, Videografi Sinematik, atau Aerial Drone 4K—kru kreatif kami akan mendampingi perjalanan Anda.',
+    a: 'Tentu. Pada halaman booking unit Anda cukup mencentang layanan tambahan yang tersedia seperti Fotografi, Videografi Sinematik, atau Aerial Drone 4K sesuai kebutuhan.',
   },
   {
     category: 'Korporat',
     q: 'Apakah tersedia layanan kontrak perusahaan dan invoice resmi?',
-    a: 'Ya, PT. Hilya Fatiyah Rachmat melayani penjemputan delegasi, kunjungan dinas, event konferensi, dan kontrak korporat lengkap dengan ringkasan tagihan resmi yang dapat dicetak langsung dari portal.',
+    a: 'Ya, PT. Hilya Fatiyah Rachmat melayani penjemputan delegasi, kunjungan dinas, event konferensi, dan kontrak korporat lengkap dengan dokumen tagihan resmi perusahaan.',
   },
 ];
 
