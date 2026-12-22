@@ -11,7 +11,7 @@ export const viewport: Viewport = {
   themeColor: '#060c18',
 };
 
-const defaultTitle = 'HIFARA RENTAL CAR - OFFICIAL WEBSITE';
+const defaultTitle = 'Hifara Car Rental & Travel';
 const defaultDesc =
   'Rental Toyota Alphard & Hiace Premio dengan supir profesional di Medan, Kualanamu (KNO), Berastagi & Danau Toba.';
 
@@ -19,10 +19,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(site()),
   title: {
     default: defaultTitle,
-    template: '%s | HIFARA RENTAL CAR - OFFICIAL WEBSITE',
+    template: '%s | Hifara Car Rental & Travel',
   },
   description: defaultDesc,
-  applicationName: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
+  applicationName: 'Hifara Car Rental & Travel',
   icons: {
     icon: [
       { url: '/icon.png', type: 'image/png', sizes: '128x128' },
@@ -34,15 +34,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'id_ID',
-    siteName: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
+    siteName: 'Hifara Car Rental & Travel',
     title: defaultTitle,
     description: defaultDesc,
     images: [
       {
-        url: `/api/og?title=${encodeURIComponent('HIFARA RENTAL CAR - OFFICIAL WEBSITE')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA RENTAL CAR')}`,
+        url: `/api/og?title=${encodeURIComponent(defaultTitle)}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA CAR RENTAL & TRAVEL')}`,
         width: 1200,
         height: 630,
-        alt: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
+        alt: defaultTitle,
       },
     ],
   },
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     title: defaultTitle,
     description: defaultDesc,
     images: [
-      `/api/og?title=${encodeURIComponent('HIFARA RENTAL CAR - OFFICIAL WEBSITE')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA RENTAL CAR')}`,
+      `/api/og?title=${encodeURIComponent(defaultTitle)}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA CAR RENTAL & TRAVEL')}`,
     ],
   },
 };

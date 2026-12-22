@@ -6,7 +6,7 @@ import PortalShell, { type PortalAlertItem } from '../components/PortalShell';
 import AdminAnalytics from '../components/AdminAnalytics';
 import AdminPeriodFilter from '../components/AdminPeriodFilter';
 import ImageDropField from '../components/ImageDropField';
-import GoogleLoginButton from '../components/GoogleLoginButton';
+import AuthSubmitButton from '../components/AuthSubmitButton';
 import FloatingWhatsApp from '../components/FloatingWhatsApp';
 import LocationMap from '../components/LocationMap';
 import PartnerMarquee from '../components/PartnerMarquee';
@@ -693,7 +693,7 @@ async function PublicLayout({
               <Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link>
               <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>
               <Link href="/kebijakan-pembatalan">Kebijakan Pembatalan</Link>
-              <Link href="/masuk">Portal Pelanggan</Link>
+              <Link href="/masuk">Login Akses</Link>
             </div>
           </div>
 
@@ -1410,159 +1410,205 @@ function AuthForm({ mode, q, notice }: { mode: string; q: Search; notice: string
   const register = mode === 'register';
   const reset = mode === 'reset';
   const update = mode === 'update';
-  const admin = mode === 'admin';
+  const isLogin = !register && !reset && !update;
+  const nextVal = val(q, 'next');
+
+  const headingLead = register
+    ? 'Daftar'
+    : reset
+    ? 'Pulihkan'
+    : update
+    ? 'Atur Ulang'
+    : 'Login';
+
+  const headingAccent = register
+    ? 'Akun'
+    : reset
+    ? 'Kata Sandi'
+    : update
+    ? 'Kata Sandi'
+    : 'Akses';
+
+  const subText = register
+    ? 'Lengkapi data di bawah untuk membuat akun baru.'
+    : reset
+    ? 'Masukkan email terdaftar untuk menerima tautan pemulihan.'
+    : update
+    ? 'Masukkan kata sandi baru minimal 8 karakter.'
+    : 'Masuk dengan email dan kata sandi akun Anda.';
+
+  const submitLabel = register
+    ? 'Daftar'
+    : reset
+    ? 'Kirim Tautan'
+    : update
+    ? 'Simpan Kata Sandi'
+    : 'Masuk';
+
+  const pendingLabel = register
+    ? 'Mendaftarkan…'
+    : reset
+    ? 'Mengirim…'
+    : update
+    ? 'Menyimpan…'
+    : 'Memverifikasi…';
+
   return (
     <div className="auth-portal">
+      <div className="auth-ambient-orb auth-ambient-orb-1" aria-hidden="true" />
+      <div className="auth-ambient-orb auth-ambient-orb-2" aria-hidden="true" />
+      <div className="auth-ambient-grid" aria-hidden="true" />
       <AlertModal message={notice} />
-      <aside className="auth-visual">
-        <img src="/images/hero-alphard.jpg" alt="HIFARA Rental Mobil Medan" className="auth-visual-bg" />
-        <div className="auth-visual-overlay" />
-        <div className="auth-visual-inner">
-          <Link href="/" className="brand" aria-label="Kembali ke Beranda">
-            <img src="/hifara-light.svg" alt="HIFARA" className="brand-logo" />
-          </Link>
-          <div className="auth-visual-copy">
-            <span className="hero-pill">
-              <span className="hero-pill-dot" />
-              {admin ? 'Executive Operations · Medan' : 'PT. Hilya Fatiyah Rachmat · Medan'}
-            </span>
-            <h1>
-              {admin ? (
-                <>
-                  Panel Kendali <span className="gold-text">HIFARA.</span>
-                </>
-              ) : (
-                <>
-                  Perjalanan VIP <span className="gold-text">Dalam Genggaman.</span>
-                </>
-              )}
-            </h1>
-            <p>
-              {admin
-                ? 'Kelola armada Alphard & Hiace Premio, jadwal anti-bentrok, pembayaran DP, laporan analitik, dan seluruh konten website secara real-time.'
-                : 'Cek ketersediaan armada real-time, kunci jadwal tanpa bentrok, unggah bukti DP aman, dan cetak dokumen tagihan langsung dari portal pelanggan.'}
-            </p>
-          </div>
-          <div className="auth-visual-foot">
-            <span>Medan · Bandara Kualanamu (KNO) · Berastagi · Danau Toba</span>
-          </div>
-        </div>
-      </aside>
 
-      <main className="auth-panel">
-        <div className="auth-mobile-hero">
-          <img src="/images/hero-alphard.jpg" alt="" aria-hidden="true" className="auth-mobile-hero-bg" />
-          <div className="auth-mobile-hero-overlay" />
-          <div className="auth-mobile-hero-inner">
-            <div className="auth-mobile-hero-bar">
-              <Link href="/" className="auth-mobile-back">
-                ← Beranda
+      <div className="auth-stage">
+        <aside className="auth-visual">
+          <div className="auth-visual-glow" aria-hidden="true" />
+          <div className="auth-visual-inner">
+            <div className="auth-visual-top">
+              <Link href="/" className="brand" aria-label="HIFARA Beranda">
+                <img src="/hifara-light.svg" alt="HIFARA" className="brand-logo" />
               </Link>
-              <span className="mobile-live-tag">
-                <span className="wa-status-pulse" /> Medan
-              </span>
+
+              <Link href="/" className="auth-back-btn auth-back-btn-dark">
+                <span className="auth-back-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M19 12H5" />
+                    <path d="m12 19-7-7 7-7" />
+                  </svg>
+                </span>
+                <span className="auth-back-text">Kembali ke Beranda</span>
+              </Link>
             </div>
-            <img src="/hifara-light.svg" alt="HIFARA" className="auth-mobile-hero-logo" />
-            <p className="auth-mobile-hero-sub">
-              {admin
-                ? 'Executive Operations Dashboard'
-                : 'Rental Mobil + Supir · Alphard & Hiace Premio'}
-            </p>
+
+            <div className="auth-illustration-stage">
+              <div className="auth-art-halo" aria-hidden="true" />
+              <div className="auth-illustration-frame">
+                <div className="auth-illustration-inner">
+                  <img
+                    src="/images/login-access-illustration.jpg"
+                    alt="Ilustrasi Login Akses HIFARA"
+                    className="auth-illustration-img"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </aside>
 
-        <div className="auth-panel-top">
-          <Link href="/" className="auth-back-link">
-            ← Kembali ke Website
-          </Link>
-        </div>
+        <main className="auth-panel">
+          <section className="auth-card-modern" aria-labelledby="auth-heading">
+            <div className="auth-card-head">
+              <h2 id="auth-heading">
+                {headingLead} <span className="auth-heading-accent">{headingAccent}</span>
+              </h2>
+              <p className="auth-sub">{subText}</p>
+            </div>
 
-        <section className="auth-card-modern">
-          <div className="auth-sheet-handle" aria-hidden="true" />
-          <span className="eyebrow">{admin ? 'Portal Pengelola (Admin)' : 'Portal Pelanggan HIFARA'}</span>
-          <h2>
-            {register
-              ? 'Buat Akun Pelanggan'
-              : reset
-              ? 'Lupa Kata Sandi'
-              : update
-              ? 'Atur Ulang Kata Sandi'
-              : admin
-              ? 'Masuk Dashboard Admin'
-              : 'Masuk ke Akun Anda'}
-          </h2>
-          <p className="auth-sub">
-            {admin
-              ? 'Gunakan akun email & kata sandi admin atau masuk cepat dengan Google.'
-              : 'Kelola booking Alphard & Hiace Premio, penawaran, dan tagihan perjalanan Anda.'}
-          </p>
+            <form action={authAction} className="form auth-form">
+              <Hidden name="mode" value={mode} />
+              <Hidden name="next" value={nextVal} />
 
-          <form action={authAction} className="form">
-            <Hidden name="mode" value={mode} />
-            <Hidden name="next" value={val(q, 'next')} />
-            {register && (
-              <div className="two">
-                <Input name="name" label="Nama lengkap" required placeholder="Nama Anda" />
-                <Input name="phone" label="Nomor WhatsApp" type="tel" required placeholder="0812..." />
-              </div>
-            )}
-            {!update && <Input name="email" label="Alamat Email" type="email" required placeholder="nama@email.com" />}
-            {!reset && (
-              <PasswordInput
-                name="password"
-                label="Kata sandi (minimal 8 karakter)"
-                required
-                placeholder="Masukkan kata sandi Anda"
-              />
-            )}
-            {register && (
-              <>
-                <p style={{ fontSize: 13, margin: 0 }}>
-                  Dengan mendaftar Anda menyetujui <Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link> dan{' '}
-                  <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>.
-                </p>
-                <Input name="consent" label="Saya menyetujui syarat dan kebijakan privasi." type="checkbox" required />
-              </>
-            )}
-            <button className="btn gold btn-shine" style={{ width: '100%' }}>
-              {register ? 'Daftar Sekarang' : reset ? 'Kirim Tautan Reset' : update ? 'Simpan Kata Sandi' : 'Masuk'}
-            </button>
-          </form>
+              {register && (
+                <div className="two">
+                  <Input name="name" label="Nama Lengkap" required placeholder="Nama lengkap" />
+                  <Input name="phone" label="Nomor WhatsApp" type="tel" required placeholder="0812xxxxxxxx" />
+                </div>
+              )}
 
-          {!reset && !update && (
-            <>
-              <div className="auth-divider">
-                <span>atau lanjutkan dengan</span>
-              </div>
-              <GoogleLoginButton
-                next={admin ? '/admin' : val(q, 'next') || '/akun'}
-                label={register ? 'Daftar dengan Google' : admin ? 'Masuk Admin dengan Google' : 'Masuk dengan Google'}
-              />
-            </>
-          )}
+              {!update && (
+                <label className="auth-icon-field">
+                  <span>Email</span>
+                  <div className="auth-input-wrap">
+                    <span className="auth-input-icon" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </span>
+                    <input
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      required
+                      placeholder="nama@email.com"
+                    />
+                  </div>
+                </label>
+              )}
 
-          <div className="auth-links-foot">
-            {!register && !reset && !update && (
-              <>
-                <Link href="/lupa-kata-sandi">Lupa kata sandi?</Link>
-                {!admin ? (
-                  <Link href={'/daftar?next=' + encodeURIComponent(val(q, 'next') || '/akun')}>
-                    Belum punya akun? <strong>Daftar</strong>
+              {!reset && (
+                <PasswordInput
+                  name="password"
+                  label={register || update ? 'Kata Sandi (minimal 8 karakter)' : 'Kata Sandi'}
+                  required
+                  withIcon
+                  autoComplete={register || update ? 'new-password' : 'current-password'}
+                  placeholder="Masukkan kata sandi"
+                  labelAction={
+                    isLogin ? (
+                      <Link href="/lupa-kata-sandi" className="auth-forgot-inline">
+                        Lupa kata sandi?
+                      </Link>
+                    ) : undefined
+                  }
+                />
+              )}
+
+              {register && (
+                <div className="auth-consent-box">
+                  <p>
+                    Dengan mendaftar, Anda menyetujui{' '}
+                    <Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link> dan{' '}
+                    <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>.
+                  </p>
+                  <Input
+                    name="consent"
+                    label="Saya menyetujui syarat dan kebijakan privasi."
+                    type="checkbox"
+                    required
+                  />
+                </div>
+              )}
+
+              <AuthSubmitButton label={submitLabel} pendingLabel={pendingLabel} />
+            </form>
+
+            <div className="auth-links-foot">
+              {isLogin && (
+                <div className="auth-foot-register">
+                  <span>Belum punya akun?</span>
+                  <Link
+                    href={'/daftar' + (nextVal ? '?next=' + encodeURIComponent(nextVal) : '')}
+                    className="auth-foot-cta"
+                  >
+                    Daftar
                   </Link>
-                ) : (
-                  <Link href="/masuk">Login sebagai Pelanggan</Link>
-                )}
-              </>
-            )}
-            {register && (
-              <Link href="/masuk">
-                Sudah memiliki akun? <strong>Masuk</strong>
-              </Link>
-            )}
-            {(reset || update) && <Link href="/masuk">← Kembali ke Halaman Masuk</Link>}
-          </div>
-        </section>
-      </main>
+                </div>
+              )}
+
+              {register && (
+                <div className="auth-foot-register">
+                  <span>Sudah punya akun?</span>
+                  <Link href="/masuk" className="auth-foot-cta">
+                    Masuk
+                  </Link>
+                </div>
+              )}
+
+              {(reset || update) && (
+                <Link href="/masuk" className="auth-secondary-back">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M19 12H5" />
+                    <path d="m12 19-7-7 7-7" />
+                  </svg>
+                  <span>Kembali ke Login Akses</span>
+                </Link>
+              )}
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   );
 }
@@ -1849,23 +1895,27 @@ async function PublicPage({ path, q }: { path: string[]; q: Search }) {
   } else if (p === 'verifikasi-email') {
     return (
       <div className="auth-portal auth-portal-single">
+        <div className="auth-ambient-orb auth-ambient-orb-1" aria-hidden="true" />
+        <div className="auth-ambient-grid" aria-hidden="true" />
         <AlertModal message={val(q, 'pesan')} />
-        <div className="auth-card-modern" style={{ textAlign: 'center' }}>
-          <Link href="/" className="brand" style={{ justifyContent: 'center', marginBottom: 16 }}>
-            <img src="/hifara-dark.svg" alt="HIFARA" className="brand-logo" />
+        <div className="auth-card-modern auth-card-standalone" style={{ textAlign: 'center' }}>
+          <Link href="/" className="brand" style={{ justifyContent: 'center', marginBottom: 18 }}>
+            <img src="/hifara-light.svg" alt="HIFARA" className="brand-logo" />
           </Link>
-          <span className="eyebrow">Verifikasi Akun</span>
+          <span className="auth-eyebrow-pill" style={{ marginInline: 'auto' }}>
+            Verifikasi Akun · HIFARA
+          </span>
           <h2>Periksa Email Anda</h2>
-          <p className="auth-sub">
+          <p className="auth-sub" style={{ marginBottom: 24 }}>
             Buka tautan verifikasi yang baru saja dikirim ke alamat email Anda untuk mengaktifkan
             akun HIFARA.
           </p>
           <div className="actions" style={{ justifyContent: 'center' }}>
             <Btn href="/masuk" kind="gold">
-              Kembali ke Halaman Masuk
+              Ke Halaman Login Akses
             </Btn>
-            <Btn href="/" kind="light">
-              Beranda
+            <Btn href="/" kind="outline">
+              Kembali ke Beranda
             </Btn>
           </div>
         </div>
@@ -5373,10 +5423,10 @@ const PAGE_META: Record<
   { title: string; ogTitle: string; desc: string; tag: string; img: string; noindex?: boolean }
 > = {
   '': {
-    title: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
-    ogTitle: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
+    title: 'Hifara Car Rental & Travel',
+    ogTitle: 'Hifara Car Rental & Travel',
     desc: 'Rental Toyota Alphard & Hiace Premio lengkap dengan supir profesional untuk Medan, Bandara Kualanamu (KNO), Berastagi & Danau Toba.',
-    tag: 'HIFARA RENTAL CAR',
+    tag: 'HIFARA CAR RENTAL & TRAVEL',
     img: 'hero',
   },
   armada: {
@@ -5457,17 +5507,17 @@ const PAGE_META: Record<
     img: 'alphard',
   },
   masuk: {
-    title: 'Masuk Akun',
-    ogTitle: 'Portal Pelanggan HIFARA',
-    desc: 'Masuk untuk memantau reservasi, unggah bukti DP, dan akses riwayat perjalanan Anda.',
-    tag: 'PORTAL AKUN',
+    title: 'Login Akses',
+    ogTitle: 'Login Akses HIFARA',
+    desc: 'Masuk ke akun HIFARA menggunakan email dan kata sandi terdaftar.',
+    tag: 'LOGIN AKSES',
     img: 'hero',
     noindex: true,
   },
   daftar: {
     title: 'Daftar Akun',
-    ogTitle: 'Buat Akun HIFARA',
-    desc: 'Daftar akun pelanggan untuk booking cepat dan pemantauan jadwal perjalanan VIP.',
+    ogTitle: 'Daftar Akun HIFARA',
+    desc: 'Buat akun baru untuk mengakses layanan, jadwal, dan riwayat aktivitas di ekosistem HIFARA.',
     tag: 'DAFTAR AKUN',
     img: 'hero',
     noindex: true,
@@ -5527,7 +5577,7 @@ export async function generateMetadata({
   }
 
   const ogUrl = `/api/og?title=${encodeURIComponent(ogTitle)}&desc=${encodeURIComponent(desc)}&tag=${encodeURIComponent(tag)}&img=${encodeURIComponent(img)}`;
-  const fullTitle = p ? `${title} | HIFARA RENTAL CAR - OFFICIAL WEBSITE` : title;
+  const fullTitle = p ? `${title} | Hifara Car Rental & Travel` : title;
 
   return {
     title: p ? title : { absolute: title },
@@ -5536,7 +5586,7 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       locale: 'id_ID',
-      siteName: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
+      siteName: 'Hifara Car Rental & Travel',
       title: fullTitle,
       description: desc,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: fullTitle }],

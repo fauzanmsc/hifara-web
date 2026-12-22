@@ -1,29 +1,59 @@
 'use client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 export default function PasswordInput({
   name = 'password',
   label = 'Kata sandi (minimal 8 karakter)',
   required = true,
   placeholder = '••••••••',
+  autoComplete = 'current-password',
+  labelAction,
+  withIcon = false,
 }: {
   name?: string;
   label?: string;
   required?: boolean;
   placeholder?: string;
+  autoComplete?: string;
+  labelAction?: ReactNode;
+  withIcon?: boolean;
 }) {
   const [show, setShow] = useState(false);
 
   return (
     <label className="pw-field">
-      <span>{label}</span>
-      <div className="pw-input-wrap">
+      {labelAction ? (
+        <span className="pw-label-row">
+          <span>{label}</span>
+          {labelAction}
+        </span>
+      ) : (
+        <span>{label}</span>
+      )}
+      <div className={`pw-input-wrap ${withIcon ? 'has-leading-icon' : ''}`}>
+        {withIcon && (
+          <span className="auth-input-icon" aria-hidden="true">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+        )}
         <input
           name={name}
           type={show ? 'text' : 'password'}
           required={required}
           placeholder={placeholder}
-          autoComplete="current-password"
+          autoComplete={autoComplete}
         />
         <button
           type="button"

@@ -27,12 +27,12 @@ async function readDataUri(relPath: string, mime: string) {
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const title = (searchParams.get('title') || 'HIFARA RENTAL CAR - OFFICIAL WEBSITE').slice(0, 80);
+  const title = (searchParams.get('title') || 'Hifara Car Rental & Travel').slice(0, 80);
   const desc = (
     searchParams.get('desc') ||
     'Rental Toyota Alphard & Hiace Premio dengan supir profesional untuk Medan, Bandara Kualanamu, Berastagi & Danau Toba.'
   ).slice(0, 155);
-  const tag = (searchParams.get('tag') || 'HIFARA RENTAL CAR').slice(0, 36).toUpperCase();
+  const tag = (searchParams.get('tag') || 'HIFARA CAR RENTAL & TRAVEL').slice(0, 36).toUpperCase();
   const imgKey = searchParams.get('img') || 'hero';
   const photoRel = SAFE_IMAGES[imgKey] || SAFE_IMAGES.hero;
 
