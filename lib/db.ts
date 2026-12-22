@@ -12,4 +12,14 @@ export const publicRows = cache(async (table:string, columns:string, order='crea
 export const rupiah=(n:unknown)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 export const waktu=(n:unknown)=>n?new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(String(n)))+' WIB':'—';
 export const label=(s:unknown)=>String(s??'—').replaceAll('_',' ');
-export const site=()=> (process.env.NEXT_PUBLIC_SITE_URL|| (process.env.VERCEL_URL?'https://'+process.env.VERCEL_URL:'http://localhost:3000')).replace(/\/$/,'');
+export const site = () => {
+  const raw = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '') ||
+    (process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : '') ||
+    'http://localhost:3000'
+  )
+    .trim()
+    .replace(/\/$/, '');
+  return /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+};
