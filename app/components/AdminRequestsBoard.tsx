@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { formatDateIndo, normalizeIndonesianWa } from '../../lib/whatsapp';
 
@@ -20,6 +21,8 @@ export type BookingRequestRow = {
   customer_notes: string;
   status: string;
   created_label: string;
+  invoiceNumber?: string;
+  invoiceForwarded?: boolean;
 };
 
 const STATUSES = [
@@ -137,6 +140,14 @@ export default function AdminRequestsBoard({
                         {r.customer_name} · {r.customer_phone}
                       </div>
                       {r.customer_email && <div className="crud-row-sub">{r.customer_email}</div>}
+                      {r.invoiceForwarded && (
+                        <span
+                          className="cms-cat-pill"
+                          style={{ borderColor: '#34d399', color: '#34d399', marginTop: 4 }}
+                        >
+                          ✓ Invoice Terkirim
+                        </span>
+                      )}
                     </td>
                     <td>
                       <strong className="crud-row-title">{r.vehicle_name}</strong>
@@ -191,6 +202,18 @@ export default function AdminRequestsBoard({
                             <circle cx="12" cy="12" r="3" />
                           </svg>
                         </button>
+                        <Link
+                          href={`/admin/invoice/${r.code}`}
+                          className="crud-act-btn act-edit"
+                          title="Buat / Cetak Invoice PDF A5"
+                          aria-label="Buat / Cetak Invoice PDF A5"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M6 9V2h12v7" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
+                          </svg>
+                        </Link>
                         {waNum && (
                           <a
                             href={replyUrl}

@@ -1,10 +1,14 @@
 'use client';
 import { useState } from 'react';
 
+const DEFAULT_LAT = 3.50924;
+const DEFAULT_LNG = 98.67551;
+const DEFAULT_ADDRESS = 'Medan Resort City Cluster Holland Blok ZZ No 8-9, Medan Johor';
+
 export default function LocationMap({
-  lat = 3.5952,
-  lng = 98.6722,
-  address = 'Medan Kota, Sumatera Utara — Melayani Bandara Kualanamu (KNO), Berastagi & Danau Toba',
+  lat = DEFAULT_LAT,
+  lng = DEFAULT_LNG,
+  address = DEFAULT_ADDRESS,
   phone = '',
 }: {
   lat?: number;
@@ -12,19 +16,21 @@ export default function LocationMap({
   address?: string;
   phone?: string;
 }) {
-  const [zoom, setZoom] = useState(14);
+  const [zoom, setZoom] = useState(16);
 
-  const safeLat = Number.isFinite(lat) ? lat : 3.5952;
-  const safeLng = Number.isFinite(lng) ? lng : 98.6722;
+  const safeLat = Number.isFinite(lat) ? lat : DEFAULT_LAT;
+  const safeLng = Number.isFinite(lng) ? lng : DEFAULT_LNG;
   const embedSrc = `https://maps.google.com/maps?q=${safeLat},${safeLng}&z=${zoom}&hl=id&output=embed`;
-  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${safeLat},${safeLng}`;
+  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    address || `${safeLat},${safeLng}`
+  )}`;
 
   return (
     <div className="map-bento">
       <div className="map-stage">
         <iframe
           key={zoom}
-          title="Lokasi Kantor HIFARA Medan"
+          title="Lokasi Kantor HIFARA — Medan Resort City Cluster Holland"
           src={embedSrc}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
@@ -51,8 +57,8 @@ export default function LocationMap({
           </button>
           <button
             type="button"
-            onClick={() => setZoom(14)}
-            title="Reset posisi Medan"
+            onClick={() => setZoom(16)}
+            title="Reset posisi Medan Johor"
             aria-label="Reset posisi peta"
           >
             ⌖
@@ -61,17 +67,17 @@ export default function LocationMap({
 
         <div className="map-pin-badge">
           <span className="wa-status-pulse" />
-          <span>HIFARA HQ · Medan, Sumatera Utara</span>
+          <span>HIFARA HQ · Medan Resort City, Medan Johor</span>
         </div>
       </div>
 
       <div className="map-info-card">
         <span className="eyebrow">Lokasi &amp; Area Layanan</span>
-        <h3>PT. Hilya Fatiyah Rachmat — Medan</h3>
+        <h3>PT. Hilya Fatiyah Rachmat — Medan Johor</h3>
         <p>{address}</p>
 
         <div className="map-coverage">
-          <span>Medan Kota</span>
+          <span>Medan Johor &amp; Kota</span>
           <span>Bandara Kualanamu (KNO)</span>
           <span>Berastagi</span>
           <span>Danau Toba &amp; Parapat</span>

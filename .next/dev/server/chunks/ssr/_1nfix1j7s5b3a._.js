@@ -89,7 +89,7 @@ function NotFound() {
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$rsc$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                         className: "notfound-desc",
-                        children: "Halaman atau data armada yang Anda cari mungkin telah dipindahkan, belum dipublikasikan, atau memerlukan izin akses. Tenang — chauffeur kami siap mengantar Anda kembali."
+                        children: "Halaman atau data armada yang Anda cari mungkin telah dipindahkan, belum dipublikasikan, atau memerlukan izin akses. Tenang — tim supir kami siap mengantar Anda kembali."
                     }, void 0, false, {
                         fileName: "[project]/app/not-found.tsx",
                         lineNumber: 18,
@@ -175,7 +175,7 @@ function NotFound() {
                                 className: "nf-route-tile",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$rsc$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$rsc$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
-                                        children: "Concierge WA"
+                                        children: "Chat Admin WA"
                                     }, void 0, false, {
                                         fileName: "[project]/app/not-found.tsx",
                                         lineNumber: 37,

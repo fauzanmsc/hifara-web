@@ -49,7 +49,7 @@ function Estimate({ packages, addons, dp }) {
         "aria-live": "polite",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                children: "Estimasi biaya"
+                children: "Estimasi biaya internal"
             }, void 0, false, {
                 fileName: "[project]/app/estimate.tsx",
                 lineNumber: 5,
@@ -60,18 +60,18 @@ function Estimate({ packages, addons, dp }) {
             }, void 0, false, {
                 fileName: "[project]/app/estimate.tsx",
                 lineNumber: 5,
-                columnNumber: 1031
+                columnNumber: 1040
             }, this) : text ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                         children: [
                             text.days,
-                            " × kelipatan 24 jam, termasuk tambahan yang dipilih."
+                            " hari (standar 12 jam/hari), termasuk tambahan yang dipilih."
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/estimate.tsx",
                         lineNumber: 5,
-                        columnNumber: 1093
+                        columnNumber: 1102
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "metric",
@@ -80,12 +80,12 @@ function Estimate({ packages, addons, dp }) {
                         }, void 0, false, {
                             fileName: "[project]/app/estimate.tsx",
                             lineNumber: 5,
-                            columnNumber: 1187
+                            columnNumber: 1204
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/estimate.tsx",
                         lineNumber: 5,
-                        columnNumber: 1163
+                        columnNumber: 1180
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                         children: [
@@ -97,26 +97,26 @@ function Estimate({ packages, addons, dp }) {
                     }, void 0, true, {
                         fileName: "[project]/app/estimate.tsx",
                         lineNumber: 5,
-                        columnNumber: 1229
+                        columnNumber: 1246
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/estimate.tsx",
                 lineNumber: 5,
-                columnNumber: 1091
+                columnNumber: 1100
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                children: "Pilih jadwal dan paket untuk melihat estimasi biaya."
+                children: "Pilih jadwal dan paket untuk melihat estimasi biaya internal."
             }, void 0, false, {
                 fileName: "[project]/app/estimate.tsx",
                 lineNumber: 5,
-                columnNumber: 1305
+                columnNumber: 1322
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("small", {
                 children: "Nominal final diverifikasi oleh server saat pengajuan."
             }, void 0, false, {
                 fileName: "[project]/app/estimate.tsx",
                 lineNumber: 5,
-                columnNumber: 1365
+                columnNumber: 1391
             }, this)
         ]
     }, void 0, true, {

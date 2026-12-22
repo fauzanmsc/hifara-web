@@ -85,9 +85,9 @@ export const modules: Record<
     fields: [
       { name: 'phone', label: 'WhatsApp Resmi (62...)', placeholder: '6281242099798', group: 'Kontak & Lokasi Medan' },
       { name: 'email', label: 'Email Resmi', placeholder: 'info@hifara.id', group: 'Kontak & Lokasi Medan' },
-      { name: 'address', label: 'Alamat Kantor Medan', span: 2, placeholder: 'Jl. Diponegoro / Medan Kota, Sumatera Utara', group: 'Kontak & Lokasi Medan' },
-      { name: 'map_lat', label: 'Latitude Peta (Medan)', type: 'text', placeholder: '3.5952', group: 'Kontak & Lokasi Medan' },
-      { name: 'map_lng', label: 'Longitude Peta (Medan)', type: 'text', placeholder: '98.6722', group: 'Kontak & Lokasi Medan' },
+      { name: 'address', label: 'Alamat Kantor Medan', span: 2, placeholder: 'Medan Resort City Cluster Holland Blok ZZ No 8-9, Medan Johor', group: 'Kontak & Lokasi Medan' },
+      { name: 'map_lat', label: 'Latitude Peta (Medan)', type: 'text', placeholder: '3.50924', group: 'Kontak & Lokasi Medan' },
+      { name: 'map_lng', label: 'Longitude Peta (Medan)', type: 'text', placeholder: '98.67551', group: 'Kontak & Lokasi Medan' },
       { name: 'dp_percent', label: 'Persentase DP (%)', type: 'number', required: true, group: 'Aturan Reservasi & Jadwal' },
       { name: 'hold_minutes', label: 'Batas Hold DP (Menit)', type: 'number', required: true, group: 'Aturan Reservasi & Jadwal' },
       { name: 'buffer_minutes', label: 'Jeda Persiapan (Menit)', type: 'number', required: true, group: 'Aturan Reservasi & Jadwal' },

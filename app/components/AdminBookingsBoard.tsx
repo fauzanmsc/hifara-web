@@ -15,6 +15,9 @@ export type BookingItem = {
   statusLabel: string;
   totalLabel: string;
   dpLabel: string;
+  dpPercent?: number;
+  invoiceNumber?: string;
+  invoiceForwarded?: boolean;
   passengers: number;
   notes: string;
   guestName: string;
@@ -173,7 +176,17 @@ export default function AdminBookingsBoard({
                   </td>
                   <td>
                     <strong style={{ color: '#f0cf70' }}>{b.totalLabel}</strong>
-                    <div className="crud-row-sub">DP: {b.dpLabel}</div>
+                    <div className="crud-row-sub">
+                      DP {b.dpPercent ?? 20}%: {b.dpLabel}
+                    </div>
+                    {b.invoiceForwarded && (
+                      <span
+                        className="cms-cat-pill"
+                        style={{ borderColor: '#34d399', color: '#34d399', marginTop: 4 }}
+                      >
+                        ✓ Invoice Terkirim
+                      </span>
+                    )}
                   </td>
                   <td>
                     <div className="crud-row-actions">

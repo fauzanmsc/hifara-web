@@ -12286,3 +12286,853 @@ h3 {
     0 10px 24px rgba(2, 5, 12, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
+
+/* =========================================
+   EXECUTIVE A5 INVOICE STUDIO & PRINT PDF
+========================================= */
+.inv-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inv-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(22, 33, 54, 0.94) 0%, rgba(11, 19, 34, 0.98) 100%);
+  border: 1px solid rgba(248, 223, 135, 0.24);
+  box-shadow: 0 12px 26px rgba(2, 6, 18, 0.34);
+}
+
+.inv-action-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inv-action-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-action-title strong {
+  color: #fde68a;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.inv-action-title span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.inv-action-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inv-forward-toggle,
+.inv-list-check-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.inv-forward-toggle:hover,
+.inv-list-check-btn:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.inv-forward-toggle.is-checked,
+.inv-list-check-btn.is-checked {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+.inv-check-box {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  border: 1.5px solid currentColor;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.inv-forward-toggle.is-checked .inv-check-box,
+.inv-list-check-btn.is-checked .inv-check-box {
+  background: #10b981;
+  border-color: #10b981;
+  color: #052e16;
+}
+
+.inv-toast {
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  color: #a7f3d0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.crud-act-btn.act-wa {
+  width: auto;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.36);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.crud-act-btn.act-wa:hover {
+  background: rgba(34, 197, 94, 0.24);
+  color: #bbf7d0;
+}
+
+.inv-workspace.is-admin-split {
+  display: grid;
+  grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.inv-workspace.is-customer-center {
+  display: flex;
+  justify-content: center;
+}
+
+.inv-editor {
+  padding: 18px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.inv-editor-head h3 {
+  margin: 0 0 3px;
+  font-size: 1.05rem;
+  color: #f8fafc;
+}
+
+.inv-editor-head small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.inv-fieldset {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 12px 13px 14px;
+  margin: 0;
+  background: rgba(7, 13, 25, 0.5);
+}
+
+.inv-fieldset legend {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fde68a;
+  padding: 0 7px;
+}
+
+.inv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.inv-span-2 {
+  grid-column: span 2;
+}
+
+.inv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inv-field span,
+.inv-mini-field span {
+  font-size: 11.2px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.inv-field input,
+.inv-field textarea,
+.inv-item-row input {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.inv-field input:focus,
+.inv-field textarea:focus,
+.inv-item-row input:focus {
+  outline: none;
+  border-color: rgba(248, 223, 135, 0.65) !important;
+}
+
+.inv-items-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inv-item-row {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inv-item-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inv-item-idx {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+
+.inv-item-del {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.inv-item-row-nums {
+  display: grid;
+  grid-template-columns: 72px 84px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.inv-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inv-add-item-btn {
+  align-self: flex-start;
+}
+
+.inv-dp-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.inv-dp-chips > span {
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.inv-dp-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.inv-dp-chip.active {
+  background: rgba(248, 223, 135, 0.22);
+  border-color: rgba(248, 223, 135, 0.65);
+  color: #fde68a;
+}
+
+/* =========================================
+   EXACT A5 LUXURY INVOICE SHEET (148mm × 210mm)
+========================================= */
+.inv-preview-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding: 6px 2px 18px;
+}
+
+.inv-a5-sheet {
+  width: 559px;
+  min-width: 559px;
+  min-height: 794px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 24px 60px rgba(2, 6, 18, 0.45),
+    0 2px 10px rgba(2, 6, 18, 0.2);
+  font-family: var(--sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+}
+
+.inv-gold-ribbon {
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(90deg, #f8df87 0%, #c8962e 52%, #9a6c12 100%);
+  flex-shrink: 0;
+}
+
+.inv-a5-header {
+  background: linear-gradient(135deg, #0d1d3a 0%, #071328 60%, #050d1c 100%);
+  color: #ffffff;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.inv-a5-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.inv-a5-logo {
+  height: 36px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
+.inv-a5-company-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inv-a5-company-name {
+  font-size: 11.2px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.inv-a5-company-sub {
+  font-size: 9.2px;
+  color: #fde68a;
+  letter-spacing: 0.04em;
+}
+
+.inv-a5-heading {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.inv-a5-bold-title {
+  margin: 0 0 4px;
+  font-family: var(--sans, 'Plus Jakarta Sans', system-ui, sans-serif) !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1em !important;
+  line-height: 1 !important;
+  color: #fde68a !important;
+}
+
+.inv-a5-number-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(248, 223, 135, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-a5-meta-row {
+  padding: 15px 22px 12px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.inv-a5-billto {
+  background: #faf8f3;
+  border: 1px solid #ede5d2;
+  border-left: 3.5px solid #c9a24b;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.inv-a5-kicker {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9a6e17;
+  margin-bottom: 4px;
+}
+
+.inv-a5-cust-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0b1628;
+  margin-bottom: 2px;
+}
+
+.inv-a5-billto p {
+  margin: 0;
+  font-size: 10.2px;
+  line-height: 1.42;
+  color: #475569;
+}
+
+.inv-a5-cust-phone {
+  margin-top: 3px !important;
+  font-weight: 600;
+  color: #0f172a !important;
+}
+
+.inv-a5-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: right;
+  padding-top: 2px;
+}
+
+.inv-a5-date-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10px;
+  border-bottom: 1px dashed #e2e8f0;
+  padding-bottom: 3px;
+}
+
+.inv-a5-date-item span {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.inv-a5-date-item strong {
+  color: #0b1628;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-a5-status-chip {
+  align-self: flex-end;
+  margin-top: 4px;
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.inv-a5-status-chip.is-lunas {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.inv-a5-status-chip.is-dp-diterima {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #7dd3fc;
+}
+
+.inv-a5-status-chip.is-menunggu-pembayaran {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.inv-a5-table-wrap {
+  padding: 2px 22px 12px;
+}
+
+.inv-a5-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.inv-a5-table thead th {
+  background: #0b1933;
+  color: #ffffff;
+  font-size: 8.6px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 8px;
+  text-align: left;
+  border-bottom: 2px solid #c9a24b;
+}
+
+.inv-a5-table tbody td {
+  padding: 8px 8px;
+  border-bottom: 1px solid #eef2f6;
+  color: #1e293b;
+  vertical-align: top;
+  line-height: 1.38;
+}
+
+.inv-a5-table tbody tr:nth-child(even) td {
+  background: #fafaf8;
+}
+
+.inv-a5-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.inv-a5-table .col-no {
+  width: 26px;
+  text-align: center;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.inv-a5-table .col-qty {
+  width: 62px;
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.inv-a5-table .col-price,
+.inv-a5-table .col-amt {
+  width: 98px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-a5-table thead th.col-qty {
+  text-align: center;
+}
+
+.inv-a5-table thead th.col-price,
+.inv-a5-table thead th.col-amt {
+  text-align: right;
+}
+
+.inv-a5-table tbody td.col-amt {
+  font-weight: 700;
+  color: #0b1628;
+}
+
+.inv-a5-lower {
+  padding: 0 22px 14px;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 14px;
+  align-items: start;
+  flex: 1;
+}
+
+.inv-a5-left-info {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.inv-a5-bank-card {
+  background: #f8fafc;
+  border: 1px solid #dbe3ef;
+  border-left: 3.5px solid #0b1933;
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+
+.inv-a5-bank-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 9.8px;
+  margin-bottom: 2px;
+}
+
+.inv-a5-bank-line span {
+  color: #64748b;
+}
+
+.inv-a5-bank-line strong {
+  color: #0b1628;
+  font-weight: 800;
+}
+
+.inv-a5-acc-num {
+  font-size: 11.4px !important;
+  letter-spacing: 0.04em;
+  color: #0b1933 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-a5-bank-holder {
+  margin-top: 3px;
+  font-size: 9.2px;
+  font-weight: 700;
+  color: #9a6e17;
+}
+
+.inv-a5-terms-block p {
+  margin: 0;
+  font-size: 9.2px;
+  line-height: 1.44;
+  color: #475569;
+}
+
+.inv-a5-notes-block ul {
+  margin: 0;
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inv-a5-notes-block li {
+  font-size: 9.2px;
+  line-height: 1.42;
+  color: #475569;
+}
+
+.inv-a5-totals-card {
+  background: #fafaf9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inv-a5-tot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10px;
+  color: #475569;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.inv-a5-tot-row strong {
+  color: #0f172a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inv-a5-tot-row.is-dp {
+  color: #9a6e17;
+  font-weight: 700;
+}
+
+.inv-a5-tot-row.is-dp strong {
+  color: #9a6e17;
+}
+
+.inv-a5-tot-row.is-paid {
+  border-bottom: 0;
+  padding-bottom: 2px;
+  color: #15803d;
+}
+
+.inv-a5-tot-row.is-paid strong {
+  color: #15803d;
+}
+
+.inv-a5-grand-box {
+  margin-top: 4px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0d1d3a 0%, #071328 100%);
+  border: 1px solid rgba(248, 223, 135, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.inv-a5-grand-box span {
+  font-size: 8.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+}
+
+.inv-a5-grand-box strong {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-a5-footer {
+  margin-top: auto;
+  background: #071328;
+  border-top: 2px solid #c9a24b;
+  color: #e2e8f0;
+  padding: 10px 22px 11px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inv-a5-footer-addr {
+  font-size: 9.2px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.inv-a5-footer-links {
+  font-size: 9px;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.inv-a5-footer-links strong {
+  color: #fde68a;
+}
+
+.inv-a5-dot {
+  color: #c9a24b;
+}
+
+@media (max-width: 1120px) {
+  .inv-workspace.is-admin-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .inv-action-bar {
+    padding: 12px;
+  }
+
+  .inv-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .inv-span-2 {
+    grid-column: span 1;
+  }
+}
+
+/* EXACT A5 PORTRAIT PRINT STYLESHEET */
+@page {
+  size: A5 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .dash-sidebar,
+  .dash-topbar,
+  .header,
+  .footer,
+  .wa-float,
+  .fs-float-btn,
+  .route-loader {
+    display: none !important;
+  }
+
+  .dash-shell,
+  .dash-body,
+  .dash-main,
+  .inv-studio,
+  .inv-workspace,
+  .inv-preview-stage {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    max-width: none !important;
+    width: 148mm !important;
+  }
+
+  .inv-a5-sheet {
+    width: 148mm !important;
+    min-width: 148mm !important;
+    min-height: 210mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}

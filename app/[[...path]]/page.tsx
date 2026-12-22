@@ -17,6 +17,8 @@ import AdminBookingsBoard, { type BookingItem } from '../components/AdminBooking
 import AdminMediaLibrary from '../components/AdminMediaLibrary';
 import AdminUsersManager, { type ManagedUser } from '../components/AdminUsersManager';
 import AdminRequestsBoard, { type BookingRequestRow } from '../components/AdminRequestsBoard';
+import InvoiceStudio from '../components/InvoiceStudio';
+import AdminInvoicesBoard, { type AdminInvoiceRow } from '../components/AdminInvoicesBoard';
 import TripPlannerDock from '../components/TripPlannerDock';
 import UnitBookingClient, { type PublicAddonOption } from '../components/UnitBookingClient';
 import LuxuryDatePicker from '../components/LuxuryDatePicker';
@@ -42,6 +44,14 @@ import {
   label,
 } from '../../lib/db';
 import { buildPriceInquiryUrl, resolveAdminWa } from '../../lib/whatsapp';
+import {
+  INVOICE_COMPANY,
+  type InvoiceRecord,
+  buildInvoiceShareWaUrl,
+  calcInvoiceTotals,
+  formatInvoiceNumber,
+} from '../../lib/invoice';
+import { listAllSavedInvoices, loadOrBuildInvoiceByCode } from '../../lib/invoice-store';
 import { modules, type Field } from '../../lib/modules';
 import {
   enrichFleetRow,
@@ -320,6 +330,10 @@ async function one(table: string, col: string, id: string) {
   return data as Row | null;
 }
 
+const OFFICIAL_ADDRESS = 'Medan Resort City Cluster Holland Blok ZZ No 8-9, Medan Johor';
+const OFFICIAL_MAP_LAT = 3.50924;
+const OFFICIAL_MAP_LNG = 98.67551;
+
 async function settings() {
   const [base, ext] = await Promise.all([
     one('settings', 'id', 'main'),
@@ -334,12 +348,30 @@ async function settings() {
       // ignore malformed json
     }
   }
-  if (!base && !Object.keys(parsedExt).length) return null;
+  if (!base && !Object.keys(parsedExt).length) {
+    return {
+      address: OFFICIAL_ADDRESS,
+      map_lat: OFFICIAL_MAP_LAT,
+      map_lng: OFFICIAL_MAP_LNG,
+    } as Row;
+  }
   const merged: Row = { ...(base || {}) };
   for (const [k, v] of Object.entries(parsedExt)) {
     if (merged[k] === undefined || merged[k] === '' || merged[k] === null) {
       merged[k] = v;
     }
+  }
+  const rawAddr = String(merged.address || '').trim();
+  if (!rawAddr || rawAddr.startsWith('Medan Kota, Sumatera Utara')) {
+    merged.address = OFFICIAL_ADDRESS;
+  }
+  const rawLat = Number(merged.map_lat);
+  const rawLng = Number(merged.map_lng);
+  if (!Number.isFinite(rawLat) || !rawLat || Math.abs(rawLat - 3.5952) < 0.0001) {
+    merged.map_lat = OFFICIAL_MAP_LAT;
+  }
+  if (!Number.isFinite(rawLng) || !rawLng || Math.abs(rawLng - 98.6722) < 0.0001) {
+    merged.map_lng = OFFICIAL_MAP_LNG;
   }
   return merged;
 }
@@ -594,7 +626,7 @@ async function PublicLayout({
                     <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                     <circle cx="12" cy="10" r="3" />
                   </svg>
-                  {s?.address || 'Medan Kota, Sumatera Utara'}
+                  {s?.address || OFFICIAL_ADDRESS}
                 </span>
                 <a
                   href={`https://wa.me/${resolveAdminWa(s?.phone)}`}
@@ -1323,9 +1355,9 @@ async function Home() {
             </div>
           </div>
           <LocationMap
-            lat={Number(s?.map_lat || 3.5952)}
-            lng={Number(s?.map_lng || 98.6722)}
-            address={s?.address || 'Medan Kota, Sumatera Utara — Melayani Bandara Kualanamu (KNO), Berastagi & Danau Toba'}
+            lat={Number(s?.map_lat || OFFICIAL_MAP_LAT)}
+            lng={Number(s?.map_lng || OFFICIAL_MAP_LNG)}
+            address={s?.address || OFFICIAL_ADDRESS}
             phone={cleanWa}
           />
         </div>
@@ -2741,7 +2773,7 @@ async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 />
                 <span className="eyebrow">PT. Hilya Fatiyah Rachmat</span>
                 <h3>Informasi Kontak Resmi</h3>
-                <p>{s?.address || 'Medan Kota, Sumatera Utara — Melayani Kualanamu (KNO), Berastagi & Danau Toba.'}</p>
+                <p>{s?.address || OFFICIAL_ADDRESS}</p>
                 <p>Email: {s?.email || 'info@hifara.id'}</p>
                 <p>Jam Layanan Operasional: Setiap Hari, 24 Jam (Dengan Reservasi)</p>
                 <SocialLinks s={s} />
@@ -2793,9 +2825,9 @@ async function PublicPage({ path, q }: { path: string[]; q: Search }) {
           </div>
           <div className="wrap" style={{ marginTop: 32 }}>
             <LocationMap
-              lat={Number(s?.map_lat || 3.5952)}
-              lng={Number(s?.map_lng || 98.6722)}
-              address={s?.address || 'Medan Kota, Sumatera Utara'}
+              lat={Number(s?.map_lat || OFFICIAL_MAP_LAT)}
+              lng={Number(s?.map_lng || OFFICIAL_MAP_LNG)}
+              address={s?.address || OFFICIAL_ADDRESS}
               phone={s?.phone || ''}
             />
           </div>
@@ -2840,7 +2872,7 @@ async function PublicPage({ path, q }: { path: string[]; q: Search }) {
     const cleanWa = resolveAdminWa(s?.phone);
     const companyEmail = s?.email || 'info@hifara.id';
     const companyAddr =
-      s?.address || 'Medan Kota, Sumatera Utara — Melayani Bandara Kualanamu (KNO), Berastagi & Danau Toba';
+      s?.address || OFFICIAL_ADDRESS;
     const consultWaHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
       'Halo Admin HIFARA! Saya ingin mengetahui profil layanan dan penawaran kerja sama transportasi dari PT. Hilya Fatiyah Rachmat.'
     )}`;
@@ -3186,8 +3218,8 @@ async function PublicPage({ path, q }: { path: string[]; q: Search }) {
 
               <div className="about-map-col">
                 <LocationMap
-                  lat={Number(s?.map_lat || 3.5952)}
-                  lng={Number(s?.map_lng || 98.6722)}
+                  lat={Number(s?.map_lat || OFFICIAL_MAP_LAT)}
+                  lng={Number(s?.map_lng || OFFICIAL_MAP_LNG)}
                   address={companyAddr}
                   phone={cleanWa}
                 />
@@ -3413,6 +3445,14 @@ async function Detail({ b, admin = false }: { b: Row; admin?: boolean }) {
   const status = bookingStatus(b);
   const back = '/admin/reservasi/' + b.id;
   const config = await settings();
+  const invBundle = admin ? await loadOrBuildInvoiceByCode(String(b.code)) : null;
+  const currentDpPct =
+    b.dp_percent !== undefined && b.dp_percent !== null
+      ? Number(b.dp_percent)
+      : Number(b.total) > 0 && Number(b.dp) > 0
+      ? Math.max(0, Math.min(100, Math.round((Number(b.dp) / Number(b.total)) * 100)))
+      : INVOICE_COMPANY.defaultDpPercent;
+  const invWaShareUrl = invBundle ? buildInvoiceShareWaUrl(invBundle.invoice) : '';
 
   return (
     <div className="stack">
@@ -3475,6 +3515,23 @@ async function Detail({ b, admin = false }: { b: Row; admin?: boolean }) {
 
       {admin ? (
         <div className="grid">
+          <form className="card form" action={adminAction}>
+            <h3>Pengaturan Down Payment (DP Custom)</h3>
+            <p style={{ marginBottom: 8, fontSize: 13 }}>
+              Default <strong>20%</strong> atau atur persentase DP khusus untuk reservasi ini. Nominal DP &amp; Invoice akan otomatis diperbarui.
+            </p>
+            <Hidden name="mode" value="set_booking_dp" />
+            <Hidden name="id" value={b.id} />
+            <Hidden name="back" value={back} />
+            <Input
+              name="dp_percent"
+              label="Persentase Down Payment (%)"
+              type="number"
+              value={currentDpPct}
+              required
+            />
+            <button className="btn gold btn-shine">Simpan DP ({currentDpPct}%)</button>
+          </form>
           {['menunggu_penawaran', 'penawaran_tersedia'].includes(status) && (
             <form className="card form" action={adminAction}>
               <h3>Penawaran harga</h3>
@@ -3583,51 +3640,75 @@ async function Detail({ b, admin = false }: { b: Row; admin?: boolean }) {
       <h2>Riwayat pembayaran</h2>
       <PaymentTable items={pay || []} admin={admin} />
 
-      <h2>Dokumen transaksi</h2>
+      <h2>Dokumen Invoice (A5 PDF)</h2>
       <div className="card">
-        <h3>Ringkasan tagihan {b.code}</h3>
-        <p>PT. Hilya Fatiyah Rachmat · HIFARA</p>
-        <p>
-          Total: {rupiah(b.total)} | Diterima: {rupiah(paid)} | Pengembalian: {rupiah(refunded)}
+        <div className="dash-card-head" style={{ marginBottom: 10 }}>
+          <div>
+            <h3 style={{ margin: 0 }}>
+              {invBundle ? invBundle.invoice.invoiceNumber : `Invoice ${b.code}`}
+            </h3>
+            <small>PT. Hilya Fathiyah Rachmat Group · Ref {b.code}</small>
+          </div>
+          {admin && invBundle && (
+            <form action={adminAction}>
+              <Hidden name="mode" value="toggle_invoice_forwarded" />
+              <Hidden name="code" value={b.code} />
+              <Hidden name="forwarded" value={invBundle.invoice.forwardedToCustomer ? '0' : '1'} />
+              <Hidden name="back" value={back} />
+              <button
+                type="submit"
+                className={`inv-list-check-btn ${invBundle.invoice.forwardedToCustomer ? 'is-checked' : ''}`}
+              >
+                <span className="inv-check-box" aria-hidden="true">
+                  {invBundle.invoice.forwardedToCustomer ? '✓' : ''}
+                </span>
+                <span>
+                  {invBundle.invoice.forwardedToCustomer
+                    ? 'Sudah Diteruskan ke Customer'
+                    : 'Tandai Sudah Diteruskan'}
+                </span>
+              </button>
+            </form>
+          )}
+        </div>
+        <p style={{ marginBottom: 12 }}>
+          Total: <strong>{rupiah(b.total)}</strong> · DP ({currentDpPct}%):{' '}
+          <strong>{rupiah(b.dp)}</strong> · Diterima: <strong>{rupiah(paid)}</strong> · Sisa:{' '}
+          <strong>{rupiah(Math.max(0, Number(b.total) - paid))}</strong>
         </p>
-        <p>Gunakan menu cetak browser untuk menyimpan ringkasan sebagai PDF. Ini bukan faktur pajak.</p>
-        <Btn href={(admin ? '/admin/invoice/' : '/akun/invoice/') + b.code} kind="light">
-          Buka dokumen cetak
-        </Btn>
+        <div className="actions">
+          <Btn href={(admin ? '/admin/invoice/' : '/akun/invoice/') + b.code} kind="gold btn-shine">
+            {admin ? 'Buka Studio Invoice & Download PDF (A5)' : 'Lihat & Download Invoice PDF (A5)'}
+          </Btn>
+          {admin && invWaShareUrl && (
+            <a
+              href={invWaShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn wa-price-btn"
+            >
+              Share Invoice ke WA Customer
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-async function Invoice({ code }: { code: string }) {
-  const b = await one('bookings', 'code', code);
-  if (!b) notFound();
-  const s = await db();
-  const { data: pay } = await s.from('payments').select('*').eq('booking_id', b.id).eq('status', 'diterima');
-  const total = (pay || []).reduce((t, x) => t + Number(x.amount), 0);
+async function Invoice({ code, admin = false }: { code: string; admin?: boolean }) {
+  const [loaded, cfg] = await Promise.all([loadOrBuildInvoiceByCode(code), settings()]);
+  if (!loaded) notFound();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hifara-web.vercel.app';
   return (
-    <div className="card">
-      <Brand theme="dark" />
-      <h1>Ringkasan tagihan</h1>
-      <p>PT. Hilya Fatiyah Rachmat</p>
-      <p>Nomor referensi: {b.code}</p>
-      <p>
-        {b.snapshot?.fleet} · {b.snapshot?.package}
-      </p>
-      <p>
-        {waktu(b.start_at)} – {waktu(b.end_at)}
-      </p>
-      <DataTable
-        heads={['Keterangan', 'Nominal']}
-        items={[
-          ['Total reservasi', rupiah(b.total)],
-          ['DP', rupiah(b.dp)],
-          ['Pembayaran terverifikasi', rupiah(total)],
-          ['Sisa', rupiah(Math.max(0, b.total - total))],
-        ]}
-      />
-      <p className="no-print">Cetak halaman ini melalui menu browser (Ctrl/Cmd+P), lalu pilih simpan PDF.</p>
-    </div>
+    <InvoiceStudio
+      initialInvoice={loaded.invoice}
+      companyAddress={cfg?.address || OFFICIAL_ADDRESS}
+      siteUrl={siteUrl}
+      admin={admin}
+      backHref={admin ? '/admin/invoice' : '/akun/reservasi'}
+      onSave={admin ? adminAction : undefined}
+    />
   );
 }
 
@@ -3883,7 +3964,10 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
     const rawItems = await list(m.table);
     const items =
       p === 'konten'
-        ? rawItems.filter((x) => String(x.slug || '') !== 'site-config-ext')
+        ? rawItems.filter((x) => {
+            const sl = String(x.slug || '');
+            return sl !== 'site-config-ext' && !sl.startsWith('inv-');
+          })
         : rawItems;
     const mergedSettings = p === 'pengaturan' ? await settings() : null;
     body = (
@@ -3918,7 +4002,7 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
     if (!b) notFound();
     body = <Detail b={b} admin />;
   } else if (p === 'invoice' && id) {
-    body = <Invoice code={id} />;
+    body = <Invoice code={id} admin />;
   } else if (p === '' || p === 'laporan') {
     const [bookings, payments, refunds, fleet] = await Promise.all([
       list('bookings'),
@@ -4110,35 +4194,51 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
       </>
     );
   } else if (['reservasi', 'penawaran', 'invoice', 'refund'].includes(p)) {
-    const [bs, rawReqs] = await Promise.all([
+    const [bs, rawReqs, savedInvoices] = await Promise.all([
       list('bookings'),
-      p === 'reservasi' ? safeBookingRequests() : Promise.resolve([] as Row[]),
+      p === 'reservasi' || p === 'invoice' ? safeBookingRequests() : Promise.resolve([] as Row[]),
+      p === 'reservasi' || p === 'invoice'
+        ? listAllSavedInvoices()
+        : Promise.resolve({} as Record<string, InvoiceRecord>),
     ]);
     if (p === 'reservasi') {
-      const reqItems: BookingRequestRow[] = rawReqs.map((r) => ({
-        booking_id: String(r.booking_id),
-        code: String(r.code || ''),
-        vehicle_name: String(r.vehicle_name || ''),
-        vehicle_slug: String(r.vehicle_slug || ''),
-        customer_name: String(r.customer_name || ''),
-        customer_phone: String(r.customer_phone || ''),
-        customer_email: String(r.customer_email || ''),
-        pickup_location: String(r.pickup_location || ''),
-        destination: String(r.destination || ''),
-        start_date: String(r.start_date || ''),
-        end_date: String(r.end_date || ''),
-        start_time: String(r.start_time || ''),
-        end_time: String(r.end_time || ''),
-        additional_services: Array.isArray(r.additional_services)
-          ? r.additional_services.map(String)
-          : [],
-        customer_notes: String(r.customer_notes || ''),
-        status: String(r.status || 'Permintaan Baru'),
-        created_label: waktu(r.created_at),
-      }));
+      const reqItems: BookingRequestRow[] = rawReqs.map((r) => {
+        const inv = savedInvoices[String(r.code || '')];
+        return {
+          booking_id: String(r.booking_id),
+          code: String(r.code || ''),
+          vehicle_name: String(r.vehicle_name || ''),
+          vehicle_slug: String(r.vehicle_slug || ''),
+          customer_name: String(r.customer_name || ''),
+          customer_phone: String(r.customer_phone || ''),
+          customer_email: String(r.customer_email || ''),
+          pickup_location: String(r.pickup_location || ''),
+          destination: String(r.destination || ''),
+          start_date: String(r.start_date || ''),
+          end_date: String(r.end_date || ''),
+          start_time: String(r.start_time || ''),
+          end_time: String(r.end_time || ''),
+          additional_services: Array.isArray(r.additional_services)
+            ? r.additional_services.map(String)
+            : [],
+          customer_notes: String(r.customer_notes || ''),
+          status: String(r.status || 'Permintaan Baru'),
+          created_label: waktu(r.created_at),
+          invoiceNumber: inv?.invoiceNumber,
+          invoiceForwarded: !!inv?.forwardedToCustomer,
+        };
+      });
 
       const bookingItems: BookingItem[] = bs.map((b) => {
         const st = bookingStatus(b);
+        const inv = savedInvoices[String(b.code || '')];
+        const dpPct =
+          inv?.dpPercent ??
+          (b.dp_percent !== undefined && b.dp_percent !== null
+            ? Number(b.dp_percent)
+            : Number(b.total) > 0 && Number(b.dp) > 0
+            ? Math.round((Number(b.dp) / Number(b.total)) * 100)
+            : INVOICE_COMPANY.defaultDpPercent);
         return {
           id: String(b.id),
           code: String(b.code || ''),
@@ -4152,6 +4252,9 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
           statusLabel: label(st),
           totalLabel: rupiah(b.total),
           dpLabel: rupiah(b.dp),
+          dpPercent: dpPct,
+          invoiceNumber: inv?.invoiceNumber,
+          invoiceForwarded: !!inv?.forwardedToCustomer,
           passengers: Number(b.passengers || 0),
           notes: String(b.notes || ''),
           guestName: String(b.guest_name || b.snapshot?.guest_name || ''),
@@ -4165,7 +4268,7 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
             <div>
               <h1>Manajemen Reservasi &amp; Permintaan Booking</h1>
               <p style={{ marginBottom: 0 }}>
-                Kelola permintaan cek ketersediaan via WhatsApp, ubah status permintaan, serta pantau reservasi terkonfirmasi dan invoice.
+                Kelola permintaan cek ketersediaan via WhatsApp, atur DP custom, cetak invoice A5 PDF, serta pantau reservasi terkonfirmasi.
               </p>
             </div>
           </div>
@@ -4173,10 +4276,169 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
           <div className="dash-card-head" style={{ marginBottom: 10 }}>
             <div>
               <h2 style={{ margin: 0 }}>Reservasi Terkonfirmasi &amp; Riwayat Transaksi</h2>
-              <small>Data transaksi historis dan reservasi offline internal dengan pengelolaan tarif.</small>
+              <small>Data transaksi historis dan reservasi offline internal dengan pengelolaan tarif &amp; DP custom.</small>
             </div>
           </div>
           <AdminBookingsBoard items={bookingItems} offlineModalSlot={<BookingForm q={q} admin />} />
+        </>
+      );
+    } else if (p === 'invoice') {
+      const todayYmd = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      const { data: allPays } = await (await db())
+        .from('payments')
+        .select('booking_id, amount')
+        .eq('status', 'diterima');
+      const paidByBooking: Record<string, number> = {};
+      for (const py of allPays || []) {
+        const bid = String(py.booking_id);
+        paidByBooking[bid] = (paidByBooking[bid] || 0) + Number(py.amount || 0);
+      }
+
+      let autoSeq = Object.keys(savedInvoices).length;
+      const invoiceRows: AdminInvoiceRow[] = [];
+
+      for (const b of bs) {
+        const code = String(b.code || '');
+        const saved = savedInvoices[code];
+        const total = Number(b.total || 0);
+        const dpPct =
+          saved?.dpPercent ??
+          (b.dp_percent !== undefined && b.dp_percent !== null
+            ? Number(b.dp_percent)
+            : total > 0 && Number(b.dp) > 0
+            ? Math.round((Number(b.dp) / total) * 100)
+            : INVOICE_COMPANY.defaultDpPercent);
+        const paidAmt = saved ? saved.paidAmount : paidByBooking[String(b.id)] || 0;
+        const invNum = saved?.invoiceNumber || formatInvoiceNumber(todayYmd, ++autoSeq);
+        const totals = saved
+          ? calcInvoiceTotals(saved)
+          : {
+              grandTotal: total,
+              dpAmount: Math.round((total * dpPct) / 100),
+              totalPayment: Math.max(0, total - paidAmt),
+              dpPct,
+              paidAmount: paidAmt,
+            };
+        const customerName =
+          saved?.customerName ||
+          String(b.guest_name || b.snapshot?.guest_name || 'Pelanggan Terdaftar');
+        const customerPhone =
+          saved?.customerPhone || String(b.guest_phone || b.snapshot?.guest_phone || '');
+        const itemSummary = `${b.snapshot?.fleet || 'Armada HIFARA'} · ${b.destination || 'Medan'}`;
+
+        invoiceRows.push({
+          sourceType: 'booking',
+          sourceCode: code,
+          invoiceNumber: invNum,
+          isSaved: !!saved,
+          customerName,
+          customerPhone,
+          itemSummary,
+          invoiceDate: saved?.invoiceDate || todayYmd,
+          grandTotal: totals.grandTotal,
+          totalPayment: totals.totalPayment,
+          dpPercent: totals.dpPct,
+          dpAmount: totals.dpAmount,
+          paidAmount: totals.paidAmount,
+          forwarded: !!saved?.forwardedToCustomer,
+          forwardedAtLabel: saved?.forwardedAt ? waktu(saved.forwardedAt) : '',
+          waShareUrl: saved
+            ? buildInvoiceShareWaUrl(saved)
+            : buildInvoiceShareWaUrl({
+                sourceType: 'booking',
+                sourceCode: code,
+                sourceId: String(b.id),
+                invoiceNumber: invNum,
+                invoiceDate: todayYmd,
+                dueDate: todayYmd,
+                customerName,
+                customerPhone,
+                billToAddress: String(b.pickup || 'Medan'),
+                billToCity: 'Medan, Sumatera Utara',
+                items: [{ id: '1', description: itemSummary, qty: 1, unit: 'hari', price: total }],
+                dpPercent: dpPct,
+                discountPercent: 0,
+                taxPercent: 0,
+                paidAmount: paidAmt,
+                bankName: INVOICE_COMPANY.bankName,
+                bankAccount: INVOICE_COMPANY.bankAccount,
+                bankHolder: INVOICE_COMPANY.bankHolder,
+                paymentTerms: '',
+                notes: '',
+                forwardedToCustomer: false,
+                forwardedAt: null,
+              }),
+        });
+      }
+
+      for (const r of rawReqs) {
+        const code = String(r.code || '');
+        if (!code || invoiceRows.some((x) => x.sourceCode === code)) continue;
+        const saved = savedInvoices[code];
+        const invNum = saved?.invoiceNumber || formatInvoiceNumber(todayYmd, ++autoSeq);
+        const totals = saved
+          ? calcInvoiceTotals(saved)
+          : { grandTotal: 0, dpAmount: 0, totalPayment: 0, dpPct: 20, paidAmount: 0 };
+        const customerName = saved?.customerName || String(r.customer_name || 'Pelanggan HIFARA');
+        const customerPhone = saved?.customerPhone || String(r.customer_phone || '');
+        const itemSummary = `${r.vehicle_name || 'Armada HIFARA'} · ${r.destination || 'Medan'}`;
+
+        invoiceRows.push({
+          sourceType: 'request',
+          sourceCode: code,
+          invoiceNumber: invNum,
+          isSaved: !!saved,
+          customerName,
+          customerPhone,
+          itemSummary,
+          invoiceDate: saved?.invoiceDate || todayYmd,
+          grandTotal: totals.grandTotal,
+          totalPayment: totals.totalPayment,
+          dpPercent: totals.dpPct,
+          dpAmount: totals.dpAmount,
+          paidAmount: totals.paidAmount,
+          forwarded: !!saved?.forwardedToCustomer,
+          forwardedAtLabel: saved?.forwardedAt ? waktu(saved.forwardedAt) : '',
+          waShareUrl: saved
+            ? buildInvoiceShareWaUrl(saved)
+            : buildInvoiceShareWaUrl({
+                sourceType: 'request',
+                sourceCode: code,
+                sourceId: String(r.booking_id),
+                invoiceNumber: invNum,
+                invoiceDate: todayYmd,
+                dueDate: String(r.start_date || todayYmd),
+                customerName,
+                customerPhone,
+                billToAddress: String(r.pickup_location || 'Medan'),
+                billToCity: 'Medan, Sumatera Utara',
+                items: [{ id: '1', description: itemSummary, qty: 1, unit: 'hari', price: 0 }],
+                dpPercent: 20,
+                discountPercent: 0,
+                taxPercent: 0,
+                paidAmount: 0,
+                bankName: INVOICE_COMPANY.bankName,
+                bankAccount: INVOICE_COMPANY.bankAccount,
+                bankHolder: INVOICE_COMPANY.bankHolder,
+                paymentTerms: '',
+                notes: '',
+                forwardedToCustomer: false,
+                forwardedAt: null,
+              }),
+        });
+      }
+
+      body = (
+        <>
+          <div className="dash-card-head" style={{ marginBottom: 14 }}>
+            <div>
+              <h1>Manajemen Invoice &amp; Cetak PDF (A5)</h1>
+              <p style={{ marginBottom: 0 }}>
+                Buat, atur DP custom, download PDF ukuran A5, bagikan langsung ke WhatsApp customer, dan tandai status penerusan invoice.
+              </p>
+            </div>
+          </div>
+          <AdminInvoicesBoard rows={invoiceRows} action={adminAction} />
         </>
       );
     } else {
@@ -4184,29 +4446,16 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
         <>
           <h1>{adminNav.find((x) => x[0] === p)?.[1]}</h1>
           <section className="section">
-            {p === 'invoice' ? (
-              <DataTable
-                heads={['Kode', 'Total', 'Dokumen']}
-                items={bs.map((x) => [
-                  x.code,
-                  rupiah(x.total),
-                  <Link href={'/admin/invoice/' + x.code} key="i">
-                    Buka dokumen
-                  </Link>,
-                ])}
-              />
-            ) : (
-              <BookingTable
-                items={bs.filter((x) =>
-                  p === 'penawaran'
-                    ? ['menunggu_penawaran', 'penawaran_tersedia'].includes(x.status)
-                    : p === 'refund'
-                    ? x.status === 'dibatalkan'
-                    : true
-                )}
-                admin
-              />
-            )}
+            <BookingTable
+              items={bs.filter((x) =>
+                p === 'penawaran'
+                  ? ['menunggu_penawaran', 'penawaran_tersedia'].includes(x.status)
+                  : p === 'refund'
+                  ? x.status === 'dibatalkan'
+                  : true
+              )}
+              admin
+            />
           </section>
           {p === 'penawaran' && (
             <>

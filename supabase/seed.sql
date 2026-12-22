@@ -35,9 +35,10 @@ update public.settings
 set
   phone = '6281242099798',
   email = 'concierge@hifara.id',
-  address = 'Medan Kota, Sumatera Utara — Melayani Bandara Kualanamu (KNO), Berastagi, Danau Toba & Seluruh Sumut',
+  address = 'Medan Resort City Cluster Holland Blok ZZ No 8-9, Medan Johor',
   booking_enabled = true,
-  bank_details = 'PT. Hilya Fatiyah Rachmat (Medan) — Sesuaikan nomor rekening resmi perusahaan di menu Admin > Pengaturan Bisnis sebelum menerima transfer nyata.'
+  dp_percent = 20,
+  bank_details = 'Bank MANDIRI · No. Rekening: 1050555097777 · a.n. PT. HILYA FATHIYAH RACHMAT GROUP'
 where id = 'main';
 
 insert into public.content(slug, title, body, image_url, published) values

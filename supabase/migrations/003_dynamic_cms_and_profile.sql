@@ -9,8 +9,8 @@ alter table public.settings
   add column if not exists instagram_url text not null default '',
   add column if not exists facebook_url text not null default '',
   add column if not exists youtube_url text not null default '',
-  add column if not exists map_lat double precision not null default 3.5952,
-  add column if not exists map_lng double precision not null default 98.6722,
+  add column if not exists map_lat double precision not null default 3.50924,
+  add column if not exists map_lng double precision not null default 98.67551,
   add column if not exists hero_title text not null default '',
   add column if not exists hero_subtitle text not null default '';
 

@@ -4,6 +4,12 @@ import { modules } from '../lib/modules';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'node:crypto';
+import {
+  type InvoiceRecord,
+  buildDefaultPaymentTerms,
+  calcInvoiceTotals,
+} from '../lib/invoice';
+import { loadOrBuildInvoiceByCode, saveInvoiceRecord } from '../lib/invoice-store';
 
 const str = (f: FormData, k: string) => String(f.get(k) || '').trim();
 const n = (f: FormData, k: string) => Number(str(f, k));
@@ -351,8 +357,8 @@ export async function adminAction(f: FormData) {
         tiktok_url: data.tiktok_url ?? '',
         facebook_url: data.facebook_url ?? '',
         youtube_url: data.youtube_url ?? '',
-        map_lat: data.map_lat ?? 3.5952,
-        map_lng: data.map_lng ?? 98.6722,
+        map_lat: data.map_lat ?? 3.50924,
+        map_lng: data.map_lng ?? 98.67551,
         hero_title: data.hero_title ?? '',
         hero_subtitle: data.hero_subtitle ?? '',
       };
@@ -496,6 +502,76 @@ export async function adminAction(f: FormData) {
     ({ error } = await s.rpc('record_refund', { p_id: id, p_amount: n(f, 'amount'), p_note: str(f, 'note') }));
   } else if (mode === 'inquiry') {
     ({ error } = await s.from('inquiries').update({ status: 'ditangani' }).eq('id', id));
+  } else if (mode === 'save_invoice') {
+    const raw = str(f, 'payload');
+    if (!raw) done(back, 'Data invoice tidak ditemukan.');
+    let parsed: InvoiceRecord;
+    try {
+      parsed = JSON.parse(raw) as InvoiceRecord;
+    } catch {
+      done(back, 'Format data invoice tidak valid.');
+    }
+    const res = await saveInvoiceRecord(parsed);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan invoice.');
+
+    // Sync custom DP % and calculated DP amount back to bookings table when applicable
+    if (parsed.sourceType === 'booking' && parsed.sourceId) {
+      const totals = calcInvoiceTotals(parsed);
+      const dpPct = Math.max(0, Math.min(100, Math.round(Number(parsed.dpPercent) || 20)));
+      const { error: dpErr } = await s
+        .from('bookings')
+        .update({ dp: totals.dpAmount, dp_percent: dpPct })
+        .eq('id', parsed.sourceId);
+      if (dpErr) {
+        // Fallback if dp_percent column hasn't been added via migration 007 yet
+        await s.from('bookings').update({ dp: totals.dpAmount }).eq('id', parsed.sourceId);
+      }
+    }
+    revalidatePath('/', 'layout');
+    return;
+  } else if (mode === 'toggle_invoice_forwarded') {
+    const code = str(f, 'code');
+    const nextForwarded = str(f, 'forwarded') === '1';
+    if (!code) done(back, 'Kode reservasi tidak ditemukan.');
+    const loaded = await loadOrBuildInvoiceByCode(code);
+    if (!loaded) done(back, 'Data reservasi untuk invoice tidak ditemukan.');
+    const updated: InvoiceRecord = {
+      ...loaded.invoice,
+      forwardedToCustomer: nextForwarded,
+      forwardedAt: nextForwarded ? new Date().toISOString() : null,
+    };
+    const res = await saveInvoiceRecord(updated);
+    if (!res.ok) done(back, res.error || 'Gagal mengubah status invoice.');
+    done(
+      back,
+      nextForwarded
+        ? `Invoice ${updated.invoiceNumber} ditandai sudah diteruskan ke customer.`
+        : `Status penerusan invoice ${updated.invoiceNumber} dibatalkan.`
+    );
+  } else if (mode === 'set_booking_dp') {
+    const dpPct = Math.max(0, Math.min(100, Math.round(n(f, 'dp_percent'))));
+    if (!id || !Number.isFinite(dpPct)) done(back, 'Persentase DP tidak valid (0–100%).');
+    const { data: bRow } = await s.from('bookings').select('id, code, total').eq('id', id).maybeSingle();
+    if (!bRow) done(back, 'Data reservasi tidak ditemukan.');
+    const newDp = Math.round((Number(bRow.total || 0) * dpPct) / 100);
+    let upd = await s.from('bookings').update({ dp: newDp, dp_percent: dpPct }).eq('id', id);
+    if (upd.error) {
+      upd = await s.from('bookings').update({ dp: newDp }).eq('id', id);
+    }
+    check(upd.error, back, 'Gagal memperbarui persentase DP.');
+
+    // Sync existing invoice if present
+    if (bRow.code) {
+      const loaded = await loadOrBuildInvoiceByCode(String(bRow.code));
+      if (loaded) {
+        await saveInvoiceRecord({
+          ...loaded.invoice,
+          dpPercent: dpPct,
+          paymentTerms: buildDefaultPaymentTerms(dpPct),
+        });
+      }
+    }
+    done(back, `Down Payment reservasi berhasil diatur ke ${dpPct}% (Rp ${new Intl.NumberFormat('id-ID').format(newDp)}).`);
   } else if (mode === 'media') {
     const url = await uploadMediaFile(s, f.get('file'), back);
     if (url) done(back, 'Media berhasil diunggah: ' + url);
