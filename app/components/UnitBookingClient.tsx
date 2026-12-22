@@ -14,6 +14,7 @@ import {
   isValidIndonesianWa,
   isValidOptionalEmail,
 } from '../../lib/whatsapp';
+import { RENTAL_TYPES, type RentalType, isBusinessRentalType } from '../../lib/invoice';
 
 export type PublicAddonOption = {
   id: string;
@@ -24,6 +25,7 @@ export type PublicAddonOption = {
 
 type FieldKey =
   | 'customerName'
+  | 'businessName'
   | 'customerPhone'
   | 'customerEmail'
   | 'startDate'
@@ -102,6 +104,8 @@ export default function UnitBookingClient({
   const [customerName, setCustomerName] = useState(prefillUser?.name || '');
   const [customerPhone, setCustomerPhone] = useState(prefillUser?.phone || '');
   const [customerEmail, setCustomerEmail] = useState(prefillUser?.email || '');
+  const [rentalType, setRentalType] = useState<RentalType>('Kebutuhan Pribadi');
+  const [businessName, setBusinessName] = useState('');
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
   const [startTime, setStartTime] = useState('08:00');
@@ -124,6 +128,7 @@ export default function UnitBookingClient({
   >(null);
 
   const nameRef = useRef<HTMLInputElement | null>(null);
+  const businessRef = useRef<HTMLInputElement | null>(null);
   const phoneRef = useRef<HTMLInputElement | null>(null);
   const emailRef = useRef<HTMLInputElement | null>(null);
   const startDateRef = useRef<HTMLButtonElement | null>(null);
@@ -236,6 +241,12 @@ export default function UnitBookingClient({
     if (!destination.trim()) {
       next.destination = 'Tujuan perjalanan (Ke Mana?) wajib diisi.';
     }
+    if (isBusinessRentalType(rentalType) && businessName.trim().length < 2) {
+      next.businessName =
+        rentalType === 'Kebutuhan Company'
+          ? 'Nama Perusahaan wajib diisi.'
+          : 'Nama Bisnis Rental (R2R) wajib diisi.';
+    }
 
     return next;
   }
@@ -249,6 +260,7 @@ export default function UnitBookingClient({
       ['endDate', endDateRef],
       ['startTime', startTimeRef],
       ['endTime', endTimeRef],
+      ['businessName', businessRef],
       ['pickup', pickupRef],
       ['destination', destRef],
     ];
@@ -278,6 +290,8 @@ export default function UnitBookingClient({
       customerName,
       customerPhone,
       customerEmail,
+      rentalType,
+      businessName: isBusinessRentalType(rentalType) ? businessName.trim() : '',
       unitName: vehicle.name,
       startDate,
       startTime,
@@ -302,6 +316,8 @@ export default function UnitBookingClient({
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           customerEmail: customerEmail.trim(),
+          rentalType,
+          businessName: isBusinessRentalType(rentalType) ? businessName.trim() : '',
           pickupLocation: pickup.trim(),
           destination: destination.trim(),
           startDate,
@@ -661,14 +677,76 @@ export default function UnitBookingClient({
           )}
         </section>
 
-        {/* 6. D. Detail Perjalanan (Lokasi Penjemputan & Tujuan) */}
+        {/* 6. D. Detail Perjalanan (Jenis Penyewaan, Lokasi Penjemputan & Tujuan) */}
         <section className="card ub-form-card">
           <div className="ub-section-head">
             <span className="ub-step-num">03</span>
             <div>
-              <h3>Detail Perjalanan</h3>
-              <small>Ketik alamat lengkap atau pilih dari saran lokasi di Indonesia.</small>
+              <h3>Jenis Penyewaan &amp; Detail Perjalanan</h3>
+              <small>Pilih jenis kebutuhan sewa serta masukkan lokasi jemput dan tujuan Anda.</small>
             </div>
+          </div>
+
+          <div className="ub-rental-type-block">
+            <span className="ub-rental-type-label">
+              Jenis Penyewaan <span className="req-star" aria-hidden="true">*</span>
+            </span>
+            <div className="ub-rental-type-grid" role="radiogroup" aria-label="Pilih jenis penyewaan">
+              {RENTAL_TYPES.map((opt) => {
+                const active = rentalType === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`ub-rental-type-btn ${active ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setRentalType(opt);
+                      if (!isBusinessRentalType(opt)) clearError('businessName');
+                    }}
+                  >
+                    <span className="ub-rt-dot" aria-hidden="true" />
+                    <span>{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {isBusinessRentalType(rentalType) && (
+              <div className="ub-field ub-biz-field">
+                <label htmlFor="ub-business-name">
+                  {rentalType === 'Kebutuhan Company'
+                    ? 'Nama Perusahaan / Instansi'
+                    : 'Nama Bisnis Rental (R2R)'}{' '}
+                  <span className="req-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  ref={businessRef}
+                  id="ub-business-name"
+                  name="businessName"
+                  type="text"
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.businessName)}
+                  className={errors.businessName ? 'is-invalid' : ''}
+                  placeholder={
+                    rentalType === 'Kebutuhan Company'
+                      ? 'Contoh: PT. Nusantara Energi Indonesia'
+                      : 'Contoh: Berkah Trans Rental Medan'
+                  }
+                  value={businessName}
+                  onChange={(e) => {
+                    setBusinessName(e.target.value);
+                    clearError('businessName');
+                  }}
+                />
+                {errors.businessName && (
+                  <p className="field-err-msg" role="alert">
+                    {errors.businessName}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="ub-form-grid">
@@ -795,6 +873,15 @@ export default function UnitBookingClient({
               <dd>
                 <strong>{vehicle.name}</strong>
                 <span className="ub-sum-tag">12 Jam / Hari</span>
+              </dd>
+            </div>
+            <div className="ub-summary-row">
+              <dt>Jenis Penyewaan</dt>
+              <dd>
+                <strong>{rentalType}</strong>
+                {isBusinessRentalType(rentalType) && businessName.trim() && (
+                  <span className="ub-sum-tag">{businessName.trim()}</span>
+                )}
               </dd>
             </div>
             <div className="ub-summary-row">

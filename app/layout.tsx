@@ -11,7 +11,7 @@ export const viewport: Viewport = {
   themeColor: '#060c18',
 };
 
-const defaultTitle = 'HIFARA Medan — Sewa Alphard & Hiace Premio VIP';
+const defaultTitle = 'HIFARA RENTAL CAR - OFFICIAL WEBSITE';
 const defaultDesc =
   'Rental Toyota Alphard & Hiace Premio dengan supir profesional di Medan, Kualanamu (KNO), Berastagi & Danau Toba.';
 
@@ -19,10 +19,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(site()),
   title: {
     default: defaultTitle,
-    template: '%s | HIFARA Medan',
+    template: '%s | HIFARA RENTAL CAR - OFFICIAL WEBSITE',
   },
   description: defaultDesc,
-  applicationName: 'HIFARA Medan',
+  applicationName: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
   icons: {
     icon: [
       { url: '/icon.png', type: 'image/png', sizes: '128x128' },
@@ -34,15 +34,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'id_ID',
-    siteName: 'HIFARA Medan',
+    siteName: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
     title: defaultTitle,
     description: defaultDesc,
     images: [
       {
-        url: `/api/og?title=${encodeURIComponent('Sewa Alphard & Hiace VIP Medan')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA MEDAN')}`,
+        url: `/api/og?title=${encodeURIComponent('HIFARA RENTAL CAR - OFFICIAL WEBSITE')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA RENTAL CAR')}`,
         width: 1200,
         height: 630,
-        alt: 'HIFARA Medan — Sewa Alphard & Hiace Premio VIP',
+        alt: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
       },
     ],
   },
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     title: defaultTitle,
     description: defaultDesc,
     images: [
-      `/api/og?title=${encodeURIComponent('Sewa Alphard & Hiace VIP Medan')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA MEDAN')}`,
+      `/api/og?title=${encodeURIComponent('HIFARA RENTAL CAR - OFFICIAL WEBSITE')}&desc=${encodeURIComponent(defaultDesc)}&tag=${encodeURIComponent('HIFARA RENTAL CAR')}`,
     ],
   },
 };

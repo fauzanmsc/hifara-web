@@ -63,7 +63,6 @@ const adminGroups: NavGroup[] = [
       { slug: 'reservasi', label: 'Reservasi', href: '/admin/reservasi' },
       { slug: 'kalender', label: 'Kalender & Jadwal', href: '/admin/kalender' },
       { slug: 'pengemudi-kru', label: 'Pengemudi & Kru', href: '/admin/pengemudi-kru' },
-      { slug: 'perawatan', label: 'Perawatan Armada', href: '/admin/perawatan' },
     ],
   },
   {
@@ -85,7 +84,7 @@ const adminGroups: NavGroup[] = [
     label: 'Transaksi & Tagihan',
     icon: 'finance',
     items: [
-      { slug: 'pembayaran', label: 'Verifikasi Bayar', href: '/admin/pembayaran' },
+      { slug: 'pembayaran', label: 'Kelola Pembayaran', href: '/admin/pembayaran' },
       { slug: 'penawaran', label: 'Penawaran Harga', href: '/admin/penawaran' },
       { slug: 'invoice', label: 'Invoice & Cetak', href: '/admin/invoice' },
       { slug: 'refund', label: 'Pengembalian Dana', href: '/admin/refund' },
@@ -209,6 +208,7 @@ export default function PortalShell({
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [adminTheme, setAdminTheme] = useState<'dark' | 'light'>('dark');
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     groups.forEach((g) => {
@@ -231,10 +231,24 @@ export default function PortalShell({
     try {
       const saved = window.localStorage.getItem('hifara_sidebar_collapsed');
       if (saved === '1') setCollapsed(true);
+      const savedTheme = window.localStorage.getItem('hifara_admin_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') setAdminTheme(savedTheme);
     } catch {
       /* ignore */
     }
   }, []);
+
+  function toggleAdminTheme() {
+    setAdminTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem('hifara_admin_theme', next);
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }
 
   function toggleCollapse() {
     setCollapsed((v) => {
@@ -298,8 +312,29 @@ export default function PortalShell({
     .map((s) => s[0]?.toUpperCase() || '')
     .join('');
 
+  const themeClass = admin
+    ? adminTheme === 'light'
+      ? 'is-admin-theme is-admin-light'
+      : 'is-admin-theme is-admin-dark'
+    : 'is-user-theme';
+  const sidebarLogoSrc = admin && adminTheme === 'light' ? '/hifara-dark.svg' : '/hifara-light.svg';
+
+  const mobileTabs = admin
+    ? [
+        { slug: '', label: 'Beranda', href: '/admin', icon: 'dashboard' as const },
+        { slug: 'reservasi', label: 'Reservasi', href: '/admin/reservasi', icon: 'ops' as const },
+        { slug: 'invoice', label: 'Invoice', href: '/admin/invoice', icon: 'finance' as const },
+        { slug: 'armada', label: 'Armada', href: '/admin/armada', icon: 'catalog' as const },
+      ]
+    : [
+        { slug: '', label: 'Beranda', href: '/akun', icon: 'dashboard' as const },
+        { slug: 'booking', label: 'Booking', href: '/akun/booking', icon: 'catalog' as const },
+        { slug: 'reservasi', label: 'Reservasi', href: '/akun/reservasi', icon: 'ops' as const },
+        { slug: 'profil', label: 'Profil', href: '/akun/profil', icon: 'account' as const },
+      ];
+
   return (
-    <div className={`dash-shell ${collapsed ? 'is-collapsed' : ''} ${admin ? 'is-admin-theme' : 'is-user-theme'}`}>
+    <div className={`dash-shell ${collapsed ? 'is-collapsed' : ''} ${themeClass}`}>
       <AlertModal message={notice} />
 
       {mobileOpen && (
@@ -316,9 +351,17 @@ export default function PortalShell({
             {collapsed ? (
               <span className="dash-brand-mini">H</span>
             ) : (
-              <img src="/hifara-light.svg" alt="HIFARA" className="dash-brand-img" />
+              <img src={sidebarLogoSrc} alt="HIFARA" className="dash-brand-img" />
             )}
           </Link>
+          <button
+            type="button"
+            className="dash-sidebar-close-mobile"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Tutup menu"
+          >
+            ×
+          </button>
         </div>
 
         <div className="dash-nav-scroll">
@@ -369,7 +412,7 @@ export default function PortalShell({
 
         <div className="dash-sidebar-foot">
           <Link href="/" className="dash-foot-link" title="Lihat Website Publik">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
@@ -433,6 +476,30 @@ export default function PortalShell({
           </div>
 
           <div className="dash-topbar-right">
+            {admin && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={adminTheme === 'light'}
+                className={`theme-slider-switch ${adminTheme === 'light' ? 'is-light' : 'is-dark'}`}
+                onClick={toggleAdminTheme}
+                title={adminTheme === 'dark' ? 'Geser ke Mode Terang (Light)' : 'Geser ke Mode Gelap (Dark)'}
+                aria-label="Ubah tema gelap atau terang"
+              >
+                <span className="theme-slider-ico ico-moon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                </span>
+                <span className="theme-slider-ico ico-sun" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                  </svg>
+                </span>
+                <span className="theme-slider-thumb" aria-hidden="true" />
+              </button>
+            )}
             {!admin && (
               <Link href="/akun/booking" className="btn gold btn-sm">
                 + Booking Armada
@@ -467,16 +534,19 @@ export default function PortalShell({
                 onClick={() => setProfileOpen((v) => !v)}
                 aria-expanded={profileOpen}
               >
-                <span className="dash-avatar" aria-hidden="true">
-                  {resolvedAvatar ? (
-                    <img src={resolvedAvatar} alt={userName || 'Profil'} className="dash-avatar-img" />
-                  ) : (
-                    initials || 'HF'
-                  )}
+                <span className="dash-avatar-wrap" aria-hidden="true">
+                  <span className="dash-avatar">
+                    {resolvedAvatar ? (
+                      <img src={resolvedAvatar} alt={userName || 'Profil'} className="dash-avatar-img" />
+                    ) : (
+                      initials || 'HF'
+                    )}
+                  </span>
+                  {admin && <span className="dash-online-dot" title="Admin Online" />}
                 </span>
                 <span className="dash-profile-meta">
                   <strong>{userName || (admin ? 'Admin HIFARA' : 'Pelanggan')}</strong>
-                  <small>{userRole}</small>
+                  <small>{admin ? 'Administrator' : userRole}</small>
                 </span>
               </button>
 
@@ -497,31 +567,30 @@ export default function PortalShell({
                   <Link href="/" onClick={() => setProfileOpen(false)}>
                     Halaman Publik
                   </Link>
+                  <button
+                    type="button"
+                    className="dash-profile-logout-item"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      setConfirmLogout(true);
+                    }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Keluar dari Akun</span>
+                  </button>
                 </div>
               )}
-            </div>
-
-            <div className="dash-topbar-logout">
-              <button
-                type="button"
-                className="btn danger-soft"
-                onClick={() => setConfirmLogout(true)}
-                title="Keluar dari akun"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                <span>Keluar</span>
-              </button>
             </div>
           </div>
         </header>
 
         <main className="dash-main">
           <div className="dash-breadcrumb">
-            <span>{admin ? 'Panel Pengelola' : 'Portal Pelanggan'}</span>
+            <span>{admin ? 'Dashboard Admin' : 'Portal Pelanggan'}</span>
             <span>/</span>
             <strong>{allItems.find((i) => i.slug === section)?.label || 'HIFARA'}</strong>
           </div>
@@ -533,6 +602,35 @@ export default function PortalShell({
           <span>Executive Operations System</span>
         </footer>
       </div>
+
+      {/* MOBILE APP BOTTOM NAVIGATION BAR */}
+      <nav className="dash-mobile-tabbar no-print" aria-label="Navigasi cepat mobile">
+        {mobileTabs.map((t) => {
+          const isAct = section === t.slug;
+          return (
+            <Link key={t.href} href={t.href} className={`dash-mob-tab ${isAct ? 'active' : ''}`}>
+              <span className="dash-mob-ico">
+                <MenuIcon name={t.icon} />
+              </span>
+              <span>{t.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          className={`dash-mob-tab ${mobileOpen ? 'active' : ''}`}
+          onClick={() => setMobileOpen((v) => !v)}
+        >
+          <span className="dash-mob-ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </span>
+          <span>Menu</span>
+        </button>
+      </nav>
 
       {confirmLogout && (
         <div
@@ -554,7 +652,7 @@ export default function PortalShell({
             </div>
             <h3 id="dash-logout-title">Yakin Ingin Keluar?</h3>
             <p className="modal-text">
-              Sesi {admin ? 'Panel Pengelola' : 'Portal Pelanggan'} Anda akan diakhiri dan Anda
+              Sesi {admin ? 'Dashboard Admin' : 'Portal Pelanggan'} Anda akan diakhiri dan Anda
               akan kembali ke halaman beranda HIFARA.
             </p>
             <div className="modal-actions modal-actions-row">

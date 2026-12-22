@@ -156,10 +156,10 @@ export default function AdminAnalytics(props: AnalyticsProps) {
             </div>
             <div className="chart-legend">
               <span>
-                <i style={{ background: '#38bdf8' }} /> Reservasi
+                <i className="leg-dot-a" /> Reservasi
               </span>
               <span>
-                <i style={{ background: '#f0cf70' }} /> Pembayaran Masuk
+                <i className="leg-dot-b" /> Pembayaran Masuk
               </span>
             </div>
           </div>
@@ -168,12 +168,12 @@ export default function AdminAnalytics(props: AnalyticsProps) {
             <svg viewBox={`0 0 ${W} ${H}`} className="wave-svg" role="img" aria-label="Grafik tren reservasi dan pembayaran">
               <defs>
                 <linearGradient id="gradBlue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor="var(--chart-a, #38bdf8)" stopOpacity="0.38" />
+                  <stop offset="100%" stopColor="var(--chart-a, #38bdf8)" stopOpacity="0.02" />
                 </linearGradient>
                 <linearGradient id="gradGold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f0cf70" stopOpacity="0.42" />
-                  <stop offset="100%" stopColor="#f0cf70" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor="var(--chart-b, #f0cf70)" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="var(--chart-b, #f0cf70)" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
 
@@ -187,10 +187,10 @@ export default function AdminAnalytics(props: AnalyticsProps) {
                       x2={W - padX}
                       y1={y}
                       y2={y}
-                      stroke="rgba(255,255,255,0.07)"
+                      stroke="var(--chart-grid, rgba(255,255,255,0.08))"
                       strokeDasharray="4 4"
                     />
-                    <text x={8} y={y + 4} fill="#7e8fa9" fontSize="11">
+                    <text x={8} y={y + 4} fill="var(--chart-axis, #7e8fa9)" fontSize="11">
                       {labelVal}
                     </text>
                   </g>
@@ -199,8 +199,8 @@ export default function AdminAnalytics(props: AnalyticsProps) {
 
               <path d={areaA} fill="url(#gradBlue)" />
               <path d={areaB} fill="url(#gradGold)" />
-              <path d={pathA} fill="none" stroke="#38bdf8" strokeWidth="2.8" strokeLinecap="round" />
-              <path d={pathB} fill="none" stroke="#f0cf70" strokeWidth="2.8" strokeLinecap="round" />
+              <path d={pathA} fill="none" stroke="var(--chart-a, #38bdf8)" strokeWidth="2.8" strokeLinecap="round" />
+              <path d={pathB} fill="none" stroke="var(--chart-b, #f0cf70)" strokeWidth="2.8" strokeLinecap="round" />
 
               {ptsA.map((pt, i) => (
                 <g
@@ -213,23 +213,23 @@ export default function AdminAnalytics(props: AnalyticsProps) {
                     cx={pt.x}
                     cy={pt.y}
                     r={hoverIdx === i ? 6 : 3.5}
-                    fill="#38bdf8"
-                    stroke="#0d1522"
+                    fill="var(--chart-a, #38bdf8)"
+                    stroke="var(--chart-dot-stroke, #0d1522)"
                     strokeWidth="2"
                   />
                   <circle
                     cx={ptsB[i].x}
                     cy={ptsB[i].y}
                     r={hoverIdx === i ? 6 : 3.5}
-                    fill="#f0cf70"
-                    stroke="#0d1522"
+                    fill="var(--chart-b, #f0cf70)"
+                    stroke="var(--chart-dot-stroke, #0d1522)"
                     strokeWidth="2"
                   />
                   <text
                     x={pt.x}
                     y={H - 4}
                     textAnchor="middle"
-                    fill={hoverIdx === i ? '#f0cf70' : '#8d9db7'}
+                    fill={hoverIdx === i ? 'var(--chart-b, #f0cf70)' : 'var(--chart-axis, #8d9db7)'}
                     fontSize="11.5"
                     fontWeight={hoverIdx === i ? '700' : '500'}
                   >
@@ -289,7 +289,7 @@ export default function AdminAnalytics(props: AnalyticsProps) {
 
           <div className="donut-wrap">
             <svg viewBox="0 0 180 180" className="donut-svg" role="img" aria-label="Donut status reservasi">
-              <circle cx="90" cy="90" r={radius} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="22" />
+              <circle cx="90" cy="90" r={radius} fill="none" stroke="var(--chart-ring-bg, rgba(255,255,255,0.08))" strokeWidth="22" />
               {totalSeg > 0 &&
                 props.statusSegments.map((seg) => {
                   const len = (seg.value / totalSeg) * circ;

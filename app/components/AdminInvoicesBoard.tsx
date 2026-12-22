@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { formatInvoiceDateIndo, formatInvoiceRp } from '../../lib/invoice';
+import { formatInvoiceDateShort, formatInvoiceRp } from '../../lib/invoice';
 
 export type AdminInvoiceRow = {
   sourceType: 'booking' | 'request';
@@ -17,6 +17,7 @@ export type AdminInvoiceRow = {
   dpPercent: number;
   dpAmount: number;
   paidAmount: number;
+  paymentStatus: 'MENUNGGU PEMBAYARAN' | 'DP DITERIMA' | 'LUNAS';
   forwarded: boolean;
   forwardedAtLabel: string;
   waShareUrl: string;
@@ -36,7 +37,8 @@ export default function AdminInvoicesBoard({
     const forwarded = rows.filter((r) => r.forwarded).length;
     const pending = rows.length - forwarded;
     const totalVal = rows.reduce((s, r) => s + r.grandTotal, 0);
-    return { total: rows.length, forwarded, pending, totalVal };
+    const totalPaid = rows.reduce((s, r) => s + r.paidAmount, 0);
+    return { total: rows.length, forwarded, pending, totalVal, totalPaid };
   }, [rows]);
 
   const filtered = useMemo(() => {
@@ -53,7 +55,7 @@ export default function AdminInvoicesBoard({
 
   return (
     <div className="crud-manager">
-      <div className="admin-mini-stats">
+      <div className="admin-mini-stats is-compact-4">
         <div className="dash-card admin-mini-stat">
           <small>Total Invoice</small>
           <strong style={{ color: '#f0cf70' }}>{stats.total}</strong>
@@ -67,8 +69,8 @@ export default function AdminInvoicesBoard({
           <strong style={{ color: '#38bdf8' }}>{stats.pending}</strong>
         </div>
         <div className="dash-card admin-mini-stat">
-          <small>Akumulasi Nilai</small>
-          <strong style={{ color: '#f8fafc' }}>{formatInvoiceRp(stats.totalVal)}</strong>
+          <small>Pemasukan Masuk</small>
+          <strong style={{ color: '#34d399' }}>{formatInvoiceRp(stats.totalPaid)}</strong>
         </div>
       </div>
 
@@ -95,7 +97,7 @@ export default function AdminInvoicesBoard({
 
           <div className="crud-toolbar-right">
             <div className="crud-search">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
@@ -103,7 +105,7 @@ export default function AdminInvoicesBoard({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari no. invoice, kode, customer..."
+                placeholder="Cari no. invoice, customer..."
                 aria-label="Cari invoice"
               />
             </div>
@@ -112,84 +114,95 @@ export default function AdminInvoicesBoard({
       </div>
 
       {filtered.length ? (
-        <div className="tablebox crud-table-wrap">
-          <table>
+        <div className="tablebox crud-table-wrap card-scroll-body">
+          <table className="inv-compact-table">
             <thead>
               <tr>
-                <th>No. Invoice &amp; Ref</th>
-                <th>Customer &amp; Layanan</th>
-                <th>Total / DP Custom</th>
-                <th>Status Teruskan Customer</th>
-                <th style={{ width: 220, textAlign: 'right' }}>Aksi</th>
+                <th>Invoice &amp; Customer</th>
+                <th>Tagihan &amp; Bayar</th>
+                <th>Status Teruskan</th>
+                <th style={{ width: 175, textAlign: 'right' }}>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((row) => (
-                <tr key={row.sourceCode}>
-                  <td>
-                    <Link href={`/admin/invoice/${row.sourceCode}`} className="crud-row-title">
-                      {row.invoiceNumber}
-                    </Link>
-                    <div className="crud-row-sub">
-                      Ref: {row.sourceCode} · {formatInvoiceDateIndo(row.invoiceDate)}
-                    </div>
-                  </td>
-                  <td>
-                    <strong className="crud-row-title">{row.customerName}</strong>
-                    <div className="crud-row-sub">
-                      {row.itemSummary}
-                      {row.customerPhone ? ` · ${row.customerPhone}` : ''}
-                    </div>
-                  </td>
-                  <td>
-                    <strong style={{ color: '#f0cf70' }}>{formatInvoiceRp(row.totalPayment)}</strong>
-                    <div className="crud-row-sub">
-                      DP {row.dpPercent}% ({formatInvoiceRp(row.dpAmount)})
-                      {row.paidAmount > 0 ? ` · Paid ${formatInvoiceRp(row.paidAmount)}` : ''}
-                    </div>
-                  </td>
-                  <td>
-                    <form action={action} style={{ display: 'inline-block' }}>
-                      <input type="hidden" name="mode" value="toggle_invoice_forwarded" />
-                      <input type="hidden" name="code" value={row.sourceCode} />
-                      <input type="hidden" name="forwarded" value={row.forwarded ? '0' : '1'} />
-                      <input type="hidden" name="back" value="/admin/invoice" />
-                      <button
-                        type="submit"
-                        className={`inv-list-check-btn ${row.forwarded ? 'is-checked' : ''}`}
-                        title="Klik untuk ubah status sudah diteruskan ke customer"
-                      >
-                        <span className="inv-check-box" aria-hidden="true">
-                          {row.forwarded ? '✓' : ''}
-                        </span>
-                        <span>{row.forwarded ? 'Sudah Diteruskan' : 'Belum Diteruskan'}</span>
-                      </button>
-                    </form>
-                    {row.forwarded && row.forwardedAtLabel && (
-                      <div className="crud-row-sub" style={{ marginTop: 4 }}>
-                        {row.forwardedAtLabel}
+              {filtered.map((row) => {
+                const payTone =
+                  row.paymentStatus === 'LUNAS'
+                    ? { b: '#34d399', c: '#34d399', lbl: 'Lunas' }
+                    : row.paymentStatus === 'DP DITERIMA'
+                    ? { b: '#38bdf8', c: '#38bdf8', lbl: 'DP Diterima' }
+                    : { b: '#f0cf70', c: '#f0cf70', lbl: 'Belum Bayar' };
+                return (
+                  <tr key={row.sourceCode}>
+                    <td>
+                      <div className="inv-row-head">
+                        <Link href={`/admin/invoice/${row.sourceCode}`} className="crud-row-title">
+                          {row.invoiceNumber}
+                        </Link>
+                        <span className="crud-row-sub">· {formatInvoiceDateShort(row.invoiceDate)}</span>
                       </div>
-                    )}
-                  </td>
-                  <td>
-                    <div className="crud-row-actions">
-                      <a
-                        href={row.waShareUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="crud-act-btn act-wa"
-                        title="Share Invoice langsung ke WA Customer"
-                        aria-label="Share Invoice ke WA Customer"
-                      >
-                        WA
-                      </a>
-                      <Link href={`/admin/invoice/${row.sourceCode}`} className="btn gold btn-sm">
-                        Buka PDF A5
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                      <div className="crud-row-sub">
+                        <strong>{row.customerName}</strong> — {row.itemSummary}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="inv-row-head">
+                        <strong style={{ color: '#f0cf70', fontSize: 12.6 }}>
+                          {formatInvoiceRp(row.grandTotal)}
+                        </strong>
+                        <span
+                          className="cms-cat-pill"
+                          style={{ borderColor: payTone.b, color: payTone.c }}
+                        >
+                          {payTone.lbl}
+                        </span>
+                      </div>
+                      <div className="crud-row-sub">
+                        DP {row.dpPercent}% ({formatInvoiceRp(row.dpAmount)})
+                        {row.paidAmount > 0 ? ` · Masuk ${formatInvoiceRp(row.paidAmount)}` : ''}
+                      </div>
+                    </td>
+                    <td>
+                      <form action={action} style={{ display: 'inline-block' }}>
+                        <input type="hidden" name="mode" value="toggle_invoice_forwarded" />
+                        <input type="hidden" name="code" value={row.sourceCode} />
+                        <input type="hidden" name="forwarded" value={row.forwarded ? '0' : '1'} />
+                        <input type="hidden" name="back" value="/admin/invoice" />
+                        <button
+                          type="submit"
+                          className={`inv-list-check-btn is-compact-check ${row.forwarded ? 'is-checked' : ''}`}
+                          title="Klik untuk ubah status penerusan ke customer"
+                        >
+                          <span className="inv-check-box" aria-hidden="true">
+                            {row.forwarded ? '✓' : ''}
+                          </span>
+                          <span>{row.forwarded ? 'Terkirim' : 'Belum'}</span>
+                        </button>
+                      </form>
+                    </td>
+                    <td>
+                      <div className="crud-row-actions is-compact-actions">
+                        <a
+                          href={row.waShareUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="crud-act-btn act-wa"
+                          title="Share Invoice ke WA Customer"
+                          aria-label="Share Invoice ke WA Customer"
+                        >
+                          WA
+                        </a>
+                        <Link href="/admin/pembayaran" className="btn light btn-xs" title="Kelola Pembayaran">
+                          Bayar
+                        </Link>
+                        <Link href={`/admin/invoice/${row.sourceCode}`} className="btn gold btn-xs">
+                          Invoice
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

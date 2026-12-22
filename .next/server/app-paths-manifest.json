@@ -4,6 +4,7 @@
   "/_not-found/page": "app/_not-found/page.js",
   "/admin/mfa/page": "app/admin/mfa/page.js",
   "/api/booking-request/route": "app/api/booking-request/route.js",
+  "/api/geocode/route": "app/api/geocode/route.js",
   "/api/og/route": "app/api/og/route.js",
   "/api/places/route": "app/api/places/route.js",
   "/apple-icon.png/route": "app/apple-icon.png/route.js",

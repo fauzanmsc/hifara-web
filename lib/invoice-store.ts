@@ -5,6 +5,7 @@ import {
   type InvoiceLineItem,
   type InvoiceRecord,
   buildDefaultPaymentTerms,
+  extractRentalTypeFromNotes,
   extractSequenceForPrefix,
   formatInvoiceNumber,
   getInvoicePrefixForDate,
@@ -87,14 +88,25 @@ export async function listAllSavedInvoices(): Promise<Record<string, InvoiceReco
           invoiceDate: String(payload.invoiceDate || todayYmdJakarta()),
           dueDate: String(payload.dueDate || addDaysYmd(todayYmdJakarta(), 3)),
           customerName: String(payload.customerName || ''),
+          businessName: String(payload.businessName || ''),
           customerPhone: String(payload.customerPhone || ''),
           billToAddress: String(payload.billToAddress || ''),
           billToCity: String(payload.billToCity || 'Medan, Sumatera Utara'),
+          rentalType: String(payload.rentalType || ''),
+          rentalStartDate: String(payload.rentalStartDate || ''),
+          rentalEndDate: String(payload.rentalEndDate || ''),
+          rentalDestination: String(payload.rentalDestination || ''),
           items: Array.isArray(payload.items) ? payload.items : [],
           dpPercent: Number(r.dp_percent ?? payload.dpPercent ?? INVOICE_COMPANY.defaultDpPercent),
           discountPercent: Number(payload.discountPercent ?? 0),
           taxPercent: Number(payload.taxPercent ?? 0),
           paidAmount: Number(payload.paidAmount ?? 0),
+          dpPaid: payload.dpPaid !== undefined ? Number(payload.dpPaid) : undefined,
+          settlementPaid: payload.settlementPaid !== undefined ? Number(payload.settlementPaid) : undefined,
+          dpProofUrl: payload.dpProofUrl ? String(payload.dpProofUrl) : '',
+          settlementProofUrl: payload.settlementProofUrl ? String(payload.settlementProofUrl) : '',
+          paymentNote: payload.paymentNote ? String(payload.paymentNote) : '',
+          paymentUpdatedAt: payload.paymentUpdatedAt ? String(payload.paymentUpdatedAt) : null,
           bankName: String(payload.bankName || INVOICE_COMPANY.bankName),
           bankAccount: String(payload.bankAccount || INVOICE_COMPANY.bankAccount),
           bankHolder: String(payload.bankHolder || INVOICE_COMPANY.bankHolder),
@@ -230,10 +242,37 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
   }
 
   if (existing) {
-    // Keep verifiedPaid fresh if admin hasn't overridden it and payments increased
+    // Keep verifiedPaid & trip metadata fresh if older saved invoices didn't store them yet
+    const bookingMeta = bookingRow
+      ? {
+          parsedNotes: extractRentalTypeFromNotes(String(bookingRow.notes || '')),
+          startYmd: bookingRow.start_at
+            ? new Date(bookingRow.start_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
+            : '',
+          endYmd: bookingRow.end_at
+            ? new Date(bookingRow.end_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
+            : '',
+          dest: String(bookingRow.destination || ''),
+        }
+      : null;
+    const reqMeta = requestRow
+      ? {
+          parsedNotes: extractRentalTypeFromNotes(String(requestRow.customer_notes || '')),
+          startYmd: String(requestRow.start_date || ''),
+          endYmd: String(requestRow.end_date || ''),
+          dest: String(requestRow.destination || ''),
+        }
+      : null;
+    const fallbackMeta = bookingMeta || reqMeta;
+
     const synced: InvoiceRecord = {
       ...existing,
       paidAmount: existing.paidAmount > 0 ? existing.paidAmount : verifiedPaid,
+      businessName: existing.businessName || fallbackMeta?.parsedNotes.businessName || '',
+      rentalType: existing.rentalType || fallbackMeta?.parsedNotes.rentalType || 'Kebutuhan Pribadi',
+      rentalStartDate: existing.rentalStartDate || fallbackMeta?.startYmd || existing.invoiceDate,
+      rentalEndDate: existing.rentalEndDate || fallbackMeta?.endYmd || existing.dueDate,
+      rentalDestination: existing.rentalDestination || fallbackMeta?.dest || '',
     };
     return {
       invoice: synced,
@@ -289,6 +328,10 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
     const startYmd = bookingRow.start_at
       ? new Date(bookingRow.start_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
       : addDaysYmd(today, 3);
+    const endYmd = bookingRow.end_at
+      ? new Date(bookingRow.end_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
+      : startYmd;
+    const { rentalType, businessName, cleanNotes } = extractRentalTypeFromNotes(String(bookingRow.notes || ''));
 
     const invoice: InvoiceRecord = {
       sourceType: 'booking',
@@ -298,9 +341,14 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
       invoiceDate: today,
       dueDate: startYmd >= today ? startYmd : addDaysYmd(today, 2),
       customerName,
+      businessName,
       customerPhone,
       billToAddress: String(bookingRow.pickup || 'Kota Medan'),
       billToCity: 'Medan, Sumatera Utara',
+      rentalType,
+      rentalStartDate: startYmd,
+      rentalEndDate: endYmd,
+      rentalDestination: String(bookingRow.destination || ''),
       items,
       dpPercent: inferredDpPct,
       discountPercent: 0,
@@ -310,9 +358,9 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
       bankAccount: INVOICE_COMPANY.bankAccount,
       bankHolder: INVOICE_COMPANY.bankHolder,
       paymentTerms: buildDefaultPaymentTerms(inferredDpPct),
-      notes: bookingRow.notes
-        ? String(bookingRow.notes)
-        : 'Sudah termasuk unit armada terawat & supir resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
+      notes:
+        cleanNotes ||
+        'Sudah termasuk unit armada terawat & supir resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
       forwardedToCustomer: false,
       forwardedAt: null,
     };
@@ -362,6 +410,12 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
     });
   }
 
+  const {
+    rentalType: reqRentalType,
+    businessName: reqBusinessName,
+    cleanNotes: reqCleanNotes,
+  } = extractRentalTypeFromNotes(String(req.customer_notes || ''));
+
   const invoice: InvoiceRecord = {
     sourceType: 'request',
     sourceCode: String(req.code),
@@ -370,9 +424,14 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
     invoiceDate: today,
     dueDate: req.start_date && req.start_date >= today ? String(req.start_date) : addDaysYmd(today, 2),
     customerName: String(req.customer_name || 'Pelanggan HIFARA'),
+    businessName: reqBusinessName,
     customerPhone: String(req.customer_phone || ''),
     billToAddress: String(req.pickup_location || 'Kota Medan'),
     billToCity: 'Medan, Sumatera Utara',
+    rentalType: reqRentalType,
+    rentalStartDate: String(req.start_date || today),
+    rentalEndDate: String(req.end_date || req.start_date || today),
+    rentalDestination: String(req.destination || ''),
     items,
     dpPercent: INVOICE_COMPANY.defaultDpPercent,
     discountPercent: 0,
@@ -382,9 +441,9 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
     bankAccount: INVOICE_COMPANY.bankAccount,
     bankHolder: INVOICE_COMPANY.bankHolder,
     paymentTerms: buildDefaultPaymentTerms(INVOICE_COMPANY.defaultDpPercent),
-    notes: req.customer_notes
-      ? String(req.customer_notes)
-      : 'Sudah termasuk unit armada terawat & supir resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
+    notes:
+      reqCleanNotes ||
+      'Sudah termasuk unit armada terawat & supir resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
     forwardedToCustomer: false,
     forwardedAt: null,
   };

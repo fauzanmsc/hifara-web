@@ -1,5 +1,48 @@
 import { normalizeIndonesianWa } from './whatsapp';
 
+export const RENTAL_TYPES = [
+  'Kebutuhan Pribadi',
+  'Kebutuhan R2R (Rental to Rental)',
+  'Kebutuhan Company',
+] as const;
+
+export type RentalType = (typeof RENTAL_TYPES)[number];
+
+export function isBusinessRentalType(rentalType?: string): boolean {
+  const t = String(rentalType || '').trim();
+  return t === 'Kebutuhan R2R (Rental to Rental)' || t === 'Kebutuhan Company';
+}
+
+export function extractRentalTypeFromNotes(rawNotes: string): {
+  rentalType: string;
+  businessName: string;
+  cleanNotes: string;
+} {
+  const txt = String(rawNotes || '');
+  const m = /^\[Jenis Sewa:\s*([^\]|]+?)(?:\s*\|\s*Bisnis:\s*([^\]]+))?\]\s*\n?/i.exec(txt.trim());
+  if (!m) {
+    return { rentalType: 'Kebutuhan Pribadi', businessName: '', cleanNotes: txt.trim() };
+  }
+  const found = m[1].trim();
+  const biz = (m[2] || '').trim();
+  const clean = txt.trim().replace(/^\[Jenis Sewa:\s*[^\]]+\]\s*\n?/i, '').trim();
+  return { rentalType: found || 'Kebutuhan Pribadi', businessName: biz, cleanNotes: clean };
+}
+
+export function attachRentalTypeToNotes(
+  rentalType: string,
+  rawNotes: string,
+  businessName = ''
+): string {
+  const cleanType = (rentalType || 'Kebutuhan Pribadi').trim();
+  const cleanBiz = isBusinessRentalType(cleanType) ? String(businessName || '').trim() : '';
+  const { cleanNotes } = extractRentalTypeFromNotes(rawNotes);
+  const tag = cleanBiz
+    ? `[Jenis Sewa: ${cleanType} | Bisnis: ${cleanBiz}]`
+    : `[Jenis Sewa: ${cleanType}]`;
+  return cleanNotes ? `${tag}\n${cleanNotes}` : tag;
+}
+
 export type InvoiceLineItem = {
   id: string;
   description: string;
@@ -16,14 +59,25 @@ export type InvoiceRecord = {
   invoiceDate: string; // YYYY-MM-DD
   dueDate: string; // YYYY-MM-DD
   customerName: string;
+  businessName?: string;
   customerPhone: string;
   billToAddress: string;
   billToCity: string;
+  rentalType?: string;
+  rentalStartDate?: string;
+  rentalEndDate?: string;
+  rentalDestination?: string;
   items: InvoiceLineItem[];
   dpPercent: number;
   discountPercent: number;
   taxPercent: number;
   paidAmount: number;
+  dpPaid?: number;
+  settlementPaid?: number;
+  dpProofUrl?: string;
+  settlementProofUrl?: string;
+  paymentNote?: string;
+  paymentUpdatedAt?: string | null;
   bankName: string;
   bankAccount: string;
   bankHolder: string;
@@ -108,7 +162,12 @@ export function formatInvoiceDateIndo(ymd: string): string {
   return `${d} ${mo} ${m[1]}`;
 }
 
-export function calcInvoiceTotals(inv: Pick<InvoiceRecord, 'items' | 'discountPercent' | 'taxPercent' | 'dpPercent' | 'paidAmount'>) {
+export function calcInvoiceTotals(
+  inv: Pick<
+    InvoiceRecord,
+    'items' | 'discountPercent' | 'taxPercent' | 'dpPercent' | 'paidAmount' | 'dpPaid' | 'settlementPaid'
+  >
+) {
   const subTotal = (inv.items || []).reduce((sum, it) => {
     const qty = Math.max(0, Number(it.qty) || 0);
     const price = Math.max(0, Number(it.price) || 0);
@@ -125,7 +184,20 @@ export function calcInvoiceTotals(inv: Pick<InvoiceRecord, 'items' | 'discountPe
   const grandTotal = afterDiscount + taxAmount;
   const dpPct = Math.max(0, Math.min(100, Number(inv.dpPercent ?? INVOICE_COMPANY.defaultDpPercent)));
   const dpAmount = Math.round((grandTotal * dpPct) / 100);
-  const paidAmount = Math.max(0, Math.round(Number(inv.paidAmount) || 0));
+
+  const hasSplit = inv.dpPaid !== undefined || inv.settlementPaid !== undefined;
+  const rawPaid = Math.max(0, Math.round(Number(inv.paidAmount) || 0));
+  const dpPaid = hasSplit
+    ? Math.max(0, Math.round(Number(inv.dpPaid) || 0))
+    : grandTotal > 0 && rawPaid >= grandTotal
+    ? Math.min(rawPaid, dpAmount)
+    : rawPaid;
+  const settlementPaid = hasSplit
+    ? Math.max(0, Math.round(Number(inv.settlementPaid) || 0))
+    : grandTotal > 0 && rawPaid >= grandTotal
+    ? Math.max(0, rawPaid - Math.min(rawPaid, dpAmount))
+    : 0;
+  const paidAmount = hasSplit ? dpPaid + settlementPaid : rawPaid;
   const totalPayment = Math.max(0, grandTotal - paidAmount);
 
   const paymentStatus: 'LUNAS' | 'DP DITERIMA' | 'MENUNGGU PEMBAYARAN' =
@@ -144,6 +216,8 @@ export function calcInvoiceTotals(inv: Pick<InvoiceRecord, 'items' | 'discountPe
     grandTotal,
     dpPct,
     dpAmount,
+    dpPaid,
+    settlementPaid,
     paidAmount,
     totalPayment,
     paymentStatus,
@@ -153,6 +227,25 @@ export function calcInvoiceTotals(inv: Pick<InvoiceRecord, 'items' | 'discountPe
 export function buildDefaultPaymentTerms(dpPercent: number): string {
   const pct = Math.max(0, Math.min(100, Math.round(Number(dpPercent) || INVOICE_COMPANY.defaultDpPercent)));
   return `Down Payment (DP) sebesar ${pct}% diperlukan untuk mengunci jadwal armada. Pelunasan paling lambat H-1 sebelum jadwal keberangkatan.`;
+}
+
+export function formatInvoiceDateShort(ymd?: string): string {
+  if (!ymd) return '-';
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ymd).trim());
+  if (!m) return String(ymd);
+  const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const day = m[3];
+  const mo = shortMonths[Number(m[2]) - 1] || m[2];
+  return `${day}-${mo}-${m[1]}`;
+}
+
+export function formatRentalDateRange(startYmd?: string, endYmd?: string): string {
+  const s = (startYmd || '').trim();
+  const e = (endYmd || '').trim();
+  if (!s && !e) return '-';
+  if (s && (!e || s === e)) return `Dari : ${formatInvoiceDateShort(s)}`;
+  if (!s && e) return `Sampai : ${formatInvoiceDateShort(e)}`;
+  return `Dari : ${formatInvoiceDateShort(s)} | Sampai : ${formatInvoiceDateShort(e)}`;
 }
 
 export function buildInvoiceShareWaUrl(inv: InvoiceRecord, publicInvoiceUrl?: string): string {
@@ -167,14 +260,20 @@ export function buildInvoiceShareWaUrl(inv: InvoiceRecord, publicInvoiceUrl?: st
     )
     .join('\n');
 
+  const rentalRange = formatRentalDateRange(inv.rentalStartDate, inv.rentalEndDate);
+
   const lines = [
     `Halo Bapak/Ibu *${inv.customerName || 'Pelanggan HIFARA'}*,`,
     '',
     `Berikut kami kirimkan rincian *INVOICE* resmi dari *${INVOICE_COMPANY.name} (${INVOICE_COMPANY.shortName})*:`,
     '',
     `• No. Invoice : *${inv.invoiceNumber}*`,
-    `• Tanggal : ${formatInvoiceDateIndo(inv.invoiceDate)}`,
+    `• Tanggal Invoice : ${formatInvoiceDateIndo(inv.invoiceDate)}`,
     `• Jatuh Tempo : ${formatInvoiceDateIndo(inv.dueDate)}`,
+    ...(inv.rentalType ? [`• Jenis Kebutuhan : ${inv.rentalType}`] : []),
+    ...(inv.businessName ? [`• Nama Bisnis / Perusahaan : ${inv.businessName}`] : []),
+    ...(rentalRange !== '-' ? [`• Tanggal Sewa : ${rentalRange}`] : []),
+    ...(inv.rentalDestination ? [`• Tujuan Perjalanan : ${inv.rentalDestination}`] : []),
     '',
     '*Rincian Layanan:*',
     itemLines || '1. Layanan Armada HIFARA',

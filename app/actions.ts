@@ -6,6 +6,8 @@ import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'node:crypto';
 import {
   type InvoiceRecord,
+  RENTAL_TYPES,
+  attachRentalTypeToNotes,
   buildDefaultPaymentTerms,
   calcInvoiceTotals,
 } from '../lib/invoice';
@@ -36,14 +38,86 @@ function check(
 
 async function uploadMediaFile(s: Awaited<ReturnType<typeof db>>, file: FormDataEntryValue | null, back: string) {
   if (!(file instanceof File) || file.size === 0) return null;
-  if (file.size > 3 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+  const mime = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+  if (file.size > 3 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(mime)) {
     done(back, 'Gambar harus JPG, PNG, atau WebP maksimal 3 MB.');
   }
-  const ext = file.type.split('/')[1];
+  const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
   const path = randomUUID() + '.' + ext;
-  const { error: upErr } = await s.storage.from('media').upload(path, file, { contentType: file.type });
-  if (upErr) done(back, 'Gagal mengunggah gambar ke penyimpanan.');
+  const buf = Buffer.from(await file.arrayBuffer());
+  const { error: upErr } = await s.storage.from('media').upload(path, buf, { contentType: mime, upsert: false });
+  if (upErr) done(back, `Gagal mengunggah gambar: ${upErr.message || 'kesalahan penyimpanan'}`);
   return s.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
+async function uploadProofFile(
+  s: Awaited<ReturnType<typeof db>>,
+  userId: string,
+  file: FormDataEntryValue | null,
+  back: string
+) {
+  if (!(file instanceof File) || file.size === 0) return null;
+  const nameLower = (file.name || '').toLowerCase();
+  let mime = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+  if (!mime) {
+    if (nameLower.endsWith('.png')) mime = 'image/png';
+    else if (nameLower.endsWith('.webp')) mime = 'image/webp';
+    else if (nameLower.endsWith('.pdf')) mime = 'application/pdf';
+    else if (nameLower.endsWith('.jpg') || nameLower.endsWith('.jpeg')) mime = 'image/jpeg';
+  }
+  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+  if (!allowed.includes(mime)) {
+    done(back, 'Format bukti transfer harus JPG, PNG, WebP, atau PDF.');
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    done(back, 'Ukuran file bukti transfer maksimal 3 MB. Kompres atau perkecil gambar terlebih dahulu.');
+  }
+
+  const ext =
+    mime === 'application/pdf'
+      ? 'pdf'
+      : mime === 'image/png'
+      ? 'png'
+      : mime === 'image/webp'
+      ? 'webp'
+      : 'jpg';
+  const buf = Buffer.from(await file.arrayBuffer());
+
+  // 1. Untuk gambar (JPG/PNG/WebP), unggah ke bucket publik 'media'
+  if (mime !== 'application/pdf') {
+    const mediaPath = `proof-${randomUUID()}.${ext}`;
+    const { error: mediaErr } = await s.storage
+      .from('media')
+      .upload(mediaPath, buf, { contentType: mime, upsert: false });
+    if (!mediaErr) {
+      return s.storage.from('media').getPublicUrl(mediaPath).data.publicUrl;
+    }
+
+    // Fallback ke bucket 'proofs' jika bucket 'media' menolak
+    const proofPath = `${userId}/proof-${randomUUID()}.${ext}`;
+    const { error: proofErr } = await s.storage
+      .from('proofs')
+      .upload(proofPath, buf, { contentType: mime, upsert: false });
+    if (!proofErr) {
+      const { data: signed } = await s.storage.from('proofs').createSignedUrl(proofPath, 60 * 60 * 24 * 365);
+      if (signed?.signedUrl) return signed.signedUrl;
+    }
+    done(back, `Gagal mengunggah bukti transfer (${mediaErr.message || proofErr?.message || 'Storage error'}).`);
+  }
+
+  // 2. Untuk PDF, unggah ke bucket 'proofs' (mendukung application/pdf secara bawaan)
+  const pdfPath = `${userId}/proof-${randomUUID()}.pdf`;
+  const { error: pdfErr } = await s.storage
+    .from('proofs')
+    .upload(pdfPath, buf, { contentType: 'application/pdf', upsert: false });
+  if (pdfErr) {
+    done(back, `Gagal mengunggah bukti PDF (${pdfErr.message || 'Storage error'}).`);
+  }
+  const { data: signed } = await s.storage.from('proofs').createSignedUrl(pdfPath, 60 * 60 * 24 * 365);
+  if (!signed?.signedUrl) {
+    done(back, 'File PDF terunggah tetapi gagal membuat tautan pratinjau.');
+  }
+  return signed.signedUrl;
 }
 
 export async function authAction(f: FormData) {
@@ -122,6 +196,12 @@ export async function bookingAction(f: FormData) {
   const s = await db();
   const back = admin ? '/admin/reservasi' : '/reservasi';
 
+  const rawRentalType = str(f, 'rental_type');
+  const rentalType = (RENTAL_TYPES as readonly string[]).includes(rawRentalType)
+    ? rawRentalType
+    : RENTAL_TYPES[0];
+  const businessName = str(f, 'business_name').slice(0, 140);
+
   if (admin) {
     await requireAdmin();
   } else if (guestMode) {
@@ -140,7 +220,7 @@ export async function bookingAction(f: FormData) {
       p_destination: str(f, 'destination'),
       p_pickup: str(f, 'pickup'),
       p_passengers: n(f, 'passengers'),
-      p_notes: gNotes,
+      p_notes: attachRentalTypeToNotes(rentalType, gNotes, businessName),
       p_addons: f.getAll('addons').map(String),
       p_guest_name: gName,
       p_guest_phone: gPhone,
@@ -179,7 +259,7 @@ export async function bookingAction(f: FormData) {
     p_destination: str(f, 'destination'),
     p_pickup: str(f, 'pickup'),
     p_passengers: n(f, 'passengers'),
-    p_notes: str(f, 'notes'),
+    p_notes: attachRentalTypeToNotes(rentalType, str(f, 'notes'), businessName),
     p_addons: f.getAll('addons').map(String),
     p_customer: admin ? str(f, 'customer') : null,
   });
@@ -239,8 +319,9 @@ export async function customerAction(f: FormData) {
     }
     const ext = file.type === 'application/pdf' ? 'pdf' : file.type === 'image/png' ? 'png' : 'jpg';
     const path = a.user.id + '/' + randomUUID() + '.' + ext;
-    const { error: upload } = await s.storage.from('proofs').upload(path, file, { contentType: file.type });
-    check(upload, back, 'Bukti transfer gagal diunggah.');
+    const buf = Buffer.from(await file.arrayBuffer());
+    const { error: upload } = await s.storage.from('proofs').upload(path, buf, { contentType: file.type });
+    check(upload, back, `Bukti transfer gagal diunggah${upload?.message ? ': ' + upload.message : '.'}`);
     const { error } = await s.rpc('submit_payment', { p_id: id, p_amount: n(f, 'amount'), p_path: path });
     check(error, back, 'Pembayaran tidak dapat diajukan. Periksa nominal dan status.');
     done(back, 'Bukti dikirim untuk diverifikasi.');
@@ -306,14 +387,21 @@ export async function adminAction(f: FormData) {
         typeof data[field.name] === 'string'
       ) {
         const rawUrl = String(data[field.name]).trim();
+        const socialBases: Record<string, string> = {
+          instagram_url: 'https://instagram.com/',
+          tiktok_url: 'https://tiktok.com/@',
+          facebook_url: 'https://facebook.com/',
+          youtube_url: 'https://youtube.com/@',
+        };
         if (!rawUrl) {
           data[field.name] = '';
         } else if (/^https?:\/\//i.test(rawUrl)) {
           data[field.name] = rawUrl;
-        } else if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(rawUrl)) {
+        } else if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(rawUrl)) {
           data[field.name] = 'https://' + rawUrl;
         } else {
-          done(back, `Format URL ${field.label} tidak valid. Gunakan format https://...`);
+          const cleanHandle = rawUrl.replace(/^@+/, '').replace(/\s+/g, '');
+          data[field.name] = cleanHandle ? socialBases[field.name] + cleanHandle : '';
         }
       }
       if (field.name === 'image_url' && data[field.name] && !/^(https:\/\/|\/images\/)/.test(String(data[field.name]))) {
@@ -480,6 +568,30 @@ export async function adminAction(f: FormData) {
     ({ error } = await s.from('booking_requests').update({ status: nextStatus }).eq('booking_id', id));
     check(error, back, 'Gagal memperbarui status permintaan.');
     done(back, `Status permintaan diperbarui menjadi "${nextStatus}".`);
+  } else if (mode === 'request_delete') {
+    const code = str(f, 'code');
+    if (!id) done(back, 'ID permintaan tidak ditemukan.');
+    ({ error } = await s.from('booking_requests').delete().eq('booking_id', id));
+    check(error, back, 'Gagal menghapus permintaan booking.');
+    if (code) {
+      await s.from('invoices').delete().eq('source_code', code);
+      await s.from('content').delete().eq('slug', 'inv-' + code.toLowerCase().replace(/[^a-z0-9-_]/g, ''));
+    }
+    done(back, 'Data permintaan booking berhasil dihapus.');
+  } else if (mode === 'booking_delete') {
+    if (!id) done(back, 'ID reservasi tidak ditemukan.');
+    const rpcRes = await s.rpc('admin_delete_booking', { p_id: id });
+    if (rpcRes.error) {
+      const msg = String(rpcRes.error.message || '');
+      if (msg.includes('admin_delete_booking') || msg.includes('schema cache')) {
+        done(
+          back,
+          'Jalankan migrasi 007_invoice_system.sql di Supabase SQL Editor untuk mengaktifkan hapus data reservasi terkonfirmasi.'
+        );
+      }
+      done(back, msg || 'Gagal menghapus data reservasi.');
+    }
+    done('/admin/reservasi', 'Data reservasi berhasil dihapus secara permanen.');
   } else if (mode === 'verify') {
     ({ error } = await s.rpc('verify_payment', {
       p_id: id,
@@ -547,6 +659,60 @@ export async function adminAction(f: FormData) {
       nextForwarded
         ? `Invoice ${updated.invoiceNumber} ditandai sudah diteruskan ke customer.`
         : `Status penerusan invoice ${updated.invoiceNumber} dibatalkan.`
+    );
+  } else if (mode === 'record_invoice_payment') {
+    const code = str(f, 'code');
+    if (!code) done(back, 'Kode transaksi tidak ditemukan.');
+    const loaded = await loadOrBuildInvoiceByCode(code);
+    if (!loaded) done(back, 'Data transaksi/invoice tidak ditemukan.');
+
+    const dpPaid = Math.max(0, Math.round(n(f, 'dp_paid') || 0));
+    const settlementPaid = Math.max(0, Math.round(n(f, 'settlement_paid') || 0));
+    const totalPaid = dpPaid + settlementPaid;
+    const paymentNote = str(f, 'payment_note').slice(0, 500);
+
+    const uploadedDp = await uploadProofFile(s, me.user.id, f.get('dp_proof_file'), back);
+    const uploadedSettle = await uploadProofFile(s, me.user.id, f.get('settlement_proof_file'), back);
+    const dpProofUrl = uploadedDp || str(f, 'existing_dp_proof') || loaded.invoice.dpProofUrl || '';
+    const settlementProofUrl =
+      uploadedSettle || str(f, 'existing_settlement_proof') || loaded.invoice.settlementProofUrl || '';
+
+    const updated: InvoiceRecord = {
+      ...loaded.invoice,
+      dpPaid,
+      settlementPaid,
+      paidAmount: totalPaid,
+      dpProofUrl,
+      settlementProofUrl,
+      paymentNote,
+      paymentUpdatedAt: new Date().toISOString(),
+    };
+
+    const totals = calcInvoiceTotals(updated);
+    const res = await saveInvoiceRecord(updated);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan data pembayaran.');
+
+    // Sinkronisasi status otomatis ke booking_requests saat DP masuk atau Lunas
+    if (loaded.requestRow && totalPaid > 0) {
+      const nextReqStatus = totals.paymentStatus === 'LUNAS' ? 'Dikonfirmasi' : 'Dikonfirmasi';
+      await s
+        .from('booking_requests')
+        .update({ status: nextReqStatus })
+        .eq('booking_id', loaded.requestRow.booking_id);
+    }
+
+    const statusMsg =
+      totals.paymentStatus === 'LUNAS'
+        ? 'LUNAS'
+        : totals.paymentStatus === 'DP DITERIMA'
+        ? 'DP Diterima (terhitung sebagai pemasukan)'
+        : 'Menunggu Pembayaran';
+
+    done(
+      back,
+      `Pembayaran ${updated.invoiceNumber} disimpan · Total Masuk Rp ${new Intl.NumberFormat('id-ID').format(
+        totalPaid
+      )} · Status: ${statusMsg}.`
     );
   } else if (mode === 'set_booking_dp') {
     const dpPct = Math.max(0, Math.min(100, Math.round(n(f, 'dp_percent'))));

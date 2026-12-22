@@ -1,15 +1,19 @@
 'use client';
-import { useMemo, useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
+import CurrencyInput from './CurrencyInput';
 import {
   INVOICE_COMPANY,
+  RENTAL_TYPES,
   type InvoiceLineItem,
   type InvoiceRecord,
   buildDefaultPaymentTerms,
   buildInvoiceShareWaUrl,
   calcInvoiceTotals,
   formatInvoiceDateIndo,
+  formatInvoiceDateShort,
   formatInvoiceRp,
+  isBusinessRentalType,
 } from '../../lib/invoice';
 
 type Props = {
@@ -21,6 +25,8 @@ type Props = {
   onSave?: (formData: FormData) => void | Promise<void>;
 };
 
+type EditorTab = 'info' | 'items' | 'payment';
+
 export default function InvoiceStudio({
   initialInvoice,
   companyAddress = INVOICE_COMPANY.address,
@@ -30,10 +36,30 @@ export default function InvoiceStudio({
   onSave,
 }: Props) {
   const [inv, setInv] = useState<InvoiceRecord>(initialInvoice);
+  const [tab, setTab] = useState<EditorTab>('info');
   const [downloading, setDownloading] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [toast, setToast] = useState('');
   const [isPending, startTransition] = useTransition();
+  const [previewScale, setPreviewScale] = useState(1);
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const stageWrapRef = useRef<HTMLDivElement | null>(null);
+
+  // Measure preview column width so the exact 559×794 (A5) sheet scales proportionally 1:1 without shifting layout
+  useEffect(() => {
+    const el = stageWrapRef.current;
+    if (!el) return;
+    const recalc = () => {
+      const w = el.clientWidth;
+      if (w > 0) {
+        setPreviewScale(Math.min(1, w / 559));
+      }
+    };
+    recalc();
+    const ro = new ResizeObserver(recalc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const totals = useMemo(() => calcInvoiceTotals(inv), [inv]);
   const cleanHost = useMemo(
@@ -43,7 +69,7 @@ export default function InvoiceStudio({
 
   const showToast = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3400);
+    setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 5200);
   };
 
   const updateField = <K extends keyof InvoiceRecord>(key: K, value: InvoiceRecord[K]) => {
@@ -122,23 +148,64 @@ export default function InvoiceStudio({
     );
   };
 
-  const handleDownloadPdf = async () => {
+  const buildPdfFile = async (): Promise<{ blob: Blob; file: File; filename: string } | null> => {
     const el = sheetRef.current;
-    if (!el || downloading) return;
-    setDownloading(true);
+    if (!el) return null;
+
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      import('html2canvas'),
+      import('jspdf'),
+    ]);
+
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+
+    // Clone the exact 559×794 A5 sheet offscreen at scale 1 (no CSS transform) so PDF output is 100% 1:1 identical with zero cropping or text shift!
+    const host = document.createElement('div');
+    host.style.position = 'fixed';
+    host.style.left = '-10000px';
+    host.style.top = '0';
+    host.style.width = '559px';
+    host.style.height = '794px';
+    host.style.overflow = 'hidden';
+    host.style.background = '#ffffff';
+    host.style.zIndex = '-1';
+    const clone = el.cloneNode(true) as HTMLDivElement;
+    clone.style.transform = 'none';
+    clone.style.width = '559px';
+    clone.style.minWidth = '559px';
+    clone.style.maxWidth = '559px';
+    clone.style.height = '794px';
+    clone.style.minHeight = '794px';
+    clone.style.boxShadow = 'none';
+    clone.style.border = '0';
+    clone.style.borderRadius = '0';
+    clone.style.margin = '0';
+    host.appendChild(clone);
+    document.body.appendChild(host);
+
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf'),
-      ]);
+      // Wait for all images inside clone to be decoded
+      const imgs = Array.from(clone.querySelectorAll('img'));
+      await Promise.all(
+        imgs.map(
+          (img) =>
+            img.complete
+              ? Promise.resolve()
+              : new Promise<void>((res) => {
+                  img.onload = () => res();
+                  img.onerror = () => res();
+                })
+        )
+      );
 
-      // Ensure fonts and images are ready
-      if (document.fonts?.ready) {
-        await document.fonts.ready;
-      }
-
-      const canvas = await html2canvas(el, {
+      const canvas = await html2canvas(clone, {
         scale: 3,
+        width: 559,
+        height: 794,
+        windowWidth: 559,
+        windowHeight: 794,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
@@ -149,46 +216,122 @@ export default function InvoiceStudio({
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
-        format: 'a5', // Exact A5: 148mm x 210mm
+        format: 'a5', // Exact full-bleed A5: 148mm x 210mm
         compress: true,
       });
 
-      const pageW = pdf.internal.pageSize.getWidth(); // 148
-      const pageH = pdf.internal.pageSize.getHeight(); // 210
-      const imgRatio = canvas.width / canvas.height;
-      let renderW = pageW;
-      let renderH = renderW / imgRatio;
-      if (renderH > pageH) {
-        renderH = pageH;
-        renderW = renderH * imgRatio;
-      }
-      const offsetX = (pageW - renderW) / 2;
-      const offsetY = 0;
+      pdf.addImage(imgData, 'PNG', 0, 0, 148, 210, undefined, 'FAST');
 
-      pdf.addImage(imgData, 'PNG', offsetX, offsetY, renderW, renderH, undefined, 'FAST');
       const safeFile = (inv.invoiceNumber || inv.sourceCode || 'INVOICE-HIFARA')
         .replace(/[^A-Za-z0-9-_]/g, '_')
         .trim();
-      pdf.save(`${safeFile}.pdf`);
-      showToast(`PDF A5 berhasil diunduh (${safeFile}.pdf)`);
+      const filename = `${safeFile}.pdf`;
+      const blob = pdf.output('blob');
+      const file = new File([blob], filename, { type: 'application/pdf' });
+      return { blob, file, filename };
+    } finally {
+      host.remove();
+    }
+  };
+
+  const triggerBlobDownload = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  const handleDownloadPdf = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const built = await buildPdfFile();
+      if (!built) throw new Error('no-element');
+      triggerBlobDownload(built.blob, built.filename);
+      showToast(`Invoice PDF berhasil diunduh (${built.filename}).`);
     } catch {
-      showToast('Gagal membuat PDF otomatis. Gunakan tombol Cetak / Print A5 → Simpan sebagai PDF.');
+      showToast('Gagal membuat PDF otomatis. Gunakan tombol Cetak PDF → Simpan sebagai PDF.');
     } finally {
       setDownloading(false);
     }
   };
 
-  const handleShareWhatsApp = () => {
-    const waUrl = buildInvoiceShareWaUrl(inv);
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    if (admin && !inv.forwardedToCustomer) {
-      const updated: InvoiceRecord = {
-        ...inv,
-        forwardedToCustomer: true,
-        forwardedAt: new Date().toISOString(),
+  const handleShareWhatsApp = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      const waUrl = buildInvoiceShareWaUrl(inv);
+      const caption = decodeURIComponent(waUrl.split('text=')[1] || '');
+      const built = await buildPdfFile();
+
+      // Copy caption to clipboard as convenience
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(caption);
+        }
+      } catch {
+        // ignore clipboard permission
+      }
+
+      // 1. Mobile / Safari native Share Sheet (sends PDF file + Caption directly into WhatsApp!)
+      const navAny = navigator as Navigator & {
+        canShare?: (data?: ShareData) => boolean;
       };
-      setInv(updated);
-      persistInvoice(updated, 'WhatsApp dibuka & status ditandai sudah diteruskan ke customer.');
+      if (built && navAny.canShare && navAny.canShare({ files: [built.file] })) {
+        try {
+          await navigator.share({
+            title: `Invoice ${inv.invoiceNumber}`,
+            text: caption,
+            files: [built.file],
+          });
+          if (admin && !inv.forwardedToCustomer) {
+            const updated: InvoiceRecord = {
+              ...inv,
+              forwardedToCustomer: true,
+              forwardedAt: new Date().toISOString(),
+            };
+            setInv(updated);
+            persistInvoice(updated, 'PDF + Caption dibagikan & ditandai sudah diteruskan ke customer.');
+          } else {
+            showToast('Invoice PDF + Caption berhasil dibagikan.');
+          }
+          return;
+        } catch (err) {
+          // If user dismissed share sheet, stop; otherwise fall back to desktop flow
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
+        }
+      }
+
+      // 2. Desktop Browsers: Auto-download PDF + open WA Customer chat pre-filled with Caption
+      if (built) {
+        triggerBlobDownload(built.blob, built.filename);
+      }
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+      if (admin && !inv.forwardedToCustomer) {
+        const updated: InvoiceRecord = {
+          ...inv,
+          forwardedToCustomer: true,
+          forwardedAt: new Date().toISOString(),
+        };
+        setInv(updated);
+        persistInvoice(
+          updated,
+          `PDF (${built?.filename || 'Invoice.pdf'}) otomatis terunduh & WA Customer terbuka — tinggal lampirkan file PDF ke chat WA!`
+        );
+      } else {
+        showToast(
+          `PDF (${built?.filename || 'Invoice.pdf'}) otomatis terunduh & WA Customer terbuka — tinggal lampirkan file PDF ke chat WA!`
+        );
+      }
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -201,7 +344,7 @@ export default function InvoiceStudio({
 
   return (
     <div className="inv-studio">
-      {/* TOP ACTION BAR (Hidden when printing) */}
+      {/* TOP ACTION BAR */}
       <div className="inv-action-bar no-print">
         <div className="inv-action-left">
           <Link href={backHref} className="btn light btn-sm">
@@ -209,7 +352,7 @@ export default function InvoiceStudio({
           </Link>
           <div className="inv-action-title">
             <strong>{inv.invoiceNumber}</strong>
-            <span>Ref: {inv.sourceCode} · Ukuran A5</span>
+            <span>Ref: {inv.sourceCode}</span>
           </div>
         </div>
 
@@ -226,7 +369,7 @@ export default function InvoiceStudio({
                 {inv.forwardedToCustomer ? '✓' : ''}
               </span>
               <span>
-                {inv.forwardedToCustomer ? 'Sudah Diteruskan ke Customer' : 'Tandai Sudah Diteruskan'}
+                {inv.forwardedToCustomer ? 'Sudah Diteruskan' : 'Tandai Diteruskan'}
               </span>
             </button>
           )}
@@ -238,7 +381,7 @@ export default function InvoiceStudio({
               disabled={isPending}
               onClick={() => persistInvoice(inv, 'Data invoice berhasil disimpan ke database.')}
             >
-              {isPending ? 'Menyimpan...' : 'Simpan Invoice'}
+              {isPending ? 'Menyimpan...' : 'Simpan'}
             </button>
           )}
 
@@ -248,15 +391,11 @@ export default function InvoiceStudio({
             onClick={handleDownloadPdf}
             disabled={downloading}
           >
-            {downloading ? 'Menyiapkan PDF...' : 'Download PDF (A5)'}
+            {downloading ? 'Menyiapkan PDF...' : 'Download PDF'}
           </button>
 
-          <button
-            type="button"
-            className="btn light btn-sm"
-            onClick={() => window.print()}
-          >
-            Cetak / Print A5
+          <button type="button" className="btn light btn-sm" onClick={() => window.print()}>
+            Cetak PDF
           </button>
 
           {admin && (
@@ -264,13 +403,14 @@ export default function InvoiceStudio({
               type="button"
               className="btn wa-price-btn btn-sm"
               onClick={handleShareWhatsApp}
+              disabled={sharing}
               title={
                 inv.customerPhone
-                  ? `Share langsung ke WhatsApp ${inv.customerPhone}`
-                  : 'Isi nomor WA Customer di panel kiri untuk share langsung'
+                  ? `Share Caption + PDF ke WA ${inv.customerPhone}`
+                  : 'Isi nomor WA Customer untuk share langsung'
               }
             >
-              Share ke WA Customer
+              {sharing ? 'Menyiapkan...' : 'Share WA (PDF + Caption)'}
             </button>
           )}
         </div>
@@ -282,279 +422,410 @@ export default function InvoiceStudio({
         </div>
       )}
 
-      {/* WORKSPACE: LEFT ADMIN EDITOR + RIGHT LIVE A5 PREVIEW */}
+      {/* WORKSPACE: CLEAN TABBED EDITOR + STICKY LIVE PREVIEW */}
       <div className={`inv-workspace ${admin ? 'is-admin-split' : 'is-customer-center'}`}>
         {admin && (
           <aside className="inv-editor card no-print" aria-label="Editor Invoice Admin">
             <div className="inv-editor-head">
-              <h3>Pengaturan &amp; Isi Invoice</h3>
-              <small>Semua perubahan langsung terhitung otomatis pada pratinjau A5 di samping.</small>
+              <div>
+                <h3>Pengaturan &amp; Isi Invoice</h3>
+                <small>Edit data di bawah — pratinjau &amp; kalkulasi langsung terupdate otomatis.</small>
+              </div>
+              <div className="inv-live-pill">
+                <small>Total Tagihan</small>
+                <strong>{formatInvoiceRp(totals.totalPayment)}</strong>
+              </div>
             </div>
 
-            {/* 1. Nomor & Tanggal */}
-            <fieldset className="inv-fieldset">
-              <legend>Nomor &amp; Tanggal Invoice</legend>
-              <div className="inv-grid-2">
-                <label className="inv-field inv-span-2">
-                  <span>Nomor Invoice (Otomatis Reset / Bulan)</span>
-                  <input
-                    type="text"
-                    value={inv.invoiceNumber}
-                    onChange={(e) => updateField('invoiceNumber', e.target.value)}
-                    placeholder="HFR-XII-26-001"
-                  />
-                </label>
-                <label className="inv-field">
-                  <span>Invoice Date</span>
-                  <input
-                    type="date"
-                    value={inv.invoiceDate}
-                    onChange={(e) => updateField('invoiceDate', e.target.value)}
-                  />
-                </label>
-                <label className="inv-field">
-                  <span>Due Date Invoice</span>
-                  <input
-                    type="date"
-                    value={inv.dueDate}
-                    onChange={(e) => updateField('dueDate', e.target.value)}
-                  />
-                </label>
-              </div>
-            </fieldset>
+            <div className="inv-editor-tabs" role="tablist" aria-label="Bagian editor invoice">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'info'}
+                className={`inv-tab-btn ${tab === 'info' ? 'active' : ''}`}
+                onClick={() => setTab('info')}
+              >
+                1. Info &amp; Bill To
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'items'}
+                className={`inv-tab-btn ${tab === 'items' ? 'active' : ''}`}
+                onClick={() => setTab('items')}
+              >
+                2. Item ({inv.items.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'payment'}
+                className={`inv-tab-btn ${tab === 'payment' ? 'active' : ''}`}
+                onClick={() => setTab('payment')}
+              >
+                3. DP &amp; Bank
+              </button>
+            </div>
 
-            {/* 2. Bill To */}
-            <fieldset className="inv-fieldset">
-              <legend>Bill To &amp; WhatsApp Customer</legend>
-              <div className="inv-grid-2">
-                <label className="inv-field">
-                  <span>Nama Customer</span>
-                  <input
-                    type="text"
-                    value={inv.customerName}
-                    onChange={(e) => updateField('customerName', e.target.value)}
-                    placeholder="Nama Lengkap / Perusahaan"
-                  />
-                </label>
-                <label className="inv-field">
-                  <span>No. WA Customer (Share)</span>
-                  <input
-                    type="tel"
-                    value={inv.customerPhone}
-                    onChange={(e) => updateField('customerPhone', e.target.value)}
-                    placeholder="0812xxxxxxxx"
-                  />
-                </label>
-                <label className="inv-field inv-span-2">
-                  <span>Street, Address</span>
-                  <input
-                    type="text"
-                    value={inv.billToAddress}
-                    onChange={(e) => updateField('billToAddress', e.target.value)}
-                    placeholder="Alamat jalan / hotel / kantor customer"
-                  />
-                </label>
-                <label className="inv-field inv-span-2">
-                  <span>City State, Zip Code</span>
-                  <input
-                    type="text"
-                    value={inv.billToCity}
-                    onChange={(e) => updateField('billToCity', e.target.value)}
-                    placeholder="Medan, Sumatera Utara 20144"
-                  />
-                </label>
-              </div>
-            </fieldset>
-
-            {/* 3. Line Items */}
-            <fieldset className="inv-fieldset">
-              <legend>Rincian Item &amp; Harga (Auto-Kalkulasi)</legend>
-              <div className="inv-items-editor">
-                {inv.items.map((item, idx) => (
-                  <div className="inv-item-row" key={item.id || idx}>
-                    <div className="inv-item-row-top">
-                      <span className="inv-item-idx">#{idx + 1}</span>
+            {tab === 'info' && (
+              <div className="inv-tab-pane">
+                <fieldset className="inv-fieldset">
+                  <legend>Nomor &amp; Tanggal Invoice</legend>
+                  <div className="inv-grid-2">
+                    <label className="inv-field inv-span-2">
+                      <span>Nomor Invoice (Otomatis Reset / Bulan)</span>
                       <input
                         type="text"
-                        value={item.description}
-                        onChange={(e) => updateItem(idx, { description: e.target.value })}
-                        placeholder="Deskripsi unit / layanan"
-                        aria-label={`Deskripsi item ${idx + 1}`}
+                        value={inv.invoiceNumber}
+                        onChange={(e) => updateField('invoiceNumber', e.target.value)}
+                        placeholder="HFR-XII-26-001"
                       />
-                      {inv.items.length > 1 && (
-                        <button
-                          type="button"
-                          className="inv-item-del"
-                          onClick={() => removeItem(idx)}
-                          title="Hapus baris"
-                          aria-label="Hapus baris"
-                        >
-                          ×
-                        </button>
-                      )}
-                    </div>
-                    <div className="inv-item-row-nums">
-                      <label className="inv-mini-field">
-                        <span>Qty</span>
-                        <input
-                          type="number"
-                          min={1}
-                          step={1}
-                          value={item.qty}
-                          onChange={(e) => updateItem(idx, { qty: Math.max(0, Number(e.target.value)) })}
-                        />
-                      </label>
-                      <label className="inv-mini-field">
-                        <span>Satuan</span>
+                    </label>
+                    <label className="inv-field">
+                      <span>Invoice Date</span>
+                      <input
+                        type="date"
+                        value={inv.invoiceDate}
+                        onChange={(e) => updateField('invoiceDate', e.target.value)}
+                      />
+                    </label>
+                    <label className="inv-field">
+                      <span>Due Date Invoice</span>
+                      <input
+                        type="date"
+                        value={inv.dueDate}
+                        onChange={(e) => updateField('dueDate', e.target.value)}
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+
+                <fieldset className="inv-fieldset">
+                  <legend>Bill To &amp; WhatsApp Customer</legend>
+                  <div className="inv-grid-2">
+                    <label className="inv-field">
+                      <span>Nama Profil Penyewa / PIC</span>
+                      <input
+                        type="text"
+                        value={inv.customerName}
+                        onChange={(e) => updateField('customerName', e.target.value)}
+                        placeholder="Nama Lengkap Penyewa"
+                      />
+                    </label>
+                    <label className="inv-field">
+                      <span>No. WA Customer</span>
+                      <input
+                        type="tel"
+                        value={inv.customerPhone}
+                        onChange={(e) => updateField('customerPhone', e.target.value)}
+                        placeholder="0812xxxxxxxx"
+                      />
+                    </label>
+                    {isBusinessRentalType(inv.rentalType) && (
+                      <label className="inv-field inv-span-2">
+                        <span>
+                          {inv.rentalType === 'Kebutuhan Company'
+                            ? 'Nama Perusahaan / Instansi'
+                            : 'Nama Bisnis Rental (R2R)'}
+                        </span>
                         <input
                           type="text"
-                          value={item.unit}
-                          onChange={(e) => updateItem(idx, { unit: e.target.value })}
-                          placeholder="hari"
+                          value={inv.businessName || ''}
+                          onChange={(e) => updateField('businessName', e.target.value)}
+                          placeholder="Masukkan nama bisnis / perusahaan"
                         />
                       </label>
-                      <label className="inv-mini-field inv-mini-price">
-                        <span>Price (Rp)</span>
-                        <input
-                          type="number"
-                          min={0}
-                          step={50000}
-                          value={item.price}
-                          onChange={(e) => updateItem(idx, { price: Math.max(0, Number(e.target.value)) })}
-                        />
-                      </label>
+                    )}
+                    <label className="inv-field inv-span-2">
+                      <span>Street, Address</span>
+                      <input
+                        type="text"
+                        value={inv.billToAddress}
+                        onChange={(e) => updateField('billToAddress', e.target.value)}
+                        placeholder="Alamat jalan / hotel / kantor customer"
+                      />
+                    </label>
+                    <label className="inv-field inv-span-2">
+                      <span>City State, Zip Code</span>
+                      <input
+                        type="text"
+                        value={inv.billToCity}
+                        onChange={(e) => updateField('billToCity', e.target.value)}
+                        placeholder="Medan, Sumatera Utara 20144"
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+
+                <fieldset className="inv-fieldset">
+                  <legend>Detail Kebutuhan Sewa, Tanggal &amp; Tujuan</legend>
+                  <div className="inv-grid-2">
+                    <label className="inv-field inv-span-2">
+                      <span>Jenis Kebutuhan Sewa</span>
+                      <select
+                        value={inv.rentalType || RENTAL_TYPES[0]}
+                        onChange={(e) => updateField('rentalType', e.target.value)}
+                      >
+                        {RENTAL_TYPES.map((rt) => (
+                          <option key={rt} value={rt}>
+                            {rt}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="inv-field">
+                      <span>Tanggal Sewa (Dari)</span>
+                      <input
+                        type="date"
+                        value={inv.rentalStartDate || ''}
+                        onChange={(e) => updateField('rentalStartDate', e.target.value)}
+                      />
+                    </label>
+                    <label className="inv-field">
+                      <span>Tanggal Sewa (Sampai)</span>
+                      <input
+                        type="date"
+                        value={inv.rentalEndDate || ''}
+                        onChange={(e) => updateField('rentalEndDate', e.target.value)}
+                      />
+                    </label>
+                    <label className="inv-field inv-span-2">
+                      <span>Tujuan Perjalanan</span>
+                      <input
+                        type="text"
+                        value={inv.rentalDestination || ''}
+                        onChange={(e) => updateField('rentalDestination', e.target.value)}
+                        placeholder="Contoh: Bandara Kualanamu, Berastagi, Danau Toba"
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+            )}
+
+            {tab === 'items' && (
+              <div className="inv-tab-pane">
+                <fieldset className="inv-fieldset">
+                  <legend>Rincian Item &amp; Harga (Auto-Format Rp.)</legend>
+                  <div className="inv-items-editor">
+                    {inv.items.map((item, idx) => (
+                      <div className="inv-item-row" key={item.id || idx}>
+                        <div className="inv-item-row-top">
+                          <span className="inv-item-idx">#{idx + 1}</span>
+                          <input
+                            type="text"
+                            value={item.description}
+                            onChange={(e) => updateItem(idx, { description: e.target.value })}
+                            placeholder="Deskripsi unit / layanan"
+                            aria-label={`Deskripsi item ${idx + 1}`}
+                          />
+                          {inv.items.length > 1 && (
+                            <button
+                              type="button"
+                              className="inv-item-del"
+                              onClick={() => removeItem(idx)}
+                              title="Hapus baris"
+                              aria-label="Hapus baris"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                        <div className="inv-item-row-nums">
+                          <label className="inv-mini-field">
+                            <span>Qty</span>
+                            <input
+                              type="number"
+                              min={1}
+                              step={1}
+                              placeholder="1"
+                              value={item.qty === 0 ? '' : item.qty}
+                              onChange={(e) =>
+                                updateItem(idx, {
+                                  qty: e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)),
+                                })
+                              }
+                            />
+                          </label>
+                          <label className="inv-mini-field">
+                            <span>Satuan</span>
+                            <input
+                              type="text"
+                              value={item.unit}
+                              onChange={(e) => updateItem(idx, { unit: e.target.value })}
+                              placeholder="hari"
+                            />
+                          </label>
+                          <div className="inv-mini-field inv-mini-price">
+                            <span>Price (Rupiah)</span>
+                            <CurrencyInput
+                              value={item.price}
+                              onValueChange={(val) => updateItem(idx, { price: val })}
+                              ariaLabel={`Harga item ${idx + 1}`}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    <button type="button" className="btn light btn-sm inv-add-item-btn" onClick={addItem}>
+                      + Tambah Item Layanan
+                    </button>
+                  </div>
+                </fieldset>
+              </div>
+            )}
+
+            {tab === 'payment' && (
+              <div className="inv-tab-pane">
+                <fieldset className="inv-fieldset">
+                  <legend>Down Payment (Custom %), Diskon, Pajak &amp; Terbayar</legend>
+                  <div className="inv-dp-chips">
+                    <span>DP Cepat:</span>
+                    {[20, 30, 50, 100].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        className={`inv-dp-chip ${inv.dpPercent === pct ? 'active' : ''}`}
+                        onClick={() => handleDpPercentChange(pct)}
+                      >
+                        {pct}%{pct === 20 ? ' (Default)' : ''}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="inv-grid-2">
+                    <label className="inv-field">
+                      <span>Custom DP (%)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        placeholder="20"
+                        value={inv.dpPercent === 0 ? '' : inv.dpPercent}
+                        onChange={(e) =>
+                          handleDpPercentChange(e.target.value === '' ? 0 : Number(e.target.value))
+                        }
+                      />
+                    </label>
+                    <label className="inv-field">
+                      <span>Discount (%)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.5}
+                        placeholder="0"
+                        value={inv.discountPercent === 0 ? '' : inv.discountPercent}
+                        onChange={(e) =>
+                          updateField(
+                            'discountPercent',
+                            e.target.value === ''
+                              ? 0
+                              : Math.max(0, Math.min(100, Number(e.target.value)))
+                          )
+                        }
+                      />
+                    </label>
+                    <label className="inv-field">
+                      <span>Tax / Pajak (%)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.5}
+                        placeholder="0"
+                        value={inv.taxPercent === 0 ? '' : inv.taxPercent}
+                        onChange={(e) =>
+                          updateField(
+                            'taxPercent',
+                            e.target.value === ''
+                              ? 0
+                              : Math.max(0, Math.min(100, Number(e.target.value)))
+                          )
+                        }
+                      />
+                    </label>
+                    <div className="inv-field">
+                      <span>Paid / Sudah Dibayar</span>
+                      <CurrencyInput
+                        value={inv.paidAmount}
+                        onValueChange={(val) => updateField('paidAmount', val)}
+                        ariaLabel="Nominal sudah dibayar"
+                      />
                     </div>
                   </div>
-                ))}
-                <button type="button" className="btn light btn-sm inv-add-item-btn" onClick={addItem}>
-                  + Tambah Item Layanan
-                </button>
-              </div>
-            </fieldset>
+                </fieldset>
 
-            {/* 4. Custom DP %, Discount %, Tax %, Paid */}
-            <fieldset className="inv-fieldset">
-              <legend>Down Payment (Custom %), Diskon, Pajak &amp; Terbayar</legend>
-              <div className="inv-dp-chips">
-                <span>DP Cepat:</span>
-                {[20, 30, 50, 100].map((pct) => (
-                  <button
-                    key={pct}
-                    type="button"
-                    className={`inv-dp-chip ${inv.dpPercent === pct ? 'active' : ''}`}
-                    onClick={() => handleDpPercentChange(pct)}
-                  >
-                    {pct}%{pct === 20 ? ' (Default)' : ''}
-                  </button>
-                ))}
+                <fieldset className="inv-fieldset">
+                  <legend>Rekening Pembayaran, Payment Terms &amp; Notes</legend>
+                  <div className="inv-grid-2">
+                    <label className="inv-field">
+                      <span>Bank</span>
+                      <input
+                        type="text"
+                        value={inv.bankName}
+                        onChange={(e) => updateField('bankName', e.target.value)}
+                      />
+                    </label>
+                    <label className="inv-field">
+                      <span>No. Rekening</span>
+                      <input
+                        type="text"
+                        value={inv.bankAccount}
+                        onChange={(e) => updateField('bankAccount', e.target.value)}
+                      />
+                    </label>
+                    <label className="inv-field inv-span-2">
+                      <span>Atas Nama Rekening</span>
+                      <input
+                        type="text"
+                        value={inv.bankHolder}
+                        onChange={(e) => updateField('bankHolder', e.target.value)}
+                      />
+                    </label>
+                    <label className="inv-field inv-span-2">
+                      <span>Payment Terms</span>
+                      <textarea
+                        rows={2}
+                        value={inv.paymentTerms}
+                        onChange={(e) => updateField('paymentTerms', e.target.value)}
+                      />
+                    </label>
+                    <label className="inv-field inv-span-2">
+                      <span>Notes (Pisahkan per baris untuk poin)</span>
+                      <textarea
+                        rows={3}
+                        value={inv.notes}
+                        onChange={(e) => updateField('notes', e.target.value)}
+                        placeholder="Tulis catatan tambahan untuk customer..."
+                      />
+                    </label>
+                  </div>
+                </fieldset>
               </div>
-              <div className="inv-grid-2">
-                <label className="inv-field">
-                  <span>Custom DP (%)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={inv.dpPercent}
-                    onChange={(e) => handleDpPercentChange(Number(e.target.value))}
-                  />
-                </label>
-                <label className="inv-field">
-                  <span>Discount (%)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={inv.discountPercent}
-                    onChange={(e) =>
-                      updateField('discountPercent', Math.max(0, Math.min(100, Number(e.target.value))))
-                    }
-                  />
-                </label>
-                <label className="inv-field">
-                  <span>Tax / Pajak (%)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={inv.taxPercent}
-                    onChange={(e) =>
-                      updateField('taxPercent', Math.max(0, Math.min(100, Number(e.target.value))))
-                    }
-                  />
-                </label>
-                <label className="inv-field">
-                  <span>Paid / Sudah Dibayar (Rp)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={50000}
-                    value={inv.paidAmount}
-                    onChange={(e) => updateField('paidAmount', Math.max(0, Number(e.target.value)))}
-                  />
-                </label>
-              </div>
-            </fieldset>
-
-            {/* 5. Rekening, Payment Terms & Notes */}
-            <fieldset className="inv-fieldset">
-              <legend>Rekening Pembayaran, Payment Terms &amp; Notes</legend>
-              <div className="inv-grid-2">
-                <label className="inv-field">
-                  <span>Bank</span>
-                  <input
-                    type="text"
-                    value={inv.bankName}
-                    onChange={(e) => updateField('bankName', e.target.value)}
-                  />
-                </label>
-                <label className="inv-field">
-                  <span>No. Rekening</span>
-                  <input
-                    type="text"
-                    value={inv.bankAccount}
-                    onChange={(e) => updateField('bankAccount', e.target.value)}
-                  />
-                </label>
-                <label className="inv-field inv-span-2">
-                  <span>Atas Nama Rekening</span>
-                  <input
-                    type="text"
-                    value={inv.bankHolder}
-                    onChange={(e) => updateField('bankHolder', e.target.value)}
-                  />
-                </label>
-                <label className="inv-field inv-span-2">
-                  <span>Payment Terms</span>
-                  <textarea
-                    rows={2}
-                    value={inv.paymentTerms}
-                    onChange={(e) => updateField('paymentTerms', e.target.value)}
-                  />
-                </label>
-                <label className="inv-field inv-span-2">
-                  <span>Notes (Pisahkan per baris untuk poin)</span>
-                  <textarea
-                    rows={3}
-                    value={inv.notes}
-                    onChange={(e) => updateField('notes', e.target.value)}
-                    placeholder="Tulis catatan tambahan untuk customer..."
-                  />
-                </label>
-              </div>
-            </fieldset>
+            )}
           </aside>
         )}
 
-        {/* RIGHT: PIXEL-PERFECT A5 LUXURY INVOICE SHEET */}
-        <div className="inv-preview-stage">
-          <div className="inv-a5-sheet" ref={sheetRef}>
-            {/* Decorative gold top bar */}
+        {/* RIGHT: EXACT 1:1 SCALED FULL A5 INVOICE PREVIEW */}
+        <div className="inv-preview-stage" ref={stageWrapRef}>
+          <div
+            className="inv-a5-scale-frame"
+            style={{
+              width: `${Math.round(559 * previewScale)}px`,
+              height: `${Math.round(794 * previewScale)}px`,
+            }}
+          >
+            <div
+              className="inv-a5-sheet"
+              ref={sheetRef}
+              style={{
+                transform: `scale(${previewScale})`,
+                transformOrigin: 'top left',
+              }}
+            >
             <div className="inv-gold-ribbon" />
 
-            {/* HEADER BAND */}
+            {/* CLEAN HEADER: LOGO ONLY ON LEFT + BOLD INVOICE ON RIGHT */}
             <header className="inv-a5-header">
               <div className="inv-a5-brand">
                 <img
@@ -563,10 +834,6 @@ export default function InvoiceStudio({
                   className="inv-a5-logo"
                   crossOrigin="anonymous"
                 />
-                <div className="inv-a5-company-meta">
-                  <span className="inv-a5-company-name">{INVOICE_COMPANY.name}</span>
-                  <span className="inv-a5-company-sub">Luxury Mobility &amp; Executive Rental · Medan</span>
-                </div>
               </div>
 
               <div className="inv-a5-heading">
@@ -579,7 +846,14 @@ export default function InvoiceStudio({
             <section className="inv-a5-meta-row">
               <div className="inv-a5-billto">
                 <span className="inv-a5-kicker">BILL TO :</span>
-                <strong className="inv-a5-cust-name">{inv.customerName || 'Pelanggan HIFARA'}</strong>
+                {isBusinessRentalType(inv.rentalType) && inv.businessName?.trim() ? (
+                  <>
+                    <strong className="inv-a5-cust-name">{inv.businessName.trim()}</strong>
+                    <p className="inv-a5-pic-line">Attn: {inv.customerName || 'Pelanggan HIFARA'}</p>
+                  </>
+                ) : (
+                  <strong className="inv-a5-cust-name">{inv.customerName || 'Pelanggan HIFARA'}</strong>
+                )}
                 <p>{inv.billToAddress || 'Kota Medan'}</p>
                 <p>{inv.billToCity || 'Medan, Sumatera Utara'}</p>
                 {inv.customerPhone && <p className="inv-a5-cust-phone">WA: {inv.customerPhone}</p>}
@@ -599,12 +873,36 @@ export default function InvoiceStudio({
                   <strong>{inv.sourceCode}</strong>
                 </div>
                 <div className={`inv-a5-status-chip is-${totals.paymentStatus.toLowerCase().replace(/\s+/g, '-')}`}>
-                  {totals.paymentStatus}
+                  <span>{totals.paymentStatus}</span>
                 </div>
               </div>
             </section>
 
-            {/* ITEMS TABLE */}
+            {/* TRIP SUMMARY STRIP: JENIS KEBUTUHAN SEWA, TANGGAL SEWA, TUJUAN */}
+            <section className="inv-a5-trip-strip">
+              <div className="inv-a5-trip-cell">
+                <span>Jenis Kebutuhan Sewa</span>
+                <strong>{inv.rentalType || RENTAL_TYPES[0]}</strong>
+              </div>
+              <div className="inv-a5-trip-cell">
+                <span>Tanggal Sewa</span>
+                <div className="inv-a5-trip-dates">
+                  <div>
+                    <em>Dari :</em> <strong>{formatInvoiceDateShort(inv.rentalStartDate)}</strong>
+                  </div>
+                  <div>
+                    <em>Sampai :</em>{' '}
+                    <strong>{formatInvoiceDateShort(inv.rentalEndDate || inv.rentalStartDate)}</strong>
+                  </div>
+                </div>
+              </div>
+              <div className="inv-a5-trip-cell">
+                <span>Tujuan Perjalanan</span>
+                <strong>{inv.rentalDestination || 'Dalam Kota Medan'}</strong>
+              </div>
+            </section>
+
+            {/* CLEAN ITEMS TABLE */}
             <section className="inv-a5-table-wrap">
               <table className="inv-a5-table">
                 <thead>
@@ -635,14 +933,20 @@ export default function InvoiceStudio({
               </table>
             </section>
 
-            {/* LOWER SPLIT: BANK + TERMS + NOTES | TOTALS */}
+            {/* LOWER SPLIT: BANK MANDIRI LOGO + TERMS + NOTES | TOTALS */}
             <section className="inv-a5-lower">
               <div className="inv-a5-left-info">
                 <div className="inv-a5-bank-card">
-                  <span className="inv-a5-kicker">REKENING PEMBAYARAN</span>
-                  <div className="inv-a5-bank-line">
-                    <span>Bank</span>
-                    <strong>{inv.bankName || INVOICE_COMPANY.bankName}</strong>
+                  <div className="inv-a5-bank-head">
+                    <span className="inv-a5-kicker" style={{ marginBottom: 0 }}>
+                      REKENING PEMBAYARAN
+                    </span>
+                    <img
+                      src="/images/mandiri-logo.svg"
+                      alt="Bank Mandiri"
+                      className="inv-a5-bank-logo"
+                      crossOrigin="anonymous"
+                    />
                   </div>
                   <div className="inv-a5-bank-line">
                     <span>No. Rekening</span>
@@ -703,15 +1007,18 @@ export default function InvoiceStudio({
               </div>
             </section>
 
-            {/* FOOTER BAND: ADDRESS - WEBSITE - SOCIAL MEDIA */}
+            {/* CLEAN FULL-WIDTH FOOTER BAND */}
             <footer className="inv-a5-footer">
               <div className="inv-a5-footer-addr">{companyAddress}</div>
               <div className="inv-a5-footer-links">
-                <span>🌐 {cleanHost}</span>
+                <span>{cleanHost}</span>
                 <span className="inv-a5-dot">•</span>
-                <span>IG · TikTok · Facebook : <strong>{INVOICE_COMPANY.socialHandle}</strong></span>
+                <span>
+                  IG · TikTok · Facebook : <strong>{INVOICE_COMPANY.socialHandle}</strong>
+                </span>
               </div>
             </footer>
+            </div>
           </div>
         </div>
       </div>

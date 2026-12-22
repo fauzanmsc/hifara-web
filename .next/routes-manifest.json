@@ -80,6 +80,12 @@
       "namedRegex": "^/api/booking\\-request(?:/)?$"
     },
     {
+      "page": "/api/geocode",
+      "regex": "^/api/geocode(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/geocode(?:/)?$"
+    },
+    {
       "page": "/api/og",
       "regex": "^/api/og(?:/)?$",
       "routeKeys": {},

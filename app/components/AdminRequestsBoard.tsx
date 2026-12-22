@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { formatDateIndo, normalizeIndonesianWa } from '../../lib/whatsapp';
+import { extractRentalTypeFromNotes } from '../../lib/invoice';
 
 export type BookingRequestRow = {
   booking_id: string;
@@ -50,7 +51,7 @@ export default function AdminRequestsBoard({
 }) {
   const [tab, setTab] = useState('Semua');
   const [query, setQuery] = useState('');
-  const [preview, setPreview] = useState<BookingRequestRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<BookingRequestRow | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,18 +65,16 @@ export default function AdminRequestsBoard({
   }, [requests, tab, query]);
 
   return (
-    <div className="crud-manager" style={{ marginBottom: 28 }}>
-      <div className="dash-card-head" style={{ marginBottom: 2 }}>
+    <div className="crud-manager reservasi-pane-card card">
+      <div className="dash-card-head" style={{ marginBottom: 4 }}>
         <div>
           <h2 style={{ margin: 0 }}>Permintaan Booking WhatsApp</h2>
-          <small>
-            Permintaan baru dari halaman Booking Unit tidak mengunci slot armada sebelum Anda konfirmasi.
-          </small>
+          <small>Permintaan baru dari Booking Unit (slot belum dikunci sebelum konfirmasi).</small>
         </div>
-        <span className="rule-chip">{requests.length} Permintaan</span>
+        <span className="rule-chip">{requests.length} Masuk</span>
       </div>
 
-      <div className="crud-toolbar card">
+      <div className="crud-toolbar is-inline-toolbar">
         <div className="crud-toolbar-top">
           <div className="crud-tab-pills" role="tablist" aria-label="Filter status permintaan">
             {['Semua', ...STATUSES].map((st) => (
@@ -94,7 +93,7 @@ export default function AdminRequestsBoard({
 
           <div className="crud-toolbar-right">
             <div className="crud-search">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
@@ -102,7 +101,7 @@ export default function AdminRequestsBoard({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari kode, customer, unit, lokasi..."
+                placeholder="Cari kode, customer, unit..."
                 aria-label="Cari permintaan booking"
               />
             </div>
@@ -111,15 +110,15 @@ export default function AdminRequestsBoard({
       </div>
 
       {filtered.length ? (
-        <div className="tablebox crud-table-wrap">
+        <div className="tablebox crud-table-wrap card-scroll-body">
           <table>
             <thead>
               <tr>
                 <th>Kode &amp; Customer</th>
                 <th>Unit &amp; Rute</th>
-                <th>Jadwal (WIB)</th>
-                <th>Status Permintaan</th>
-                <th style={{ width: 210, textAlign: 'right' }}>Tindakan</th>
+                <th>Jadwal</th>
+                <th>Status</th>
+                <th style={{ width: 146, textAlign: 'right' }}>Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -131,99 +130,96 @@ export default function AdminRequestsBoard({
                   )}.`
                 )}`;
                 const color = toneFor(r.status);
+                const { rentalType, businessName } = extractRentalTypeFromNotes(r.customer_notes);
 
                 return (
                   <tr key={r.booking_id}>
                     <td>
-                      <strong className="crud-row-title">{r.code}</strong>
+                      <strong className="crud-row-title" style={{ whiteSpace: 'nowrap' }}>
+                        {r.code}
+                      </strong>
                       <div className="crud-row-sub">
                         {r.customer_name} · {r.customer_phone}
                       </div>
-                      {r.customer_email && <div className="crud-row-sub">{r.customer_email}</div>}
-                      {r.invoiceForwarded && (
-                        <span
-                          className="cms-cat-pill"
-                          style={{ borderColor: '#34d399', color: '#34d399', marginTop: 4 }}
-                        >
-                          ✓ Invoice Terkirim
+                      <div className="crud-row-meta" style={{ marginTop: 3 }}>
+                        <span className="cms-cat-pill" style={{ borderColor: '#f0cf70', color: '#f0cf70' }}>
+                          {rentalType}
                         </span>
-                      )}
+                        {businessName && (
+                          <span className="cms-cat-pill" style={{ borderColor: '#38bdf8', color: '#38bdf8' }}>
+                            {businessName}
+                          </span>
+                        )}
+                        {r.invoiceForwarded && (
+                          <span className="cms-cat-pill" style={{ borderColor: '#34d399', color: '#34d399' }}>
+                            ✓ Terkirim
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td>
                       <strong className="crud-row-title">{r.vehicle_name}</strong>
                       <div className="crud-row-sub">
                         {r.pickup_location} → {r.destination}
                       </div>
-                      {r.additional_services.length > 0 && (
-                        <div className="crud-row-sub">
-                          + {r.additional_services.join(', ')}
-                        </div>
-                      )}
+                    </td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: 12.2 }}>{formatDateIndo(r.start_date)}</div>
+                      <div className="crud-row-sub">s/d {formatDateIndo(r.end_date)}</div>
                     </td>
                     <td>
-                      <div style={{ fontSize: 13 }}>
-                        {formatDateIndo(r.start_date)} ({r.start_time})
+                      <div className="req-status-row">
+                        <span className="cms-cat-pill" style={{ borderColor: color, color }}>
+                          {r.status}
+                        </span>
+                        <form action={action} className="req-status-inline">
+                          <input type="hidden" name="mode" value="request_status" />
+                          <input type="hidden" name="id" value={r.booking_id} />
+                          <input type="hidden" name="back" value="/admin/reservasi" />
+                          <select name="status" defaultValue={r.status} aria-label={`Status ${r.code}`}>
+                            {STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                          <button type="submit" className="btn light btn-xs">
+                            OK
+                          </button>
+                        </form>
                       </div>
-                      <div className="crud-row-sub">
-                        s/d {formatDateIndo(r.end_date)} ({r.end_time})
-                      </div>
                     </td>
-                    <td>
-                      <span className="cms-cat-pill" style={{ borderColor: color, color }}>
-                        {r.status}
-                      </span>
-                      <form action={action} className="req-status-inline">
-                        <input type="hidden" name="mode" value="request_status" />
-                        <input type="hidden" name="id" value={r.booking_id} />
-                        <input type="hidden" name="back" value="/admin/reservasi" />
-                        <select name="status" defaultValue={r.status} aria-label={`Status ${r.code}`}>
-                          {STATUSES.map((st) => (
-                            <option key={st} value={st}>
-                              {st}
-                            </option>
-                          ))}
-                        </select>
-                        <button type="submit" className="btn light btn-sm">
-                          Simpan
-                        </button>
-                      </form>
-                    </td>
-                    <td>
-                      <div className="crud-row-actions">
-                        <button
-                          type="button"
-                          className="crud-act-btn act-view"
-                          title="Lihat detail lengkap"
-                          aria-label="Lihat detail lengkap"
-                          onClick={() => setPreview(r)}
-                        >
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                            <circle cx="12" cy="12" r="3" />
-                          </svg>
-                        </button>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <div className="crud-row-actions is-compact-actions">
                         <Link
                           href={`/admin/invoice/${r.code}`}
                           className="crud-act-btn act-edit"
-                          title="Buat / Cetak Invoice PDF A5"
-                          aria-label="Buat / Cetak Invoice PDF A5"
+                          title="Cetak Invoice"
+                          aria-label="Cetak Invoice"
                         >
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M6 9V2h12v7" />
                             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                             <rect x="6" y="14" width="12" height="8" />
                           </svg>
                         </Link>
                         {waNum && (
-                          <a
-                            href={replyUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn gold btn-sm"
-                          >
-                            Balas WA
+                          <a href={replyUrl} target="_blank" rel="noreferrer" className="btn gold btn-xs">
+                            WA
                           </a>
                         )}
+                        <button
+                          type="button"
+                          className="crud-act-btn act-del"
+                          title="Hapus permintaan"
+                          aria-label={`Hapus permintaan ${r.code}`}
+                          onClick={() => setDeleteTarget(r)}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                          </svg>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -233,86 +229,38 @@ export default function AdminRequestsBoard({
           </table>
         </div>
       ) : (
-        <div className="blank">
-          Belum ada permintaan booking WhatsApp pada filter ini.
-        </div>
+        <div className="blank">Belum ada permintaan booking WhatsApp pada filter ini.</div>
       )}
 
-      {preview && (
+      {deleteTarget && (
         <div
           className="modal-backdrop"
           role="dialog"
           aria-modal="true"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setPreview(null);
+            if (e.target === e.currentTarget) setDeleteTarget(null);
           }}
         >
-          <div className="modal-card modal-crud-dark">
-            <button
-              type="button"
-              className="modal-close"
-              aria-label="Tutup detail"
-              onClick={() => setPreview(null)}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-            <span className="eyebrow">Permintaan Booking · {preview.code}</span>
-            <h3>{preview.vehicle_name}</h3>
-            <p className="crud-modal-sub">
-              Diajukan pada {preview.created_label} · Status: {preview.status}
+          <div className="modal-card modal-alert tone-warning">
+            <h3>Hapus Permintaan Booking?</h3>
+            <p className="modal-text">
+              Permintaan <strong>{deleteTarget.code}</strong> atas nama{' '}
+              <strong>{deleteTarget.customer_name}</strong> ({deleteTarget.vehicle_name}) akan
+              dihapus permanen dari daftar.
             </p>
-            <div className="crud-preview-grid">
-              <div className="crud-preview-item">
-                <small>Nama Customer</small>
-                <strong>{preview.customer_name}</strong>
-              </div>
-              <div className="crud-preview-item">
-                <small>WhatsApp / Email</small>
-                <div>
-                  {preview.customer_phone}
-                  {preview.customer_email ? ` · ${preview.customer_email}` : ''}
-                </div>
-              </div>
-              <div className="crud-preview-item">
-                <small>Mulai</small>
-                <div>
-                  {formatDateIndo(preview.start_date)} · {preview.start_time} WIB
-                </div>
-              </div>
-              <div className="crud-preview-item">
-                <small>Selesai</small>
-                <div>
-                  {formatDateIndo(preview.end_date)} · {preview.end_time} WIB
-                </div>
-              </div>
-              <div className="crud-preview-item">
-                <small>Lokasi Penjemputan</small>
-                <div>{preview.pickup_location}</div>
-              </div>
-              <div className="crud-preview-item">
-                <small>Tujuan Perjalanan</small>
-                <div>{preview.destination}</div>
-              </div>
-              <div className="crud-preview-item field-span-2">
-                <small>Layanan Tambahan</small>
-                <div>
-                  {preview.additional_services.length
-                    ? preview.additional_services.join(' · ')
-                    : 'Tidak ada'}
-                </div>
-              </div>
-              <div className="crud-preview-item field-span-2">
-                <small>Catatan Customer</small>
-                <div className="pre">{preview.customer_notes || '—'}</div>
-              </div>
-            </div>
-            <div className="modal-actions modal-actions-row" style={{ marginTop: 20 }}>
-              <button type="button" className="btn light" onClick={() => setPreview(null)}>
-                Tutup
+            <div className="modal-actions modal-actions-row">
+              <button type="button" className="btn light" onClick={() => setDeleteTarget(null)}>
+                Batal
               </button>
+              <form action={action}>
+                <input type="hidden" name="mode" value="request_delete" />
+                <input type="hidden" name="id" value={deleteTarget.booking_id} />
+                <input type="hidden" name="code" value={deleteTarget.code} />
+                <input type="hidden" name="back" value="/admin/reservasi" />
+                <button type="submit" className="btn danger">
+                  Ya, Hapus Permanen
+                </button>
+              </form>
             </div>
           </div>
         </div>

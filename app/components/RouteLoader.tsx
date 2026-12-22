@@ -11,9 +11,23 @@ export default function RouteLoader() {
         <div className="admin-fast-bar">
           <div className="route-loader-glow" />
         </div>
-        <div className="admin-fast-pill">
-          <span className="admin-fast-spinner" aria-hidden="true" />
-          <span>Memuat...</span>
+        <div className="admin-loader-card">
+          <div className="admin-loader-orbit" aria-hidden="true">
+            <span className="admin-orbit-outer" />
+            <span className="admin-orbit-inner" />
+            <span className="admin-orbit-core" />
+          </div>
+          <div className="admin-loader-copy">
+            <strong>Memuat Data</strong>
+            <span className="admin-loader-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+          <div className="admin-loader-track" aria-hidden="true">
+            <span />
+          </div>
         </div>
       </div>
     );

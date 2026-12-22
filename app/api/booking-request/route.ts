@@ -5,6 +5,7 @@ import {
   isValidIndonesianWa,
   isValidOptionalEmail,
 } from '../../../lib/whatsapp';
+import { RENTAL_TYPES, attachRentalTypeToNotes, isBusinessRentalType } from '../../../lib/invoice';
 
 type Body = {
   vehicleId?: string;
@@ -13,6 +14,8 @@ type Body = {
   customerName?: string;
   customerPhone?: string;
   customerEmail?: string;
+  rentalType?: string;
+  businessName?: string;
   pickupLocation?: string;
   destination?: string;
   startDate?: string;
@@ -41,6 +44,13 @@ export async function POST(req: Request) {
   const customerName = String(body.customerName || '').trim();
   const customerPhone = String(body.customerPhone || '').trim();
   const customerEmail = String(body.customerEmail || '').trim();
+  const rawRentalType = String(body.rentalType || '').trim();
+  const rentalType = (RENTAL_TYPES as readonly string[]).includes(rawRentalType)
+    ? rawRentalType
+    : RENTAL_TYPES[0];
+  const businessName = isBusinessRentalType(rentalType)
+    ? String(body.businessName || '').trim().slice(0, 140)
+    : '';
   const vehicleName = String(body.vehicleName || '').trim();
   const vehicleSlug = String(body.vehicleSlug || '').trim();
   const vehicleId = UUID_RE.test(String(body.vehicleId || '')) ? String(body.vehicleId) : null;
@@ -50,13 +60,23 @@ export async function POST(req: Request) {
   const endDate = String(body.endDate || '').trim();
   const startTime = String(body.startTime || '').trim();
   const endTime = String(body.endTime || '').trim();
-  const customerNotes = String(body.customerNotes || '').trim().slice(0, 2000);
+  const customerNotes = attachRentalTypeToNotes(
+    rentalType,
+    String(body.customerNotes || '').trim(),
+    businessName
+  ).slice(0, 2000);
   const additionalServices = Array.isArray(body.additionalServices)
     ? body.additionalServices.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 20)
     : [];
 
   if (customerName.length < 2) {
     return NextResponse.json({ ok: false, error: 'Nama lengkap wajib diisi.' }, { status: 400 });
+  }
+  if (isBusinessRentalType(rentalType) && businessName.length < 2) {
+    return NextResponse.json(
+      { ok: false, error: 'Nama Bisnis / Perusahaan wajib diisi untuk penyewaan R2R atau Company.' },
+      { status: 400 }
+    );
   }
   if (!isValidIndonesianWa(customerPhone)) {
     return NextResponse.json(

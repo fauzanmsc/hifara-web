@@ -41,3 +41,44 @@ create policy "invoices_admin_all"
   with check (public.is_admin());
 
 grant select, insert, update, delete on public.invoices to authenticated;
+
+-- Izinkan admin memperbarui DP custom pada reservasi
+grant update(dp, dp_percent) on public.bookings to authenticated;
+drop policy if exists "booking_admin_update" on public.bookings;
+create policy "booking_admin_update"
+  on public.bookings
+  for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- RPC aman bagi admin untuk menghapus data reservasi beserta relasi (slot, assignment, payment, refund, invoice)
+create or replace function public.admin_delete_booking(p_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text;
+begin
+  if not public.is_admin() then
+    raise exception 'Akses ditolak';
+  end if;
+
+  select code into v_code from public.bookings where id = p_id;
+  if v_code is null then
+    raise exception 'Data reservasi tidak ditemukan';
+  end if;
+
+  delete from public.slots where booking_id = p_id;
+  delete from public.assignments where booking_id = p_id;
+  delete from public.payments where booking_id = p_id;
+  delete from public.refunds where booking_id = p_id;
+  delete from public.invoices where source_code = v_code;
+  delete from public.content where slug = 'inv-' || lower(regexp_replace(v_code, '[^a-zA-Z0-9-_]', '', 'g'));
+  delete from public.bookings where id = p_id;
+end;
+$$;
+
+grant execute on function public.admin_delete_booking(uuid) to authenticated;

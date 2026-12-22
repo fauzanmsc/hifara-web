@@ -253,7 +253,7 @@ self.__SERVER_FILES_MANIFEST={
       "turbopackPluginRuntimeStrategy": "childProcesses",
       "turbopackSharedRuntime": true,
       "serverActions": {
-        "bodySizeLimit": "4mb"
+        "bodySizeLimit": "10mb"
       },
       "turbopackMemoryEvictionMode": "auto",
       "turbopackGcOptions": {},

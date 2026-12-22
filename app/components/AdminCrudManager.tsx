@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import ImageDropField from './ImageDropField';
+import CurrencyInput from './CurrencyInput';
 import type { Field } from '../../lib/modules';
 
 type Row = Record<string, any>;
@@ -207,6 +208,18 @@ export default function AdminCrudManager({
                     required={f.required}
                     placeholder={f.placeholder}
                     maxLength={10000}
+                  />
+                </label>
+              ) : f.type === 'number' &&
+                ['price', 'daily_price', 'base_price', 'total', 'amount'].includes(f.name) ? (
+                <label>
+                  {f.label}
+                  <CurrencyInput
+                    name={f.name}
+                    defaultValue={Number(initialVal) || 0}
+                    required={f.required}
+                    placeholder={f.placeholder || '0'}
+                    ariaLabel={f.label}
                   />
                 </label>
               ) : (

@@ -138,6 +138,8 @@ export type UnitBookingWaPayload = {
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
+  rentalType?: string;
+  businessName?: string;
   unitName: string;
   startDate: string;
   startTime: string;
@@ -167,6 +169,12 @@ export function buildUnitBookingMessage(p: UnitBookingWaPayload): string {
 
   if (email) {
     lines.push(`Email : ${email}`);
+  }
+  if (p.rentalType) {
+    lines.push(`Jenis Penyewaan : ${p.rentalType.trim()}`);
+  }
+  if (p.businessName && p.businessName.trim()) {
+    lines.push(`Nama Bisnis / Perusahaan : ${p.businessName.trim()}`);
   }
 
   lines.push(

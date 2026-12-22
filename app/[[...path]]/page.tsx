@@ -19,6 +19,14 @@ import AdminUsersManager, { type ManagedUser } from '../components/AdminUsersMan
 import AdminRequestsBoard, { type BookingRequestRow } from '../components/AdminRequestsBoard';
 import InvoiceStudio from '../components/InvoiceStudio';
 import AdminInvoicesBoard, { type AdminInvoiceRow } from '../components/AdminInvoicesBoard';
+import CurrencyInput from '../components/CurrencyInput';
+import RentalTypeBookingField from '../components/RentalTypeBookingField';
+import OfflineBookingTrigger from '../components/OfflineBookingTrigger';
+import AdminOfflineBookingForm from '../components/AdminOfflineBookingForm';
+import AvatarCropField from '../components/AvatarCropField';
+import OfficeMapPickerField from '../components/OfficeMapPickerField';
+import SocialUsernameField from '../components/SocialUsernameField';
+import AdminPaymentsHub, { type PaymentHubItem } from '../components/AdminPaymentsHub';
 import TripPlannerDock from '../components/TripPlannerDock';
 import UnitBookingClient, { type PublicAddonOption } from '../components/UnitBookingClient';
 import LuxuryDatePicker from '../components/LuxuryDatePicker';
@@ -46,9 +54,11 @@ import {
 import { buildPriceInquiryUrl, resolveAdminWa } from '../../lib/whatsapp';
 import {
   INVOICE_COMPANY,
+  RENTAL_TYPES,
   type InvoiceRecord,
   buildInvoiceShareWaUrl,
   calcInvoiceTotals,
+  extractRentalTypeFromNotes,
   formatInvoiceNumber,
 } from '../../lib/invoice';
 import { listAllSavedInvoices, loadOrBuildInvoiceByCode } from '../../lib/invoice-store';
@@ -90,7 +100,6 @@ const adminNav = [
   ['kalender', 'Kalender rental'],
   ['armada', 'Armada'],
   ['pengemudi-kru', 'Pengemudi & kru'],
-  ['perawatan', 'Perawatan'],
   ['paket', 'Paket rental'],
   ['layanan-tambahan', 'Layanan tambahan'],
   ['pelanggan', 'Pelanggan'],
@@ -852,7 +861,7 @@ async function Portal({
       admin={admin}
       section={section}
       userName={me?.profile?.name || (admin ? 'Admin HIFARA' : 'Pelanggan HIFARA')}
-      userRole={admin ? 'Administrator · Medan' : 'Pelanggan VIP'}
+      userRole={admin ? 'Administrator' : 'Pelanggan VIP'}
       userEmail={me?.user?.email || ''}
       userAvatar={me?.profile?.avatar_url || ''}
       alerts={alerts}
@@ -1611,6 +1620,55 @@ async function BookingForm({
     ).toString();
   const customers = admin ? (await list('profiles')).filter((x) => x.role === 'customer') : [];
 
+  if (admin) {
+    if (!fleet.length || !packages.length) {
+      return (
+        <Empty>
+          Belum ada armada atau paket aktif. Aktifkan minimal satu unit armada dan satu paket rental terlebih dahulu.
+        </Empty>
+      );
+    }
+    const enrichedFleet = fleet.map((x) => {
+      const e = enrichFleetRow(x);
+      return {
+        id: String(x.id),
+        name: String(x.name || e.name),
+        capacity: Number(x.capacity || e.capacity || 6),
+        category: String(e.category || 'Executive Fleet'),
+        image: String(e.image || '/images/alphard-exterior.jpg'),
+      };
+    });
+    return (
+      <AdminOfflineBookingForm
+        customers={customers.map((c) => ({
+          id: String(c.id),
+          name: String(c.name || 'Pelanggan'),
+          phone: String(c.phone || ''),
+        }))}
+        fleet={enrichedFleet}
+        packages={packages.map((p) => ({
+          id: String(p.id),
+          name: String(p.name || 'Paket'),
+          price: Number(p.price || 0),
+          quoteOnly: Boolean(p.quote_only),
+        }))}
+        addons={addons.map((ad) => ({
+          id: String(ad.id),
+          name: String(ad.name || 'Layanan Tambahan'),
+          price: Number(ad.price || 0),
+        }))}
+        dpPercent={Number(s?.dp_percent || INVOICE_COMPANY.defaultDpPercent)}
+        defaultStart={start}
+        defaultEnd={end}
+        defaultFleetId={val(q, 'fleet')}
+        defaultPackageId={val(q, 'package')}
+        defaultDestination={val(q, 'destination')}
+        defaultPassengers={Number(pass) || 1}
+        action={bookingAction}
+      />
+    );
+  }
+
   return (
     <div className="stack">
       {!admin && <SearchForm q={q} actionPath={actionPath} />}
@@ -1728,7 +1786,10 @@ async function BookingForm({
               required
             />
           </div>
-          <Input name="passengers" label="Jumlah penumpang" type="number" value={pass || 1} required />
+          <div className="two">
+            <RentalTypeBookingField />
+            <Input name="passengers" label="Jumlah penumpang" type="number" value={pass || 1} required />
+          </div>
           <h3>Layanan Tambahan</h3>
           {addons.map((x) => (
             <label className="check" key={x.id}>
@@ -3433,79 +3494,311 @@ async function PaymentTable({ items, admin = false }: { items: Row[]; admin?: bo
 
 async function Detail({ b, admin = false }: { b: Row; admin?: boolean }) {
   const s = await db();
-  const { data: pay } = await s
-    .from('payments')
-    .select('*')
-    .eq('booking_id', b.id)
-    .order('created_at', { ascending: false });
-  const { data: refunds } = await s.from('refunds').select('*').eq('booking_id', b.id);
+  const [{ data: pay }, { data: refunds }, { data: fleetRow }, config, invBundle] = await Promise.all([
+    s.from('payments').select('*').eq('booking_id', b.id).order('created_at', { ascending: false }),
+    s.from('refunds').select('*').eq('booking_id', b.id),
+    b.fleet_id ? s.from('fleet').select('*').eq('id', b.fleet_id).maybeSingle() : Promise.resolve({ data: null }),
+    settings(),
+    admin ? loadOrBuildInvoiceByCode(String(b.code)) : Promise.resolve(null),
+  ]);
+
   const paid = (pay || []).filter((x) => x.status === 'diterima').reduce((t, x) => t + Number(x.amount), 0);
   const pending = (pay || []).filter((x) => x.status === 'menunggu').reduce((t, x) => t + Number(x.amount), 0);
   const refunded = (refunds || []).reduce((t, x) => t + Number(x.amount), 0);
   const status = bookingStatus(b);
   const back = '/admin/reservasi/' + b.id;
-  const config = await settings();
-  const invBundle = admin ? await loadOrBuildInvoiceByCode(String(b.code)) : null;
   const currentDpPct =
-    b.dp_percent !== undefined && b.dp_percent !== null
+    invBundle?.invoice.dpPercent ??
+    (b.dp_percent !== undefined && b.dp_percent !== null
       ? Number(b.dp_percent)
       : Number(b.total) > 0 && Number(b.dp) > 0
       ? Math.max(0, Math.min(100, Math.round((Number(b.dp) / Number(b.total)) * 100)))
-      : INVOICE_COMPANY.defaultDpPercent;
+      : INVOICE_COMPANY.defaultDpPercent);
   const invWaShareUrl = invBundle ? buildInvoiceShareWaUrl(invBundle.invoice) : '';
+  const parsedNotes = extractRentalTypeFromNotes(String(b.notes || ''));
+
+  const unitPhoto = (() => {
+    if (fleetRow) return enrichFleetRow(fleetRow as Row).image;
+    const nameLower = String(b.snapshot?.fleet || '').toLowerCase();
+    const matched = showcaseVehicles.find(
+      (v) =>
+        nameLower.includes(v.name.toLowerCase()) ||
+        (nameLower.includes('hiace') && v.category === 'vip-van') ||
+        (nameLower.includes('pearl') && v.slug.includes('pearl'))
+    );
+    return matched?.image || '/images/hero-alphard.jpg';
+  })();
+
+  if (admin) {
+    const crewList = ['terkonfirmasi', 'berlangsung'].includes(status)
+      ? (await list('crew')).filter((x) => x.active)
+      : [];
+
+    return (
+      <div className="detail-cockpit-wrap">
+        <div className="detail-top-bar">
+          <div className="detail-top-left">
+            <Link href="/admin/reservasi" className="btn light btn-sm">
+              ← Reservasi
+            </Link>
+            <h1>{b.code}</h1>
+            <Status value={status} />
+          </div>
+        </div>
+
+        {b.cancel_requested && <div className="alert">Pelanggan meminta pembatalan reservasi ini.</div>}
+
+        <div className="detail-cockpit-grid">
+          {/* LEFT 62%: UNIT PHOTO + COMPACT TRIP SUMMARY + METRICS + PAYMENTS */}
+          <div className="detail-col-main">
+            <div className="card detail-unit-card">
+              <div className="detail-unit-hero">
+                <div className="detail-unit-thumb">
+                  <img src={unitPhoto} alt={String(b.snapshot?.fleet || 'Unit Armada HIFARA')} />
+                </div>
+                <div className="detail-unit-meta">
+                  <h2>{b.snapshot?.fleet || 'Armada HIFARA'}</h2>
+                  <div className="detail-unit-sub">
+                    {b.snapshot?.package} · <strong>{b.passengers} Penumpang</strong>
+                  </div>
+                  {(b.guest_name || b.snapshot?.guest_name) && (
+                    <div className="detail-guest-strip">
+                      <strong>{b.guest_name || b.snapshot?.guest_name}</strong>
+                      <span>·</span>
+                      <a
+                        href={'https://wa.me/' + String(b.guest_phone || b.snapshot?.guest_phone || '').replace(/\D/g, '')}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {b.guest_phone || b.snapshot?.guest_phone}
+                      </a>
+                      {(b.guest_email || b.snapshot?.guest_email) && (
+                        <>
+                          <span>·</span>
+                          <span>{b.guest_email || b.snapshot?.guest_email}</span>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  <div className="detail-kv-grid">
+                    <div>
+                      <small>Jenis Penyewaan</small>
+                      <strong>
+                        {parsedNotes.rentalType}
+                        {parsedNotes.businessName ? ` · ${parsedNotes.businessName}` : ''}
+                      </strong>
+                    </div>
+                    <div>
+                      <small>Jadwal Sewa</small>
+                      <strong>
+                        {waktu(b.start_at)} – {waktu(b.end_at)}
+                      </strong>
+                    </div>
+                    <div>
+                      <small>Penjemputan</small>
+                      <strong>{b.pickup}</strong>
+                    </div>
+                    <div>
+                      <small>Tujuan Perjalanan</small>
+                      <strong>{b.destination}</strong>
+                    </div>
+                    <div className="detail-kv-span2">
+                      <small>Catatan</small>
+                      <strong>{parsedNotes.cleanNotes || '—'}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="detail-metric-strip">
+                {[
+                  ['Total', b.total],
+                  [`DP (${currentDpPct}%)`, b.dp],
+                  ['Diterima', paid],
+                  ['Verifikasi', pending],
+                  ['Sisa', Math.max(0, Number(b.total) - paid)],
+                  ['Refund', refunded],
+                ].map(([t, v]) => (
+                  <div className="detail-metric-chip" key={String(t)}>
+                    <small>{t}</small>
+                    <strong>{rupiah(v)}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card detail-payments-card">
+              <div className="dash-card-head" style={{ marginBottom: 8 }}>
+                <h3 style={{ margin: 0 }}>Riwayat Pembayaran</h3>
+                <small>{(pay || []).length} transaksi</small>
+              </div>
+              <PaymentTable items={pay || []} admin />
+            </div>
+          </div>
+
+          {/* RIGHT 38%: INVOICE QUICK CARD + COMPACT ACTIONS (NO DP FORM HERE) */}
+          <div className="detail-col-side">
+            <div className="card detail-compact-card">
+              <div className="dash-card-head" style={{ marginBottom: 8 }}>
+                <div>
+                  <h3 style={{ margin: 0 }}>
+                    {invBundle ? invBundle.invoice.invoiceNumber : `Invoice ${b.code}`}
+                  </h3>
+                  <small>Atur DP custom, diskon, pajak &amp; cetak PDF di Studio Invoice</small>
+                </div>
+              </div>
+              {invBundle && (
+                <form action={adminAction} style={{ marginBottom: 10 }}>
+                  <Hidden name="mode" value="toggle_invoice_forwarded" />
+                  <Hidden name="code" value={b.code} />
+                  <Hidden name="forwarded" value={invBundle.invoice.forwardedToCustomer ? '0' : '1'} />
+                  <Hidden name="back" value={back} />
+                  <button
+                    type="submit"
+                    className={`inv-list-check-btn ${invBundle.invoice.forwardedToCustomer ? 'is-checked' : ''}`}
+                    style={{ width: '100%', justifyContent: 'center' }}
+                  >
+                    <span className="inv-check-box" aria-hidden="true">
+                      {invBundle.invoice.forwardedToCustomer ? '✓' : ''}
+                    </span>
+                    <span>
+                      {invBundle.invoice.forwardedToCustomer
+                        ? 'Sudah Diteruskan ke Customer'
+                        : 'Tandai Sudah Diteruskan'}
+                    </span>
+                  </button>
+                </form>
+              )}
+              <div className="detail-side-btns">
+                <Btn href={'/admin/invoice/' + b.code} kind="gold btn-shine btn-sm">
+                  Buka Studio Invoice
+                </Btn>
+                {invWaShareUrl && (
+                  <a href={invWaShareUrl} target="_blank" rel="noopener noreferrer" className="btn wa-price-btn btn-sm">
+                    Share WA
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {['menunggu_penawaran', 'penawaran_tersedia'].includes(status) && (
+              <form className="card form detail-compact-card" action={adminAction}>
+                <h3>Penawaran Harga</h3>
+                <Hidden name="mode" value="offer" />
+                <Hidden name="id" value={b.id} />
+                <Hidden name="back" value={back} />
+                <label>
+                  Total Penawaran (Rupiah)
+                  <CurrencyInput name="total" defaultValue={Number(b.total) || 0} required ariaLabel="Total penawaran" />
+                </label>
+                <button className="btn gold btn-shine btn-sm">Kirim Penawaran</button>
+              </form>
+            )}
+
+            {['menunggu_penawaran', 'penawaran_tersedia', 'menunggu_dp', 'menunggu_verifikasi', 'terkonfirmasi', 'berlangsung'].includes(status) && (
+              <form className="card form detail-compact-card" action={adminAction}>
+                <h3>Ubah Status</h3>
+                <Hidden name="mode" value="status" />
+                <Hidden name="id" value={b.id} />
+                <Hidden name="back" value={back} />
+                <Input name="status" label="Status Baru" type="select">
+                  {status === 'terkonfirmasi' && <option value="berlangsung">Perjalanan berlangsung</option>}
+                  {status === 'berlangsung' ? (
+                    <option value="selesai">Selesai</option>
+                  ) : (
+                    <option value="dibatalkan">Batalkan reservasi</option>
+                  )}
+                </Input>
+                <Input name="confirm" type="checkbox" label="Pastikan perubahan status sudah benar." required />
+                <button className="btn light btn-sm">Simpan Status</button>
+              </form>
+            )}
+
+            {['terkonfirmasi', 'berlangsung'].includes(status) && (
+              <form className="card form detail-compact-card" action={adminAction}>
+                <h3>Tugaskan Pengemudi / Kru</h3>
+                <Hidden name="mode" value="assign" />
+                <Hidden name="id" value={b.id} />
+                <Hidden name="back" value={back} />
+                <Input name="crew" label="Pilih Kru" type="select" required>
+                  <option value="">Pilih kru</option>
+                  {crewList.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name} · {x.kind}
+                    </option>
+                  ))}
+                </Input>
+                <button className="btn light btn-sm">Simpan Penugasan</button>
+              </form>
+            )}
+
+            {status === 'dibatalkan' && paid > refunded && (
+              <form className="card form detail-compact-card" action={adminAction}>
+                <h3>Catat Pengembalian Dana</h3>
+                <Hidden name="mode" value="refund" />
+                <Hidden name="id" value={b.id} />
+                <Hidden name="back" value={back} />
+                <label>
+                  Nominal Pengembalian
+                  <CurrencyInput name="amount" defaultValue={0} required ariaLabel="Nominal pengembalian" />
+                </label>
+                <Input name="note" label="Referensi transfer / alasan" required />
+                <button className="btn gold btn-sm">Catat Refund</button>
+              </form>
+            )}
+
+            <form className="card form detail-compact-card detail-danger-card" action={adminAction}>
+              <h3>Hapus Reservasi</h3>
+              <Hidden name="mode" value="booking_delete" />
+              <Hidden name="id" value={b.id} />
+              <Hidden name="back" value="/admin/reservasi" />
+              <Input name="confirm_del" type="checkbox" label={`Konfirmasi hapus permanen ${b.code}`} required />
+              <button type="submit" className="btn danger btn-sm">
+                Hapus Permanen
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="stack">
       <h1>{b.code}</h1>
       <div className="card">
-        <Status value={status} />
-        {b.cancel_requested && <div className="alert">Pelanggan meminta pembatalan.</div>}
-        <h2>{b.snapshot?.fleet}</h2>
-        {(b.guest_name || b.snapshot?.guest_name) && (
-          <div className="guest-admin-info">
-            <span className="rule-chip">Pesanan Tamu (Tanpa Login)</span>
-            <p style={{ margin: '8px 0 4px' }}>
-              <strong>Pemesan:</strong> {b.guest_name || b.snapshot?.guest_name} ·{' '}
-              <strong>WA:</strong>{' '}
-              <a
-                href={'https://wa.me/' + String(b.guest_phone || b.snapshot?.guest_phone || '').replace(/\D/g, '')}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {b.guest_phone || b.snapshot?.guest_phone}
-              </a>
-              {(b.guest_email || b.snapshot?.guest_email) && (
-                <>
-                  {' '}· <strong>Email:</strong> {b.guest_email || b.snapshot?.guest_email}
-                </>
-              )}
-            </p>
+        <div className="detail-unit-hero" style={{ marginBottom: 14 }}>
+          <div className="detail-unit-thumb">
+            <img src={unitPhoto} alt={String(b.snapshot?.fleet || 'Unit Armada HIFARA')} />
           </div>
-        )}
-        <p>
-          {b.snapshot?.package} · {b.passengers} penumpang
-        </p>
-        <p>
-          <strong>Jadwal:</strong> {waktu(b.start_at)} – {waktu(b.end_at)}
-        </p>
-        <p>
-          <strong>Penjemputan:</strong> {b.pickup}
-        </p>
-        <p>
-          <strong>Tujuan:</strong> {b.destination}
-        </p>
-        <p className="pre">{b.notes}</p>
+          <div className="detail-unit-meta">
+            <Status value={status} />
+            {b.cancel_requested && <div className="alert">Permintaan pembatalan sedang ditinjau admin.</div>}
+            <h2 style={{ marginTop: 6 }}>{b.snapshot?.fleet}</h2>
+            <p style={{ marginBottom: 6 }}>
+              {b.snapshot?.package} · {b.passengers} penumpang · <strong>{parsedNotes.rentalType}</strong>
+              {parsedNotes.businessName ? ` (${parsedNotes.businessName})` : ''}
+            </p>
+            <p style={{ marginBottom: 4 }}>
+              <strong>Jadwal:</strong> {waktu(b.start_at)} – {waktu(b.end_at)}
+            </p>
+            <p style={{ marginBottom: 4 }}>
+              <strong>Rute:</strong> {b.pickup} → {b.destination}
+            </p>
+            {parsedNotes.cleanNotes && <p className="pre">{parsedNotes.cleanNotes}</p>}
+          </div>
+        </div>
         {b.hold_until && status === 'menunggu_dp' && <p>Batas pembayaran: {waktu(b.hold_until)}</p>}
-        <div className="grid">
+        <div className="detail-metric-strip">
           {[
             ['Total', b.total],
-            ['DP', b.dp],
+            [`DP (${currentDpPct}%)`, b.dp],
             ['Diterima', paid],
-            ['Menunggu verifikasi', pending],
-            ['Sisa tagihan', Math.max(0, b.total - paid)],
-            ['Refund tercatat', refunded],
+            ['Verifikasi', pending],
+            ['Sisa', Math.max(0, Number(b.total) - paid)],
+            ['Refund', refunded],
           ].map(([t, v]) => (
-            <div className="card metric compact" key={String(t)}>
+            <div className="detail-metric-chip" key={String(t)}>
               <small>{t}</small>
               <strong>{rupiah(v)}</strong>
             </div>
@@ -3513,86 +3806,7 @@ async function Detail({ b, admin = false }: { b: Row; admin?: boolean }) {
         </div>
       </div>
 
-      {admin ? (
-        <div className="grid">
-          <form className="card form" action={adminAction}>
-            <h3>Pengaturan Down Payment (DP Custom)</h3>
-            <p style={{ marginBottom: 8, fontSize: 13 }}>
-              Default <strong>20%</strong> atau atur persentase DP khusus untuk reservasi ini. Nominal DP &amp; Invoice akan otomatis diperbarui.
-            </p>
-            <Hidden name="mode" value="set_booking_dp" />
-            <Hidden name="id" value={b.id} />
-            <Hidden name="back" value={back} />
-            <Input
-              name="dp_percent"
-              label="Persentase Down Payment (%)"
-              type="number"
-              value={currentDpPct}
-              required
-            />
-            <button className="btn gold btn-shine">Simpan DP ({currentDpPct}%)</button>
-          </form>
-          {['menunggu_penawaran', 'penawaran_tersedia'].includes(status) && (
-            <form className="card form" action={adminAction}>
-              <h3>Penawaran harga</h3>
-              <Hidden name="mode" value="offer" />
-              <Hidden name="id" value={b.id} />
-              <Hidden name="back" value={back} />
-              <Input name="total" label="Total penawaran (Rp)" type="number" value={b.total} required />
-              <button>Kirim penawaran</button>
-            </form>
-          )}
-          {['menunggu_penawaran', 'penawaran_tersedia', 'menunggu_dp', 'menunggu_verifikasi', 'terkonfirmasi', 'berlangsung'].includes(status) && (
-            <form className="card form" action={adminAction}>
-              <h3>Ubah status</h3>
-              <Hidden name="mode" value="status" />
-              <Hidden name="id" value={b.id} />
-              <Hidden name="back" value={back} />
-              <Input name="status" label="Status baru" type="select">
-                {status === 'terkonfirmasi' && <option value="berlangsung">Perjalanan berlangsung</option>}
-                {status === 'berlangsung' ? (
-                  <option value="selesai">Selesai</option>
-                ) : (
-                  <option value="dibatalkan">Batalkan reservasi</option>
-                )}
-              </Input>
-              <Input name="confirm" type="checkbox" label="Saya memastikan perubahan ini benar." required />
-              <button>Simpan status</button>
-            </form>
-          )}
-          {['terkonfirmasi', 'berlangsung'].includes(status) && (
-            <form className="card form" action={adminAction}>
-              <h3>Tugaskan pengemudi atau kru</h3>
-              <Hidden name="mode" value="assign" />
-              <Hidden name="id" value={b.id} />
-              <Hidden name="back" value={back} />
-              <Input name="crew" label="Kru" type="select" required>
-                <option value="">Pilih kru</option>
-                {(await list('crew'))
-                  .filter((x) => x.active)
-                  .map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name} · {x.kind}
-                    </option>
-                  ))}
-              </Input>
-              <button>Simpan penugasan</button>
-            </form>
-          )}
-          {status === 'dibatalkan' && paid > refunded && (
-            <form className="card form" action={adminAction}>
-              <h3>Catat refund yang sudah ditransfer</h3>
-              <Hidden name="mode" value="refund" />
-              <Hidden name="id" value={b.id} />
-              <Hidden name="back" value={back} />
-              <Input name="amount" label="Nominal" type="number" required />
-              <Input name="note" label="Referensi transfer / alasan" required />
-              <button>Catat pengembalian</button>
-            </form>
-          )}
-        </div>
-      ) : (
-        <div className="grid">
+      <div className="grid">
           {status === 'penawaran_tersedia' && (
             <form className="form card" action={customerAction}>
               <Hidden name="mode" value="accept" />
@@ -3634,62 +3848,22 @@ async function Detail({ b, admin = false }: { b: Row; admin?: boolean }) {
                 <button className="btn danger">Ajukan pembatalan</button>
               </form>
             )}
-        </div>
-      )}
+      </div>
 
       <h2>Riwayat pembayaran</h2>
-      <PaymentTable items={pay || []} admin={admin} />
+      <PaymentTable items={pay || []} admin={false} />
 
-      <h2>Dokumen Invoice (A5 PDF)</h2>
+      <h2>Dokumen Invoice</h2>
       <div className="card">
-        <div className="dash-card-head" style={{ marginBottom: 10 }}>
-          <div>
-            <h3 style={{ margin: 0 }}>
-              {invBundle ? invBundle.invoice.invoiceNumber : `Invoice ${b.code}`}
-            </h3>
-            <small>PT. Hilya Fathiyah Rachmat Group · Ref {b.code}</small>
-          </div>
-          {admin && invBundle && (
-            <form action={adminAction}>
-              <Hidden name="mode" value="toggle_invoice_forwarded" />
-              <Hidden name="code" value={b.code} />
-              <Hidden name="forwarded" value={invBundle.invoice.forwardedToCustomer ? '0' : '1'} />
-              <Hidden name="back" value={back} />
-              <button
-                type="submit"
-                className={`inv-list-check-btn ${invBundle.invoice.forwardedToCustomer ? 'is-checked' : ''}`}
-              >
-                <span className="inv-check-box" aria-hidden="true">
-                  {invBundle.invoice.forwardedToCustomer ? '✓' : ''}
-                </span>
-                <span>
-                  {invBundle.invoice.forwardedToCustomer
-                    ? 'Sudah Diteruskan ke Customer'
-                    : 'Tandai Sudah Diteruskan'}
-                </span>
-              </button>
-            </form>
-          )}
-        </div>
         <p style={{ marginBottom: 12 }}>
           Total: <strong>{rupiah(b.total)}</strong> · DP ({currentDpPct}%):{' '}
           <strong>{rupiah(b.dp)}</strong> · Diterima: <strong>{rupiah(paid)}</strong> · Sisa:{' '}
           <strong>{rupiah(Math.max(0, Number(b.total) - paid))}</strong>
         </p>
         <div className="actions">
-          <Btn href={(admin ? '/admin/invoice/' : '/akun/invoice/') + b.code} kind="gold btn-shine">
-            {admin ? 'Buka Studio Invoice & Download PDF (A5)' : 'Lihat & Download Invoice PDF (A5)'}
+          <Btn href={'/akun/invoice/' + b.code} kind="gold btn-shine">
+            Lihat &amp; Download Invoice PDF
           </Btn>
-          {admin && invWaShareUrl && (
-            <a
-              href={invWaShareUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn wa-price-btn"
-            >
-              Share Invoice ke WA Customer
-            </a>
-          )}
         </div>
       </div>
     </div>
@@ -3880,26 +4054,60 @@ function ModuleForm({ page, data }: { page: string; data?: Row }) {
     ? Array.from(new Set(m.fields.map((f) => f.group || 'Umum')))
     : [''];
 
-  const renderField = (f: Field) => (
-    <div key={f.name} className={f.span === 2 || f.name === 'image_url' ? 'field-span-2' : ''}>
-      {f.name === 'image_url' ? (
-        <ImageDropField
-          name={f.name}
-          label="Foto / Gambar (Tarik & Lepas atau Pilih Preset)"
-          defaultValue={data?.[f.name] || ''}
-        />
-      ) : (
-        <Input
-          name={f.name}
-          label={f.label}
-          type={f.type}
-          value={data?.[f.name]}
-          required={f.required}
-          placeholder={f.placeholder}
-        />
-      )}
-    </div>
-  );
+  const SOCIAL_PLATFORM_MAP: Record<string, 'instagram' | 'tiktok' | 'facebook' | 'youtube'> = {
+    instagram_url: 'instagram',
+    tiktok_url: 'tiktok',
+    facebook_url: 'facebook',
+    youtube_url: 'youtube',
+  };
+
+  const renderField = (f: Field) => {
+    if (page === 'pengaturan' && (f.name === 'map_lat' || f.name === 'map_lng')) {
+      return null;
+    }
+    if (page === 'pengaturan' && f.name === 'address') {
+      return (
+        <div key={f.name} className="field-span-2">
+          <OfficeMapPickerField
+            defaultAddress={String(data?.address || '')}
+            defaultLat={Number(data?.map_lat)}
+            defaultLng={Number(data?.map_lng)}
+          />
+        </div>
+      );
+    }
+    if (page === 'pengaturan' && SOCIAL_PLATFORM_MAP[f.name]) {
+      return (
+        <div key={f.name}>
+          <SocialUsernameField
+            name={f.name}
+            platform={SOCIAL_PLATFORM_MAP[f.name]}
+            defaultValue={String(data?.[f.name] || '')}
+          />
+        </div>
+      );
+    }
+    return (
+      <div key={f.name} className={f.span === 2 || f.name === 'image_url' ? 'field-span-2' : ''}>
+        {f.name === 'image_url' ? (
+          <ImageDropField
+            name={f.name}
+            label="Foto / Gambar (Tarik & Lepas atau Pilih Preset)"
+            defaultValue={data?.[f.name] || ''}
+          />
+        ) : (
+          <Input
+            name={f.name}
+            label={f.label}
+            type={f.type}
+            value={data?.[f.name]}
+            required={f.required}
+            placeholder={f.placeholder}
+          />
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="module-form-shell">
@@ -4004,11 +4212,13 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
   } else if (p === 'invoice' && id) {
     body = <Invoice code={id} admin />;
   } else if (p === '' || p === 'laporan') {
-    const [bookings, payments, refunds, fleet] = await Promise.all([
+    const [bookings, payments, refunds, fleet, savedInvoices, rawRequests] = await Promise.all([
       list('bookings'),
       list('payments'),
       list('refunds'),
       list('fleet'),
+      listAllSavedInvoices(),
+      safeBookingRequests(),
     ]);
     const rawMonth = val(q, 'month');
     const month = /^\d{4}-\d{2}$/.test(rawMonth) ? rawMonth : '';
@@ -4035,24 +4245,58 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
     const bs = bookings.filter(filter);
     const ps = payments.filter(filter);
     const rs = refunds.filter(filter);
-    const received = ps.filter((x) => x.status === 'diterima').reduce((t, x) => t + Number(x.amount), 0);
     const returned = rs.reduce((t, x) => t + Number(x.amount), 0);
-    const outstanding = bs
-      .filter((x) =>
-        ['menunggu_dp', 'menunggu_verifikasi', 'terkonfirmasi', 'berlangsung', 'selesai'].includes(bookingStatus(x))
-      )
-      .reduce(
-        (t, x) =>
-          t +
-          Math.max(
-            0,
-            Number(x.total) -
-              payments
-                .filter((y) => y.booking_id === x.id && y.status === 'diterima')
-                .reduce((s, y) => s + Number(y.amount), 0)
-          ),
-        0
-      );
+
+    // Hitung total pemasukan (DP + Pelunasan) terintegrasi dari Portal Payments & Studio Invoice/Pembayaran
+    const portalPaidByBooking: Record<string, number> = {};
+    for (const py of ps) {
+      if (py.status !== 'diterima') continue;
+      const bid = String(py.booking_id);
+      portalPaidByBooking[bid] = (portalPaidByBooking[bid] || 0) + Number(py.amount || 0);
+    }
+
+    const handledCodes = new Set<string>();
+    let totalReceivedUnified = 0;
+    let totalOutstandingUnified = 0;
+
+    for (const b of bs) {
+      const code = String(b.code || '');
+      handledCodes.add(code);
+      const saved = savedInvoices[code];
+      const portalPaid = portalPaidByBooking[String(b.id)] || 0;
+      const invTotals = saved ? calcInvoiceTotals(saved) : null;
+      const effectivePaid = Math.max(portalPaid, invTotals ? invTotals.paidAmount : 0);
+      const effectiveTotal = invTotals && invTotals.grandTotal > 0 ? invTotals.grandTotal : Number(b.total || 0);
+      totalReceivedUnified += effectivePaid;
+      if (
+        ['menunggu_dp', 'menunggu_verifikasi', 'terkonfirmasi', 'berlangsung', 'selesai'].includes(
+          bookingStatus(b)
+        )
+      ) {
+        totalOutstandingUnified += Math.max(0, effectiveTotal - effectivePaid);
+      }
+    }
+
+    // Tambahkan pemasukan & sisa tagihan dari invoice permintaan booking WA (yang di luar tabel bookings)
+    for (const [code, inv] of Object.entries(savedInvoices)) {
+      if (handledCodes.has(code)) continue;
+      const invDate = inv.paymentUpdatedAt
+        ? toJakartaYmd(inv.paymentUpdatedAt)
+        : inv.invoiceDate || '';
+      if (effFrom && invDate && invDate < effFrom) continue;
+      if (effTo && invDate && invDate > effTo) continue;
+      const t = calcInvoiceTotals(inv);
+      totalReceivedUnified += t.paidAmount;
+      totalOutstandingUnified += t.totalPayment;
+    }
+
+    const received = totalReceivedUnified;
+    const outstanding = totalOutstandingUnified;
+    const unpaidInvoiceCount = Object.values(savedInvoices).filter((inv) => {
+      const t = calcInvoiceTotals(inv);
+      return t.grandTotal > 0 && t.totalPayment > 0;
+    }).length;
+    const totalBookingsDisplay = bs.length + rawRequests.filter((r) => filter({ created_at: r.created_at })).length;
     const counts = Object.entries(
       bs.reduce((a: Record<string, number>, b) => {
         const k = bookingStatus(b);
@@ -4150,9 +4394,14 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
               Pemantauan real-time transaksi, armada, dan antrean verifikasi dari database Supabase.
             </p>
           </div>
-          <Btn href="/admin/reservasi" kind="gold btn-sm">
-            + Kelola Reservasi
-          </Btn>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Btn href="/admin/pembayaran" kind="light btn-sm">
+              Kelola Pembayaran
+            </Btn>
+            <Btn href="/admin/reservasi" kind="gold btn-sm">
+              + Kelola Reservasi
+            </Btn>
+          </div>
         </div>
 
         <AdminPeriodFilter
@@ -4160,15 +4409,15 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
           activeMonth={month}
           activeFrom={from}
           activeTo={to}
-          totalMatched={bs.length}
+          totalMatched={totalBookingsDisplay}
         />
 
         <AdminAnalytics
-          receivedNet={received - returned}
-          bookingCount={bs.length}
+          receivedNet={Math.max(0, received - returned)}
+          bookingCount={totalBookingsDisplay}
           outstanding={outstanding}
           activeFleet={fleet.filter((x) => x.active).length}
-          pendingPayments={ps.filter((x) => x.status === 'menunggu').length}
+          pendingPayments={ps.filter((x) => x.status === 'menunggu').length + unpaidInvoiceCount}
           pendingQuotes={bs.filter((x) => x.status === 'menunggu_penawaran').length}
           cancelRequests={bs.filter((x) => x.cancel_requested).length}
           seriesLabels={seriesLabels}
@@ -4263,24 +4512,21 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
         };
       });
       body = (
-        <>
-          <div className="dash-card-head" style={{ marginBottom: 14 }}>
+        <div className="reservasi-workspace">
+          <div className="dash-card-head reservasi-top-head">
             <div>
               <h1>Manajemen Reservasi &amp; Permintaan Booking</h1>
               <p style={{ marginBottom: 0 }}>
-                Kelola permintaan cek ketersediaan via WhatsApp, atur DP custom, cetak invoice A5 PDF, serta pantau reservasi terkonfirmasi.
+                Kelola permintaan WhatsApp dan reservasi terkonfirmasi secara ringkas dan terstruktur.
               </p>
             </div>
+            <OfflineBookingTrigger modalSlot={<BookingForm q={q} admin />} />
           </div>
-          <AdminRequestsBoard requests={reqItems} action={adminAction} />
-          <div className="dash-card-head" style={{ marginBottom: 10 }}>
-            <div>
-              <h2 style={{ margin: 0 }}>Reservasi Terkonfirmasi &amp; Riwayat Transaksi</h2>
-              <small>Data transaksi historis dan reservasi offline internal dengan pengelolaan tarif &amp; DP custom.</small>
-            </div>
+          <div className="reservasi-split-grid">
+            <AdminRequestsBoard requests={reqItems} action={adminAction} />
+            <AdminBookingsBoard items={bookingItems} action={adminAction} />
           </div>
-          <AdminBookingsBoard items={bookingItems} offlineModalSlot={<BookingForm q={q} admin />} />
-        </>
+        </div>
       );
     } else if (p === 'invoice') {
       const todayYmd = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
@@ -4318,6 +4564,11 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
               totalPayment: Math.max(0, total - paidAmt),
               dpPct,
               paidAmount: paidAmt,
+              paymentStatus: (total > 0 && paidAmt >= total
+                ? 'LUNAS'
+                : paidAmt > 0
+                ? 'DP DITERIMA'
+                : 'MENUNGGU PEMBAYARAN') as 'LUNAS' | 'DP DITERIMA' | 'MENUNGGU PEMBAYARAN',
             };
         const customerName =
           saved?.customerName ||
@@ -4340,6 +4591,7 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
           dpPercent: totals.dpPct,
           dpAmount: totals.dpAmount,
           paidAmount: totals.paidAmount,
+          paymentStatus: totals.paymentStatus,
           forwarded: !!saved?.forwardedToCustomer,
           forwardedAtLabel: saved?.forwardedAt ? waktu(saved.forwardedAt) : '',
           waShareUrl: saved
@@ -4378,7 +4630,14 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
         const invNum = saved?.invoiceNumber || formatInvoiceNumber(todayYmd, ++autoSeq);
         const totals = saved
           ? calcInvoiceTotals(saved)
-          : { grandTotal: 0, dpAmount: 0, totalPayment: 0, dpPct: 20, paidAmount: 0 };
+          : {
+              grandTotal: 0,
+              dpAmount: 0,
+              totalPayment: 0,
+              dpPct: 20,
+              paidAmount: 0,
+              paymentStatus: 'MENUNGGU PEMBAYARAN' as const,
+            };
         const customerName = saved?.customerName || String(r.customer_name || 'Pelanggan HIFARA');
         const customerPhone = saved?.customerPhone || String(r.customer_phone || '');
         const itemSummary = `${r.vehicle_name || 'Armada HIFARA'} · ${r.destination || 'Medan'}`;
@@ -4397,6 +4656,7 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
           dpPercent: totals.dpPct,
           dpAmount: totals.dpAmount,
           paidAmount: totals.paidAmount,
+          paymentStatus: totals.paymentStatus,
           forwarded: !!saved?.forwardedToCustomer,
           forwardedAtLabel: saved?.forwardedAt ? waktu(saved.forwardedAt) : '',
           waShareUrl: saved
@@ -4430,13 +4690,16 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
 
       body = (
         <>
-          <div className="dash-card-head" style={{ marginBottom: 14 }}>
+          <div className="dash-card-head" style={{ marginBottom: 10 }}>
             <div>
-              <h1>Manajemen Invoice &amp; Cetak PDF (A5)</h1>
+              <h1>Manajemen Invoice &amp; Cetak PDF</h1>
               <p style={{ marginBottom: 0 }}>
-                Buat, atur DP custom, download PDF ukuran A5, bagikan langsung ke WhatsApp customer, dan tandai status penerusan invoice.
+                Buat invoice, atur DP custom, download PDF, share WA customer, dan pantau status pembayaran.
               </p>
             </div>
+            <Btn href="/admin/pembayaran" kind="gold btn-sm">
+              Kelola Pembayaran →
+            </Btn>
           </div>
           <AdminInvoicesBoard rows={invoiceRows} action={adminAction} />
         </>
@@ -4501,31 +4764,180 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
       );
     }
   } else if (p === 'pembayaran') {
+    const [bs, rawReqs, savedInvoices, portalPayments] = await Promise.all([
+      list('bookings'),
+      safeBookingRequests(),
+      listAllSavedInvoices(),
+      list('payments'),
+    ]);
+
+    const todayYmd = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const portalPaidByBooking: Record<string, number> = {};
+    for (const py of portalPayments) {
+      if (py.status !== 'diterima') continue;
+      const bid = String(py.booking_id);
+      portalPaidByBooking[bid] = (portalPaidByBooking[bid] || 0) + Number(py.amount || 0);
+    }
+
+    let autoSeq = Object.keys(savedInvoices).length;
+    const hubItems: PaymentHubItem[] = [];
+
+    for (const b of bs) {
+      const code = String(b.code || '');
+      if (!code) continue;
+      const saved = savedInvoices[code];
+      const total = Number(b.total || 0);
+      const dpPct =
+        saved?.dpPercent ??
+        (b.dp_percent !== undefined && b.dp_percent !== null
+          ? Number(b.dp_percent)
+          : total > 0 && Number(b.dp) > 0
+          ? Math.round((Number(b.dp) / total) * 100)
+          : INVOICE_COMPANY.defaultDpPercent);
+      const portalPaid = portalPaidByBooking[String(b.id)] || 0;
+      const invNum = saved?.invoiceNumber || formatInvoiceNumber(todayYmd, ++autoSeq);
+      const parsed = extractRentalTypeFromNotes(String(b.notes || ''));
+      const totals = saved
+        ? calcInvoiceTotals({
+            ...saved,
+            paidAmount: Math.max(saved.paidAmount || 0, portalPaid),
+          })
+        : calcInvoiceTotals({
+            items: [{ id: '1', description: '', qty: 1, unit: 'hari', price: total }],
+            discountPercent: 0,
+            taxPercent: 0,
+            dpPercent: dpPct,
+            paidAmount: portalPaid,
+          });
+
+      const startYmd =
+        saved?.rentalStartDate ||
+        (b.start_at
+          ? new Date(b.start_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
+          : todayYmd);
+      const endYmd =
+        saved?.rentalEndDate ||
+        (b.end_at
+          ? new Date(b.end_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
+          : startYmd);
+
+      hubItems.push({
+        sourceType: 'booking',
+        sourceCode: code,
+        sourceId: String(b.id),
+        invoiceNumber: invNum,
+        customerName:
+          saved?.customerName ||
+          String(b.guest_name || b.snapshot?.guest_name || 'Pelanggan Terdaftar'),
+        businessName: saved?.businessName || parsed.businessName,
+        customerPhone:
+          saved?.customerPhone || String(b.guest_phone || b.snapshot?.guest_phone || ''),
+        rentalType: saved?.rentalType || parsed.rentalType,
+        unitSummary: `${b.snapshot?.fleet || 'Armada HIFARA'} · ${b.destination || 'Medan'}`,
+        rentalStartDate: startYmd,
+        rentalEndDate: endYmd,
+        grandTotal: totals.grandTotal,
+        dpPercent: totals.dpPct,
+        dpTarget: totals.dpAmount,
+        dpPaid: totals.dpPaid,
+        settlementPaid: totals.settlementPaid,
+        totalPaid: totals.paidAmount,
+        remaining: totals.totalPayment,
+        paymentStatus: totals.paymentStatus,
+        dpProofUrl: saved?.dpProofUrl || '',
+        settlementProofUrl: saved?.settlementProofUrl || '',
+        paymentNote: saved?.paymentNote || '',
+        paymentUpdatedLabel: saved?.paymentUpdatedAt ? waktu(saved.paymentUpdatedAt) : '',
+      });
+    }
+
+    for (const r of rawReqs) {
+      const code = String(r.code || '');
+      if (!code || hubItems.some((x) => x.sourceCode === code)) continue;
+      const saved = savedInvoices[code];
+      const invNum = saved?.invoiceNumber || formatInvoiceNumber(todayYmd, ++autoSeq);
+      const parsed = extractRentalTypeFromNotes(String(r.customer_notes || ''));
+      const totals = saved
+        ? calcInvoiceTotals(saved)
+        : calcInvoiceTotals({
+            items: [{ id: '1', description: '', qty: 1, unit: 'hari', price: 0 }],
+            discountPercent: 0,
+            taxPercent: 0,
+            dpPercent: 20,
+            paidAmount: 0,
+          });
+
+      hubItems.push({
+        sourceType: 'request',
+        sourceCode: code,
+        sourceId: String(r.booking_id),
+        invoiceNumber: invNum,
+        customerName: saved?.customerName || String(r.customer_name || 'Pelanggan HIFARA'),
+        businessName: saved?.businessName || parsed.businessName,
+        customerPhone: saved?.customerPhone || String(r.customer_phone || ''),
+        rentalType: saved?.rentalType || parsed.rentalType,
+        unitSummary: `${r.vehicle_name || 'Armada HIFARA'} · ${r.destination || 'Medan'}`,
+        rentalStartDate: saved?.rentalStartDate || String(r.start_date || todayYmd),
+        rentalEndDate: saved?.rentalEndDate || String(r.end_date || r.start_date || todayYmd),
+        grandTotal: totals.grandTotal,
+        dpPercent: totals.dpPct,
+        dpTarget: totals.dpAmount,
+        dpPaid: totals.dpPaid,
+        settlementPaid: totals.settlementPaid,
+        totalPaid: totals.paidAmount,
+        remaining: totals.totalPayment,
+        paymentStatus: totals.paymentStatus,
+        dpProofUrl: saved?.dpProofUrl || '',
+        settlementProofUrl: saved?.settlementProofUrl || '',
+        paymentNote: saved?.paymentNote || '',
+        paymentUpdatedLabel: saved?.paymentUpdatedAt ? waktu(saved.paymentUpdatedAt) : '',
+      });
+    }
+
+    const pendingPortalCount = portalPayments.filter((x) => x.status === 'menunggu').length;
+
     body = (
       <>
-        <h1>Verifikasi pembayaran</h1>
-        <p>Periksa mutasi rekening perusahaan sebelum menerima pembayaran.</p>
-        <PaymentTable items={await list('payments')} admin />
+        <div className="dash-card-head" style={{ marginBottom: 10 }}>
+          <div>
+            <h1>Kelola Pembayaran &amp; Rekap Pemasukan</h1>
+            <p style={{ marginBottom: 0 }}>
+              Kelola DP, pelunasan, upload bukti transfer, dan pantau total pemasukan terintegrasi dengan Invoice &amp; Dashboard.
+            </p>
+          </div>
+          <Btn href="/admin/invoice" kind="light btn-sm">
+            Daftar Invoice →
+          </Btn>
+        </div>
+        <AdminPaymentsHub
+          items={hubItems}
+          action={adminAction}
+          portalPendingCount={pendingPortalCount}
+          portalVerificationSlot={
+            portalPayments.length ? <PaymentTable items={portalPayments} admin /> : undefined
+          }
+        />
       </>
     );
-  } else if (p === 'kalender' || p === 'perawatan') {
+  } else if (p === 'perawatan') {
+    redirect('/admin/kalender');
+  } else if (p === 'kalender') {
     const [fleet, rawSlots, cfg, crewRows, bookingRows, assignmentRows] = await Promise.all([
       list('fleet'),
       list('slots'),
       settings(),
       list('crew'),
       list('bookings'),
-      p === 'kalender' ? list('assignments') : Promise.resolve([] as Row[]),
+      list('assignments'),
     ]);
     const bufferMins = Number(cfg?.buffer_minutes ?? 120);
     const holdMins = Number(cfg?.hold_minutes ?? 120);
     const activeAllSlots = rawSlots.filter(
       (x) => x.active && (!x.expires_at || new Date(x.expires_at).getTime() > Date.now())
     );
-    const slots = activeAllSlots.filter((x) => p !== 'perawatan' || x.kind === 'perawatan');
+    const slots = activeAllSlots;
     const bookedSlotsCount = activeAllSlots.filter((x) => !!x.booking_id).length;
-    const maintenanceSlotsCount = activeAllSlots.filter((x) => x.kind === 'perawatan').length;
-    const opsBlockCount = activeAllSlots.filter((x) => !x.booking_id && x.kind !== 'perawatan').length;
+    const opsBlockCount = activeAllSlots.filter((x) => !x.booking_id).length;
     const activeAssignments = assignmentRows.filter((x) => x.active);
     const fleetMap = new Map(fleet.map((f) => [String(f.id), enrichFleetRow(f)]));
     const crewMap = new Map(crewRows.map((c) => [String(c.id), c]));
@@ -4533,68 +4945,44 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
 
     body = (
       <>
-        <div className="dash-card-head" style={{ marginBottom: 14 }}>
+        <div className="dash-card-head" style={{ marginBottom: 12 }}>
           <div>
-            <h1>{p === 'kalender' ? 'Kalender & Agenda Armada' : 'Perawatan & Servis Kendaraan'}</h1>
+            <h1>Kalender &amp; Agenda Armada</h1>
             <p style={{ marginBottom: 0 }}>
-              {p === 'kalender'
-                ? 'Pantau seluruh slot aktif, blokir operasional, dan penugasan kru dalam zona waktu WIB tanpa bentrok.'
-                : 'Jadwalkan servis berkala, inspeksi kabin, dan blokir perawatan agar armada selalu prima.'}
+              Pantau seluruh slot aktif, blokir operasional, dan penugasan kru dalam zona waktu WIB tanpa bentrok.
             </p>
           </div>
-          <Btn href={p === 'kalender' ? '/admin/perawatan' : '/admin/kalender'} kind="light btn-sm">
-            {p === 'kalender' ? 'Buka Perawatan →' : '← Kalender Penuh'}
-          </Btn>
         </div>
 
-        <div className="admin-mini-stats" style={{ marginBottom: 20 }}>
-          {p === 'kalender' ? (
-            <>
-              <div className="dash-card admin-mini-stat">
-                <small>Total Slot Aktif</small>
-                <strong style={{ color: '#f0cf70' }}>{activeAllSlots.length}</strong>
-              </div>
-              <div className="dash-card admin-mini-stat">
-                <small>Booking Terjadwal</small>
-                <strong style={{ color: '#34d399' }}>{bookedSlotsCount}</strong>
-              </div>
-              <div className="dash-card admin-mini-stat">
-                <small>Perawatan / Blokir Ops</small>
-                <strong style={{ color: '#fb923c' }}>{maintenanceSlotsCount + opsBlockCount}</strong>
-              </div>
-              <div className="dash-card admin-mini-stat">
-                <small>Penugasan Kru Aktif</small>
-                <strong style={{ color: '#38bdf8' }}>{activeAssignments.length}</strong>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="dash-card admin-mini-stat">
-                <small>Slot Servis Aktif</small>
-                <strong style={{ color: '#fb923c' }}>{maintenanceSlotsCount}</strong>
-              </div>
-              <div className="dash-card admin-mini-stat">
-                <small>Armada Aktif Siap Jalan</small>
-                <strong style={{ color: '#34d399' }}>{fleet.filter((f) => f.active).length} Unit</strong>
-              </div>
-              <div className="dash-card admin-mini-stat">
-                <small>Jeda Sterilisasi Otomatis</small>
-                <strong style={{ color: '#f0cf70' }}>{bufferMins} Menit</strong>
-              </div>
-            </>
-          )}
+        <div className="admin-mini-stats is-compact-4" style={{ marginBottom: 14 }}>
+          <div className="dash-card admin-mini-stat">
+            <small>Total Slot Aktif</small>
+            <strong style={{ color: '#f0cf70' }}>{activeAllSlots.length}</strong>
+          </div>
+          <div className="dash-card admin-mini-stat">
+            <small>Booking Terjadwal</small>
+            <strong style={{ color: '#34d399' }}>{bookedSlotsCount}</strong>
+          </div>
+          <div className="dash-card admin-mini-stat">
+            <small>Blokir Operasional</small>
+            <strong style={{ color: '#fb923c' }}>{opsBlockCount}</strong>
+          </div>
+          <div className="dash-card admin-mini-stat">
+            <small>Penugasan Kru Aktif</small>
+            <strong style={{ color: '#38bdf8' }}>{activeAssignments.length}</strong>
+          </div>
         </div>
 
         <div className="two">
           <form className="form card" action={adminAction}>
             <div className="dash-card-head" style={{ marginBottom: 4 }}>
               <div>
-                <h3>{p === 'perawatan' ? 'Jadwalkan Servis / Perawatan' : 'Blokir Jadwal Kendaraan'}</h3>
+                <h3>Blokir Jadwal Kendaraan</h3>
                 <small>Otomatis mengunci unit agar tidak bisa dipesan pada rentang waktu ini.</small>
               </div>
             </div>
             <Hidden name="mode" value="block" />
-            <Hidden name="back" value={'/admin/' + p} />
+            <Hidden name="back" value="/admin/kalender" />
             <Input name="fleet" label="Pilih Armada" type="select" required>
               <option value="">— Pilih kendaraan —</option>
               {fleet.map((x) => (
@@ -4607,23 +4995,13 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
               <Input name="start" label="Mulai (WIB)" type="datetime-local" required />
               <Input name="end" label="Selesai (WIB)" type="datetime-local" required />
             </div>
-            <Input
-              name="kind"
-              label="Jenis Blokir"
-              type="select"
-              value={p === 'perawatan' ? 'perawatan' : 'blokir'}
-            >
-              <option value="perawatan">Perawatan / Servis Berkala</option>
-              <option value="blokir">Blokir Operasional Internal</option>
-            </Input>
+            <Hidden name="kind" value="blokir" />
             <Input
               name="note"
-              label="Catatan Jadwal / Bengkel"
-              placeholder="Contoh: Servis 20.000 km Auto2000 Gatot Subroto"
+              label="Catatan Jadwal"
+              placeholder="Contoh: Blokir persiapan armada VIP / acara khusus"
             />
-            <button className="btn gold btn-shine">
-              {p === 'perawatan' ? '+ Simpan Jadwal Perawatan' : '+ Simpan Blokir Jadwal'}
-            </button>
+            <button className="btn gold btn-shine">+ Simpan Blokir Jadwal</button>
           </form>
 
           <div className="card rules-bento">
@@ -4693,7 +5071,7 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
         <section className="section" style={{ paddingBottom: 16 }}>
           <div className="dash-card-head" style={{ marginBottom: 14 }}>
             <div>
-              <h2>{p === 'perawatan' ? 'Daftar Jadwal Perawatan Aktif' : 'Daftar Slot Jadwal Armada Aktif'}</h2>
+              <h2>Daftar Slot Jadwal Armada Aktif</h2>
               <small>{slots.length} slot aktif tercatat saat ini</small>
             </div>
           </div>
@@ -4903,7 +5281,7 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
             />
             <h3>{me.profile?.name || 'Admin HIFARA'}</h3>
             <p style={{ marginBottom: 8 }}>{me.user.email}</p>
-            <span className="rule-chip">Administrator · Medan</span>
+            <span className="rule-chip">Administrator</span>
             <div className="actions" style={{ justifyContent: 'center', marginTop: 18 }}>
               <Btn href="/atur-ulang-kata-sandi" kind="light btn-sm">
                 Ubah Kata Sandi
@@ -4911,16 +5289,16 @@ async function Admin({ path, q }: { path: string[]; q: Search }) {
             </div>
           </div>
 
-          <form className="form card admin-compact-card" action={adminAction}>
+          <form className="form card admin-compact-card" action={adminAction} encType="multipart/form-data">
             <h3>Perbarui Informasi Profil</h3>
             <Hidden name="mode" value="admin_profile" />
             <div className="admin-form-grid">
               <Input name="name" label="Nama Lengkap Admin" value={me.profile?.name} required />
               <Input name="phone" label="No. WhatsApp" type="tel" value={me.profile?.phone} />
               <div className="field-span-2">
-                <ImageDropField
+                <AvatarCropField
                   name="avatar_url"
-                  label="Foto Profil Admin (Default tersedia, bisa diganti)"
+                  label="Foto Profil Admin (Crop 1:1 · Zoom & Geser)"
                   defaultValue={me.profile?.avatar_url || '/images/avatar-admin.jpg'}
                 />
               </div>
@@ -4995,10 +5373,10 @@ const PAGE_META: Record<
   { title: string; ogTitle: string; desc: string; tag: string; img: string; noindex?: boolean }
 > = {
   '': {
-    title: 'HIFARA Medan — Sewa Alphard & Hiace Premio VIP',
-    ogTitle: 'Sewa Alphard & Hiace VIP Medan',
+    title: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
+    ogTitle: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
     desc: 'Rental Toyota Alphard & Hiace Premio lengkap dengan supir profesional untuk Medan, Bandara Kualanamu (KNO), Berastagi & Danau Toba.',
-    tag: 'HIFARA MEDAN',
+    tag: 'HIFARA RENTAL CAR',
     img: 'hero',
   },
   armada: {
@@ -5103,10 +5481,10 @@ const PAGE_META: Record<
     noindex: true,
   },
   admin: {
-    title: 'Panel Pengelola',
-    ogTitle: 'Admin Dashboard HIFARA',
+    title: 'Dashboard Admin',
+    ogTitle: 'Dashboard Admin HIFARA',
     desc: 'Sistem operasional reservasi, armada, dan laporan PT. Hilya Fatiyah Rachmat.',
-    tag: 'PANEL ADMIN',
+    tag: 'DASHBOARD ADMIN',
     img: 'hero',
     noindex: true,
   },
@@ -5149,7 +5527,7 @@ export async function generateMetadata({
   }
 
   const ogUrl = `/api/og?title=${encodeURIComponent(ogTitle)}&desc=${encodeURIComponent(desc)}&tag=${encodeURIComponent(tag)}&img=${encodeURIComponent(img)}`;
-  const fullTitle = p ? `${title} | HIFARA Medan` : title;
+  const fullTitle = p ? `${title} | HIFARA RENTAL CAR - OFFICIAL WEBSITE` : title;
 
   return {
     title: p ? title : { absolute: title },
@@ -5158,7 +5536,7 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       locale: 'id_ID',
-      siteName: 'HIFARA Medan',
+      siteName: 'HIFARA RENTAL CAR - OFFICIAL WEBSITE',
       title: fullTitle,
       description: desc,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: fullTitle }],
