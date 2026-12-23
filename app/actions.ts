@@ -12,6 +12,35 @@ import {
   calcInvoiceTotals,
 } from '../lib/invoice';
 import { loadOrBuildInvoiceByCode, saveInvoiceRecord } from '../lib/invoice-store';
+import {
+  deleteCrmCustomer,
+  deleteDriver,
+  deleteDriverWage,
+  deleteFuelExpense,
+  getServiceDispatch,
+  listCrmCustomers,
+  listDriverWages,
+  listFuelExpenses,
+  saveCrmCustomer,
+  saveDriver,
+  saveDriverWage,
+  saveFuelExpense,
+  saveServiceDispatch,
+} from '../lib/ops-store';
+import {
+  makeCustomerDedupKey,
+  type CrmCustomerRecord,
+  type CustomerCategory,
+} from '../lib/customers-crm';
+import {
+  serviceStatusLabel,
+  type DriverRecord,
+  type DriverWageRecord,
+  type FuelExpenseRecord,
+  type ServiceDispatchRecord,
+  type ServiceDispatchUnit,
+  type ServiceMonitoringStatus,
+} from '../lib/ops-types';
 
 const str = (f: FormData, k: string) => String(f.get(k) || '').trim();
 const n = (f: FormData, k: string) => Number(str(f, k));
@@ -23,8 +52,46 @@ const date = (f: FormData, k: string) => {
 const safe = (v: string) =>
   /^\/(?!\/)[a-zA-Z0-9/_-]*(?:\?[^#\\]*)?$/.test(v) && !v.includes('\\') ? v : '/akun';
 
+const PUBLIC_AFFECTING_PREFIXES = [
+  '/admin/armada',
+  '/admin/paket',
+  '/admin/layanan-tambahan',
+  '/admin/konten',
+  '/admin/pengaturan',
+  '/admin/media',
+];
+
+function revalidateScoped(path: string) {
+  const clean = path.split('?')[0] || '/';
+  if (
+    clean === '/' ||
+    PUBLIC_AFFECTING_PREFIXES.some((prefix) => clean.startsWith(prefix))
+  ) {
+    revalidatePath('/', 'layout');
+    return;
+  }
+  revalidatePath(clean);
+  if (clean.startsWith('/admin')) {
+    revalidatePath('/admin');
+    revalidatePath('/admin/reservasi');
+    revalidatePath('/admin/pembayaran');
+    revalidatePath('/admin/invoice');
+    revalidatePath('/admin/driver');
+    revalidatePath('/admin/log-driver');
+    revalidatePath('/admin/upah-driver');
+    revalidatePath('/admin/kelola-bbm');
+    revalidatePath('/admin/rekap-transaksi');
+    revalidatePath('/admin/laporan');
+    revalidatePath('/admin/analisis-pemesanan');
+  } else if (clean.startsWith('/akun')) {
+    revalidatePath('/akun');
+    revalidatePath('/akun/reservasi');
+    revalidatePath('/akun/pembayaran');
+  }
+}
+
 function done(path: string, msg: string): never {
-  revalidatePath('/', 'layout');
+  revalidateScoped(path);
   redirect(path + (path.includes('?') ? '&' : '?') + 'pesan=' + encodeURIComponent(msg));
 }
 
@@ -245,7 +312,7 @@ export async function bookingAction(f: FormData) {
       dp: String(info.dp || 0),
       status: String(info.status || ''),
     });
-    revalidatePath('/', 'layout');
+    revalidateScoped('/admin/reservasi');
     redirect('/reservasi/berhasil?' + qs.toString());
   } else {
     await requireUser('/reservasi');
@@ -639,7 +706,7 @@ export async function adminAction(f: FormData) {
         await s.from('bookings').update({ dp: totals.dpAmount }).eq('id', parsed.sourceId);
       }
     }
-    revalidatePath('/', 'layout');
+    revalidateScoped(back);
     return;
   } else if (mode === 'toggle_invoice_forwarded') {
     const code = str(f, 'code');
@@ -676,6 +743,13 @@ export async function adminAction(f: FormData) {
     const dpProofUrl = uploadedDp || str(f, 'existing_dp_proof') || loaded.invoice.dpProofUrl || '';
     const settlementProofUrl =
       uploadedSettle || str(f, 'existing_settlement_proof') || loaded.invoice.settlementProofUrl || '';
+
+    if (dpPaid > 0 && !dpProofUrl) {
+      done(back, 'Bukti pembayaran DP wajib diunggah (JPG, PNG, WebP, atau PDF).');
+    }
+    if (settlementPaid > 0 && !settlementProofUrl) {
+      done(back, 'Bukti pembayaran pelunasan wajib diunggah (JPG, PNG, WebP, atau PDF).');
+    }
 
     const updated: InvoiceRecord = {
       ...loaded.invoice,
@@ -738,6 +812,368 @@ export async function adminAction(f: FormData) {
       }
     }
     done(back, `Down Payment reservasi berhasil diatur ke ${dpPct}% (Rp ${new Intl.NumberFormat('id-ID').format(newDp)}).`);
+  } else if (mode === 'save_driver') {
+    const fullName = str(f, 'full_name');
+    if (fullName.length < 2) done(back, 'Nama lengkap driver wajib diisi.');
+    const driverId = str(f, 'driver_id') || randomUUID();
+    const photoUploaded = await uploadMediaFile(s, f.get('photo_file'), back);
+    const ktpUploaded = await uploadProofFile(s, me.user.id, f.get('ktp_file'), back);
+    const simUploaded = await uploadProofFile(s, me.user.id, f.get('sim_file'), back);
+
+    const record: DriverRecord = {
+      id: driverId,
+      fullName,
+      phone: str(f, 'phone'),
+      address: str(f, 'address'),
+      photoUrl: photoUploaded || str(f, 'existing_photo_url'),
+      ktpUrl: ktpUploaded || str(f, 'existing_ktp_url'),
+      simUrl: simUploaded || str(f, 'existing_sim_url'),
+      simExpiresAt: str(f, 'sim_expires_at'),
+      notes: str(f, 'notes'),
+      createdAt: str(f, 'created_at') || new Date().toISOString(),
+    };
+    const res = await saveDriver(record);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan data driver.');
+    done(back, `Data driver ${record.fullName} berhasil disimpan.`);
+  } else if (mode === 'delete_driver') {
+    const driverId = str(f, 'driver_id');
+    if (!driverId) done(back, 'ID driver tidak ditemukan.');
+    await deleteDriver(driverId);
+    done(back, 'Data driver berhasil dihapus.');
+  } else if (mode === 'save_driver_wage') {
+    const driverName = str(f, 'driver_name');
+    const vehicleName = str(f, 'vehicle_name');
+    if (!driverName || !vehicleName) {
+      done(back, 'Nama driver dan unit kendaraan wajib diisi.');
+    }
+    const wageId = str(f, 'wage_id') || randomUUID();
+    const startDate =
+      str(f, 'start_date') ||
+      new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const endDate = str(f, 'end_date') || startDate;
+    const days = Math.max(1, Math.round(n(f, 'days') || 1));
+    const ratePerDay = Math.max(0, Math.round(n(f, 'rate_per_day') || 0));
+    const totalInput = Math.max(0, Math.round(n(f, 'total_amount') || 0));
+    const totalAmount = totalInput > 0 ? totalInput : days * ratePerDay;
+    const paymentStatus =
+      str(f, 'payment_status') === 'sudah_dibayar' ? 'sudah_dibayar' : 'belum_dibayar';
+    const proofUploaded = await uploadProofFile(s, me.user.id, f.get('proof_file'), back);
+    const proofUrl = proofUploaded || str(f, 'existing_proof_url');
+
+    const record: DriverWageRecord = {
+      id: wageId,
+      driverId: str(f, 'driver_id') || driverName,
+      driverName,
+      vehicleName,
+      bookingCode: str(f, 'booking_code'),
+      startDate,
+      endDate,
+      days,
+      ratePerDay,
+      totalAmount,
+      paymentStatus,
+      paidAt:
+        paymentStatus === 'sudah_dibayar'
+          ? str(f, 'existing_paid_at') || new Date().toISOString()
+          : null,
+      proofUrl,
+      notes: str(f, 'notes'),
+      createdAt: str(f, 'created_at') || new Date().toISOString(),
+    };
+    const res = await saveDriverWage(record);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan data upah driver.');
+    done(
+      back,
+      `Upah driver ${record.driverName} (${record.days} hari · Rp ${new Intl.NumberFormat('id-ID').format(
+        record.totalAmount
+      )}) berhasil disimpan.`
+    );
+  } else if (mode === 'delete_driver_wage') {
+    const wageId = str(f, 'wage_id');
+    if (!wageId) done(back, 'ID data upah tidak ditemukan.');
+    await deleteDriverWage(wageId);
+    done(back, 'Data upah driver berhasil dihapus.');
+  } else if (mode === 'create_fuel_expense') {
+    const driverName = str(f, 'driver_name');
+    const vehicleName = str(f, 'vehicle_name');
+    const amount = Math.max(0, Math.round(n(f, 'amount') || 0));
+    if (!driverName || !vehicleName || amount <= 0) {
+      done(back, 'Driver, unit kendaraan, dan nominal uang BBM wajib diisi.');
+    }
+    const fuelId = str(f, 'fuel_id') || randomUUID();
+    const receiptUploaded = await uploadProofFile(s, me.user.id, f.get('receipt_file'), back);
+    const receiptUrl = receiptUploaded || str(f, 'existing_receipt_url');
+    const isCompleted = Boolean(receiptUrl);
+
+    const record: FuelExpenseRecord = {
+      id: fuelId,
+      date:
+        str(f, 'expense_date') ||
+        new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }),
+      driverId: str(f, 'driver_id') || driverName,
+      driverName,
+      vehicleName,
+      bookingCode: str(f, 'booking_code'),
+      amount,
+      paymentStatus: 'terbayar',
+      completionStatus: isCompleted ? 'selesai' : 'belum_selesai',
+      receiptUrl,
+      receiptUploadedAt: isCompleted ? new Date().toISOString() : null,
+      notes: str(f, 'notes'),
+      createdAt: str(f, 'created_at') || new Date().toISOString(),
+    };
+    const res = await saveFuelExpense(record);
+    if (!res.ok) done(back, res.error || 'Gagal mencatat pengeluaran BBM.');
+    done(
+      back,
+      isCompleted
+        ? `Pengeluaran BBM Rp ${new Intl.NumberFormat('id-ID').format(amount)} (${driverName}) tercatat & status Selesai.`
+        : `Pengeluaran BBM Rp ${new Intl.NumberFormat('id-ID').format(amount)} (${driverName}) tercatat sebagai Terbayar (Belum Selesai — menunggu nota BBM).`
+    );
+  } else if (mode === 'upload_fuel_receipt') {
+    const fuelId = str(f, 'fuel_id');
+    if (!fuelId) done(back, 'Data pengeluaran BBM tidak ditemukan.');
+    const existingList = await listFuelExpenses();
+    const target = existingList.find((x) => x.id === fuelId);
+    if (!target) done(back, 'Data pengeluaran BBM tidak ditemukan.');
+
+    const receiptUploaded = await uploadProofFile(s, me.user.id, f.get('receipt_file'), back);
+    if (!receiptUploaded) {
+      done(back, 'File bukti nota BBM wajib diunggah (JPG, PNG, WebP, atau PDF).');
+    }
+    const extraNote = str(f, 'notes');
+    const updated: FuelExpenseRecord = {
+      ...target,
+      receiptUrl: receiptUploaded,
+      completionStatus: 'selesai',
+      receiptUploadedAt: new Date().toISOString(),
+      notes: extraNote || target.notes,
+    };
+    const res = await saveFuelExpense(updated);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan nota BBM.');
+    done(back, `Nota BBM untuk ${target.driverName} (${target.vehicleName}) berhasil diunggah · Status kini SELESAI.`);
+  } else if (mode === 'delete_fuel_expense') {
+    const fuelId = str(f, 'fuel_id');
+    if (!fuelId) done(back, 'ID pengeluaran BBM tidak ditemukan.');
+    await deleteFuelExpense(fuelId);
+    done(back, 'Data pengeluaran BBM berhasil dihapus.');
+  } else if (mode === 'save_service_dispatch') {
+    const code = str(f, 'code');
+    if (!code) done(back, 'Kode pesanan tidak ditemukan.');
+    const existing = await getServiceDispatch(code);
+    let parsedUnits: ServiceDispatchUnit[] = [];
+    try {
+      const raw = JSON.parse(str(f, 'units_json') || '[]');
+      if (Array.isArray(raw)) {
+        parsedUnits = raw
+          .map((u: Record<string, unknown>, idx: number) => ({
+            id: String(u?.id || `u-${idx + 1}`),
+            vehicleName: String(u?.vehicleName || '').trim(),
+            plateNumber: String(u?.plateNumber || '').trim().toUpperCase(),
+            driverId: String(u?.driverId || '').trim(),
+            driverName: String(u?.driverName || '').trim(),
+            driverPhone: String(u?.driverPhone || '').trim(),
+            ratePerDay: Math.max(0, Number(u?.ratePerDay || 250000) || 0),
+          }))
+          .filter((u) => Boolean(u.vehicleName || u.driverName));
+      }
+    } catch {
+      parsedUnits = existing?.units || [];
+    }
+
+    const rawStatus = str(f, 'status') as ServiceMonitoringStatus;
+    const validStatuses: ServiceMonitoringStatus[] = [
+      'menunggu_penugasan',
+      'siap_jalan',
+      'penjemputan',
+      'berlangsung',
+      'selesai',
+      'dibatalkan',
+    ];
+    let nextStatus: ServiceMonitoringStatus = validStatuses.includes(rawStatus)
+      ? rawStatus
+      : existing?.status || 'menunggu_penugasan';
+    const hasAssignedDriver = parsedUnits.some((u) => Boolean(u.driverName));
+    if (nextStatus === 'menunggu_penugasan' && hasAssignedDriver) {
+      nextStatus = 'siap_jalan';
+    }
+
+    const nowIso = new Date().toISOString();
+    const record: ServiceDispatchRecord = {
+      code,
+      status: nextStatus,
+      units: parsedUnits,
+      pickupTime: str(f, 'pickup_time'),
+      notes: str(f, 'notes'),
+      startedAt:
+        nextStatus === 'berlangsung' ? existing?.startedAt || nowIso : existing?.startedAt || null,
+      completedAt:
+        nextStatus === 'selesai' ? existing?.completedAt || nowIso : existing?.completedAt || null,
+      createdAt: existing?.createdAt || nowIso,
+      updatedAt: nowIso,
+    };
+    const res = await saveServiceDispatch(record);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan penugasan layanan.');
+
+    // Sync status ke tabel bookings & booking_requests agar selalu sinkron lintas halaman
+    if (nextStatus === 'berlangsung' || nextStatus === 'selesai' || nextStatus === 'dibatalkan') {
+      await s.from('bookings').update({ status: nextStatus }).eq('code', code);
+    }
+    const reqSyncStatus =
+      nextStatus === 'selesai'
+        ? 'Selesai'
+        : nextStatus === 'dibatalkan'
+        ? 'Dibatalkan'
+        : nextStatus !== 'menunggu_penugasan'
+        ? 'Dikonfirmasi'
+        : null;
+    if (reqSyncStatus) {
+      await s.from('booking_requests').update({ status: reqSyncStatus }).eq('code', code);
+    }
+    done(
+      back,
+      `Penugasan ${code} disimpan (${parsedUnits.length} unit · Status: ${serviceStatusLabel(nextStatus)}).`
+    );
+  } else if (mode === 'update_service_status') {
+    const code = str(f, 'code');
+    const nextStatus = str(f, 'status') as ServiceMonitoringStatus;
+    const validStatuses: ServiceMonitoringStatus[] = [
+      'menunggu_penugasan',
+      'siap_jalan',
+      'penjemputan',
+      'berlangsung',
+      'selesai',
+      'dibatalkan',
+    ];
+    if (!code || !validStatuses.includes(nextStatus)) {
+      done(back, 'Status monitoring layanan tidak valid.');
+    }
+    const existing = await getServiceDispatch(code);
+    const nowIso = new Date().toISOString();
+    const record: ServiceDispatchRecord = {
+      code,
+      status: nextStatus,
+      units: existing?.units || [],
+      pickupTime: existing?.pickupTime || '',
+      notes: existing?.notes || '',
+      startedAt:
+        nextStatus === 'berlangsung' ? existing?.startedAt || nowIso : existing?.startedAt || null,
+      completedAt:
+        nextStatus === 'selesai' ? existing?.completedAt || nowIso : existing?.completedAt || null,
+      createdAt: existing?.createdAt || nowIso,
+      updatedAt: nowIso,
+    };
+    const res = await saveServiceDispatch(record);
+    if (!res.ok) done(back, res.error || 'Gagal memperbarui status layanan.');
+
+    if (nextStatus === 'berlangsung' || nextStatus === 'selesai' || nextStatus === 'dibatalkan') {
+      await s.from('bookings').update({ status: nextStatus }).eq('code', code);
+    }
+    const reqSyncStatus =
+      nextStatus === 'selesai'
+        ? 'Selesai'
+        : nextStatus === 'dibatalkan'
+        ? 'Dibatalkan'
+        : nextStatus !== 'menunggu_penugasan'
+        ? 'Dikonfirmasi'
+        : null;
+    if (reqSyncStatus) {
+      await s.from('booking_requests').update({ status: reqSyncStatus }).eq('code', code);
+    }
+    done(back, `Status layanan ${code} diperbarui menjadi ${serviceStatusLabel(nextStatus)}.`);
+  } else if (mode === 'generate_dispatch_wages') {
+    const code = str(f, 'code');
+    if (!code) done(back, 'Kode pesanan tidak ditemukan.');
+    const dispatch = await getServiceDispatch(code);
+    if (!dispatch || dispatch.units.length === 0) {
+      done(back, 'Belum ada unit & driver yang ditugaskan pada pesanan ini.');
+    }
+    const todayYmd = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const startDate = str(f, 'start_date') || todayYmd;
+    const endDate = str(f, 'end_date') || startDate;
+    const days = Math.max(1, Math.round(n(f, 'days') || 1));
+    const existingWages = await listDriverWages();
+
+    let createdCount = 0;
+    for (const u of dispatch.units) {
+      if (!u.driverName.trim()) continue;
+      const already = existingWages.some(
+        (w) =>
+          w.bookingCode.toLowerCase() === code.toLowerCase() &&
+          w.driverName.toLowerCase() === u.driverName.toLowerCase()
+      );
+      if (already) continue;
+      const rate = Math.max(0, Math.round(u.ratePerDay || 250000));
+      const wageRecord: DriverWageRecord = {
+        id: randomUUID(),
+        driverId: u.driverId || u.driverName,
+        driverName: u.driverName,
+        vehicleName: u.plateNumber ? `${u.vehicleName} (${u.plateNumber})` : u.vehicleName || 'Armada HIFARA',
+        bookingCode: code,
+        startDate,
+        endDate,
+        days,
+        ratePerDay: rate,
+        totalAmount: rate * days,
+        paymentStatus: 'belum_dibayar',
+        paidAt: null,
+        proofUrl: '',
+        notes: `Otomatis dari Monitoring Layanan ${code}`,
+        createdAt: new Date().toISOString(),
+      };
+      await saveDriverWage(wageRecord);
+      createdCount += 1;
+    }
+
+    if (createdCount === 0) {
+      done(back, `Seluruh slip upah driver untuk ${code} sudah tercatat di menu Upah Driver.`);
+    }
+    done(
+      back,
+      `${createdCount} slip upah driver untuk ${code} berhasil dibuat di menu Upah Driver & Log Aktivitas.`
+    );
+  } else if (mode === 'save_crm_customer') {
+    const fullName = str(f, 'full_name');
+    const phone = str(f, 'phone');
+    if (!fullName) done(back, 'Nama pelanggan / mitra wajib diisi.');
+    const rawCat = str(f, 'category');
+    const category: CustomerCategory =
+      rawCat === 'Perusahaan' || rawCat === 'Mitra R2R' ? rawCat : 'Pribadi';
+
+    const existingList = await listCrmCustomers();
+    const incomingKey = makeCustomerDedupKey(fullName, phone, str(f, 'email'));
+    const requestedId = str(f, 'customer_id');
+    const matchedByDedup = existingList.find(
+      (c) =>
+        (requestedId && c.id === requestedId) ||
+        (incomingKey && makeCustomerDedupKey(c.fullName, c.phone, c.email) === incomingKey)
+    );
+
+    const record: CrmCustomerRecord = {
+      id: requestedId || matchedByDedup?.id || randomUUID(),
+      fullName,
+      companyName: str(f, 'company_name'),
+      category,
+      phone,
+      address: str(f, 'address'),
+      email: str(f, 'email'),
+      notes: str(f, 'notes'),
+      createdAt: matchedByDedup?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    const res = await saveCrmCustomer(record);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan data pelanggan.');
+    done(
+      back,
+      matchedByDedup && !requestedId
+        ? `Data pelanggan ${fullName} digabungkan & diperbarui ke database pelanggan yang sudah ada.`
+        : `Data pelanggan ${fullName} (${category}) berhasil disimpan.`
+    );
+  } else if (mode === 'delete_crm_customer') {
+    const customerId = str(f, 'customer_id');
+    if (!customerId) done(back, 'ID data pelanggan tidak ditemukan.');
+    await deleteCrmCustomer(customerId);
+    done(back, 'Data pelanggan manual berhasil dihapus dari CRM.');
   } else if (mode === 'media') {
     const url = await uploadMediaFile(s, f.get('file'), back);
     if (url) done(back, 'Media berhasil diunggah: ' + url);

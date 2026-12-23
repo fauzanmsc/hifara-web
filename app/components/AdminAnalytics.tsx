@@ -16,6 +16,24 @@ type AnalyticsProps = {
   monthLabels: string[];
   monthCounts: number[];
   statusSegments: { label: string; value: number; color: string }[];
+  topVehicles?: Array<{ name: string; orders: number; revenue: number; sharePct: number }>;
+  topDrivers?: Array<{
+    name: string;
+    trips: number;
+    totalDays: number;
+    totalWages: number;
+    simActive: boolean;
+  }>;
+  rentalTypeMix?: Array<{ label: string; count: number; pct: number }>;
+  topDestinations?: Array<{ name: string; count: number }>;
+  financialPulse?: {
+    totalIncome: number;
+    totalExpense: number;
+    netProfit: number;
+    marginPct: number;
+    pendingFuelCount: number;
+    simWarningCount: number;
+  };
 };
 
 const formatIDR = (n: number) =>
@@ -361,6 +379,176 @@ export default function AdminAnalytics(props: AnalyticsProps) {
           ))}
         </section>
       </div>
+
+      {/* Row 3: Decision Analytics — Unit Terlaris, Driver Teraktif & Insight Operasional */}
+      {(props.topVehicles || props.topDrivers || props.financialPulse) && (
+        <div className="analytics-decision-grid">
+          {/* Unit Kendaraan Terlaris */}
+          <section className="dash-card">
+            <div className="dash-card-head">
+              <div>
+                <h3>Unit Kendaraan Terlaris</h3>
+                <small>Peringkat permintaan &amp; kontribusi armada</small>
+              </div>
+              <Link href="/admin/armada" className="dash-mini-link">
+                Armada →
+              </Link>
+            </div>
+
+            {props.topVehicles && props.topVehicles.length > 0 ? (
+              <div className="analytics-rank-list">
+                {props.topVehicles.map((u, idx) => (
+                  <div className="analytics-rank-item" key={u.name}>
+                    <div className="analytics-rank-head">
+                      <span className="analytics-rank-badge">#{idx + 1}</span>
+                      <strong className="analytics-rank-name">{u.name}</strong>
+                      <span className="analytics-rank-stat">
+                        {u.orders} order · <strong>{u.sharePct}%</strong>
+                      </span>
+                    </div>
+                    <div className="inv-progress-track">
+                      <div
+                        className="inv-progress-fill is-unpaid"
+                        style={{ width: `${Math.max(8, u.sharePct)}%` }}
+                      />
+                    </div>
+                    {u.revenue > 0 && (
+                      <small className="analytics-rank-sub">
+                        Estimasi nilai transaksi: {formatIDR(u.revenue)}
+                      </small>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="muted" style={{ margin: 0 }}>
+                Belum ada transaksi unit pada periode ini.
+              </p>
+            )}
+          </section>
+
+          {/* Driver Paling Sering Ditugaskan */}
+          <section className="dash-card">
+            <div className="dash-card-head">
+              <div>
+                <h3>Driver Paling Sering Ditugaskan</h3>
+                <small>Rekap frekuensi penugasan, hari kerja &amp; total upah</small>
+              </div>
+              <Link href="/admin/driver" className="dash-mini-link">
+                Kelola Driver →
+              </Link>
+            </div>
+
+            {props.topDrivers && props.topDrivers.length > 0 ? (
+              <div className="analytics-rank-list">
+                {props.topDrivers.map((d, idx) => {
+                  const maxTrips = Math.max(1, props.topDrivers?.[0]?.trips || 1);
+                  const barPct = Math.max(12, Math.round((d.trips / maxTrips) * 100));
+                  return (
+                    <div className="analytics-rank-item" key={d.name}>
+                      <div className="analytics-rank-head">
+                        <span className="analytics-rank-badge is-sky">#{idx + 1}</span>
+                        <strong className="analytics-rank-name">{d.name}</strong>
+                        <span className="analytics-rank-stat">
+                          <strong>{d.trips} trip</strong> · {d.totalDays} hari
+                        </span>
+                      </div>
+                      <div className="inv-progress-track">
+                        <div
+                          className="inv-progress-fill is-dp"
+                          style={{ width: `${barPct}%` }}
+                        />
+                      </div>
+                      <small className="analytics-rank-sub">
+                        Total upah: {formatIDR(d.totalWages)} · SIM:{' '}
+                        <span style={{ color: d.simActive ? '#34d399' : '#fb7185' }}>
+                          {d.simActive ? 'Aktif' : 'Perlu Perpanjangan'}
+                        </span>
+                      </small>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="muted" style={{ margin: 0 }}>
+                Belum ada data penugasan driver. Catat penugasan di menu Kelola Driver.
+              </p>
+            )}
+          </section>
+
+          {/* Analitik Keputusan: Rasio Keuangan, Segmen Sewa & Rute Terpopuler */}
+          <section className="dash-card analytics-insight-card">
+            <div className="dash-card-head">
+              <div>
+                <h3>Analitik Keputusan Bisnis</h3>
+                <small>Margin kas, segmen pelanggan &amp; rute favorit</small>
+              </div>
+              <Link href="/admin/laporan" className="dash-mini-link">
+                Laporan →
+              </Link>
+            </div>
+
+            {props.financialPulse && (
+              <div className="analytics-pulse-grid">
+                <div className="analytics-pulse-box">
+                  <small>Laba Bersih</small>
+                  <strong style={{ color: props.financialPulse.netProfit >= 0 ? '#34d399' : '#fb7185' }}>
+                    {formatIDR(props.financialPulse.netProfit)}
+                  </strong>
+                  <span>Margin {props.financialPulse.marginPct}%</span>
+                </div>
+                <div className="analytics-pulse-box">
+                  <small>Total Pengeluaran</small>
+                  <strong style={{ color: '#f0cf70' }}>
+                    {formatIDR(props.financialPulse.totalExpense)}
+                  </strong>
+                  <span>Upah Driver + BBM</span>
+                </div>
+                <div className="analytics-pulse-box">
+                  <small>Nota BBM Tertunda</small>
+                  <strong style={{ color: props.financialPulse.pendingFuelCount > 0 ? '#38bdf8' : '#34d399' }}>
+                    {props.financialPulse.pendingFuelCount} Transaksi
+                  </strong>
+                  <Link href="/admin/kelola-bbm">Cek Kelola BBM →</Link>
+                </div>
+                <div className="analytics-pulse-box">
+                  <small>Peringatan SIM Driver</small>
+                  <strong style={{ color: props.financialPulse.simWarningCount > 0 ? '#fb7185' : '#34d399' }}>
+                    {props.financialPulse.simWarningCount} Driver
+                  </strong>
+                  <Link href="/admin/driver">Cek Database SIM →</Link>
+                </div>
+              </div>
+            )}
+
+            {props.rentalTypeMix && props.rentalTypeMix.length > 0 && (
+              <div className="analytics-sub-block">
+                <span className="analytics-sub-title">Segmen Kebutuhan Sewa</span>
+                <div className="analytics-chip-row">
+                  {props.rentalTypeMix.map((m) => (
+                    <span className="analytics-metric-chip" key={m.label}>
+                      {m.label}: <strong>{m.count}</strong> ({m.pct}%)
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {props.topDestinations && props.topDestinations.length > 0 && (
+              <div className="analytics-sub-block">
+                <span className="analytics-sub-title">Destinasi / Rute Terpopuler</span>
+                <div className="analytics-chip-row">
+                  {props.topDestinations.map((dest) => (
+                    <span className="analytics-metric-chip is-gold" key={dest.name}>
+                      {dest.name} · <strong>{dest.count}×</strong>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

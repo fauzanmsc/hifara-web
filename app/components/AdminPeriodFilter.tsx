@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import ModernDatePicker from './ModernDatePicker';
 
 type Mode = 'all' | 'month' | 'range';
 
@@ -201,16 +202,6 @@ export default function AdminPeriodFilter({
                 </option>
               ))}
             </select>
-
-            <input
-              type="month"
-              aria-label="Pilih bulan kalender"
-              className="dash-period-input"
-              value={monthVal}
-              onChange={(e) => {
-                if (e.target.value) applyMonth(e.target.value);
-              }}
-            />
           </div>
         </div>
       )}
@@ -240,24 +231,30 @@ export default function AdminPeriodFilter({
           </div>
 
           <div className="dash-period-inputs">
-            <label className="dash-inline-date">
+            <div className="dash-inline-date">
               <span>Dari</span>
-              <input
-                type="date"
-                className="dash-period-input"
-                value={fromVal}
-                onChange={(e) => setFromVal(e.target.value)}
-              />
-            </label>
-            <label className="dash-inline-date">
+              <div className="dash-period-date-box">
+                <ModernDatePicker
+                  name="period_from"
+                  value={fromVal}
+                  onChange={setFromVal}
+                  placeholder="Pilih mulai…"
+                  ariaLabel="Tanggal mulai periode"
+                />
+              </div>
+            </div>
+            <div className="dash-inline-date">
               <span>Sampai</span>
-              <input
-                type="date"
-                className="dash-period-input"
-                value={toVal}
-                onChange={(e) => setToVal(e.target.value)}
-              />
-            </label>
+              <div className="dash-period-date-box">
+                <ModernDatePicker
+                  name="period_to"
+                  value={toVal}
+                  onChange={setToVal}
+                  placeholder="Pilih akhir…"
+                  ariaLabel="Tanggal akhir periode"
+                />
+              </div>
+            </div>
             <button type="submit" className="btn gold btn-sm">
               Terapkan Periode
             </button>

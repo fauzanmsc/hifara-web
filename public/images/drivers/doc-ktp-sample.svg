@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="330" viewBox="0 0 520 330">
+  <defs>
+    <linearGradient id="ktpBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#bfdbfe"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="330" rx="18" fill="url(#ktpBg)" stroke="#60a5fa" stroke-width="2"/>
+  <text x="260" y="34" text-anchor="middle" fill="#1e3a8a" font-family="Arial, sans-serif" font-size="14" font-weight="800">PROVINSI SUMATERA UTARA · KOTA MEDAN</text>
+  <text x="260" y="52" text-anchor="middle" fill="#1e40af" font-family="Arial, sans-serif" font-size="11" font-weight="700">KARTU TANDA PENDUDUK (ARSIP TERVERIFIKASI HIFARA)</text>
+  <line x1="24" y1="64" x2="496" y2="64" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="30" y="94" fill="#0f172a" font-family="monospace" font-size="14" font-weight="800">NIK : 1271 04XX XXXX 0001</text>
+  <text x="30" y="124" fill="#1e293b" font-family="Arial, sans-serif" font-size="12">Status Dokumen : Terverifikasi Tim HRD HIFARA</text>
+  <text x="30" y="148" fill="#1e293b" font-family="Arial, sans-serif" font-size="12">Domisili       : Kota Medan, Sumatera Utara</text>
+  <text x="30" y="172" fill="#1e293b" font-family="Arial, sans-serif" font-size="12">Kewarganegaraan: WNI</text>
+  <text x="30" y="196" fill="#1e293b" font-family="Arial, sans-serif" font-size="12">Berlaku Hingga : SEUMUR HIDUP</text>
+  <rect x="366" y="84" width="120" height="150" rx="12" fill="#0b1933" stroke="#93c5fd" stroke-width="2"/>
+  <circle cx="426" cy="136" r="24" fill="#f5d87e"/>
+  <path d="M388 214c6-26 24-38 38-38s32 12 38 38" fill="#f5d87e"/>
+  <rect x="30" y="256" width="230" height="36" rx="10" fill="#0b1933"/>
+  <text x="145" y="279" text-anchor="middle" fill="#34d399" font-family="Arial, sans-serif" font-size="12" font-weight="700">✓ ARSIP KTP DRIVER VALID</text>
+</svg>

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { configured, db } from '../../../lib/db';
+import { checkRateLimit, getClientIp } from '../../../lib/rate-limit';
 import {
   getTodayJakartaYmd,
   isValidIndonesianWa,
@@ -24,6 +25,7 @@ type Body = {
   endTime?: string;
   additionalServices?: string[];
   customerNotes?: string;
+  website?: string;
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,6 +33,24 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`booking-request:${ip}`, {
+    limit: 12,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Terlalu banyak permintaan dalam waktu singkat. Silakan coba lagi beberapa menit lagi.',
+      },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(rl.retryAfterSeconds) },
+      }
+    );
+  }
+
   let body: Body;
   try {
     body = (await req.json()) as Body;
@@ -39,6 +59,11 @@ export async function POST(req: Request) {
       { ok: false, error: 'Format data permintaan tidak valid.' },
       { status: 400 }
     );
+  }
+
+  // Silent honeypot trap for automated spam bots
+  if (String(body.website || '').trim()) {
+    return NextResponse.json({ ok: true, saved: false, mode: 'whatsapp_only' });
   }
 
   const customerName = String(body.customerName || '').trim();

@@ -1,0 +1,2205 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import SiteHeader from "../components/SiteHeader";
+import AlertModal from "../components/AlertModal";
+import HeroSlider from "../components/HeroSlider";
+import FloatingWhatsApp from "../components/FloatingWhatsApp";
+import LocationMap from "../components/LocationMap";
+import PartnerMarquee from "../components/PartnerMarquee";
+import TestimonialCarousel from "../components/TestimonialCarousel";
+import TripPlannerDock from "../components/TripPlannerDock";
+import UnitBookingClient, { type PublicAddonOption } from "../components/UnitBookingClient";
+import FleetCatalog from "../components/FleetCatalog";
+import FaqAccordion from "../components/FaqAccordion";
+import GalleryGrid from "../components/GalleryGrid";
+import VehicleGallery from "../components/VehicleGallery";
+import CopyTextButton from "../components/CopyTextButton";
+import { configured, db, identity, rupiah, waktu } from "../../lib/db";
+import { buildPriceInquiryUrl, resolveAdminWa } from "../../lib/whatsapp";
+import { buildFaqJsonLd, buildLocalBusinessJsonLd } from "../../lib/structured-data";
+import { showcaseAddons, showcaseGallery } from "../../lib/showcase";
+import { customerAction } from "../actions";
+import {
+  BookingForm,
+  Brand,
+  Btn,
+  Hidden,
+  Input,
+  OFFICIAL_ADDRESS,
+  OFFICIAL_MAP_LAT,
+  OFFICIAL_MAP_LNG,
+  PageHero,
+  QuickBookingDock,
+  SocialLinks,
+  Status,
+  buildAddons,
+  buildCatalogVehicles,
+  buildFaqs,
+  buildPackages,
+  buildPartners,
+  buildTestimonials,
+  list,
+  one,
+  publicAddonsList,
+  publicPackagesList,
+  settings,
+  type Row,
+  type Search,
+  val,
+} from "./shared";
+
+export async function PublicLayout({
+  children,
+  notice,
+}: {
+  children: React.ReactNode;
+  notice: string;
+}) {
+  const [a, s] = await Promise.all([identity(), settings()]);
+  return (
+    <>
+      <a className="skip" href="#konten">
+        Lewati ke konten
+      </a>
+      <SiteHeader
+        loggedIn={!!a}
+        isAdmin={a?.profile?.role === 'admin'}
+        userName={a?.profile?.name || ''}
+      />
+      <AlertModal message={notice} />
+      <main id="konten">
+        {!configured() && (
+          <div className="wrap">
+            <div className="alert">
+              Mode pratinjau aktif. Hubungkan database Supabase untuk mengaktifkan akun &amp; reservasi langsung.
+            </div>
+          </div>
+        )}
+        {children}
+      </main>
+      <footer className="footer">
+        <div className="wrap">
+          <div className="footer-grid">
+            <div className="footer-brand-col">
+              <Brand theme="light" />
+              <p className="footer-desc">
+                <strong>PT. Hilya Fatiyah Rachmat</strong> — Sewa Toyota Alphard &amp; Hiace Premio
+                dengan supir berpengalaman untuk Medan, Bandara Kualanamu (KNO), Berastagi &amp; Danau Toba.
+              </p>
+              <div className="footer-contact-list">
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  {s?.address || OFFICIAL_ADDRESS}
+                </span>
+                <a
+                  href={`https://wa.me/${resolveAdminWa(s?.phone)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-wa-link"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  WhatsApp Admin · +{resolveAdminWa(s?.phone)}
+                </a>
+                {s?.email && (
+                  <a href={`mailto:${s.email}`} className="footer-mail-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                    {s.email}
+                  </a>
+                )}
+              </div>
+              <SocialLinks s={s} />
+            </div>
+
+            <div className="footer-col">
+              <h3>Armada &amp; Layanan</h3>
+              <Link href="/armada">Katalog Armada</Link>
+              <Link href="/armada/alphard-vellfire">Alphard / Vellfire</Link>
+              <Link href="/armada/hiace-premio">Hiace Premio</Link>
+              <Link href="/paket-rental">Layanan Perjalanan</Link>
+              <Link href="/dokumentasi">Dokumentasi Foto &amp; Drone</Link>
+              <Link href="/perusahaan">Layanan Perusahaan</Link>
+            </div>
+
+            <div className="footer-col">
+              <h3>Jelajahi &amp; Bantuan</h3>
+              <Link href="/tentang-kami">Tentang HIFARA</Link>
+              <Link href="/galeri">Galeri Kabin &amp; Trip</Link>
+              <Link href="/booking">Booking Unit</Link>
+              <Link href="/faq">Tanya Jawab (FAQ)</Link>
+              <Link href="/kontak">Kontak &amp; Peta Medan</Link>
+              <Link href="/lacak-reservasi">Lacak Reservasi</Link>
+            </div>
+
+            <div className="footer-col">
+              <h3>Operasional &amp; Kebijakan</h3>
+              <div className="footer-ops-box">
+                <span className="footer-ops-dot" aria-hidden="true" />
+                <div>
+                  <strong>Layanan Reservasi 24 Jam</strong>
+                  <small>Medan · Kualanamu (KNO) · Berastagi · Danau Toba</small>
+                </div>
+              </div>
+              <Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link>
+              <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>
+              <Link href="/kebijakan-pembatalan">Kebijakan Pembatalan</Link>
+              <Link href="/masuk">Login Akses</Link>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} HIFARA · PT. Hilya Fatiyah Rachmat (Medan).</span>
+            <span>Armada Terawat · Supir Berpengalaman · Layanan Resmi</span>
+          </div>
+        </div>
+      </footer>
+      <FloatingWhatsApp phone={s?.phone} />
+    </>
+  );
+}
+
+
+export async function Home() {
+  const [dbFleet, dbPackages, dbAddons, dbContent, s] = await Promise.all([
+    list('fleet'),
+    publicPackagesList(),
+    publicAddonsList(),
+    list('content'),
+    settings(),
+  ]);
+  const vehicles = buildCatalogVehicles(dbFleet.filter((x) => x.active));
+  const pkgs = buildPackages(dbPackages.filter((x) => x.active));
+  const addons = buildAddons(dbAddons.filter((x) => x.active));
+  const itemsTesti = buildTestimonials(dbContent);
+  const itemsFaq = buildFaqs(dbContent);
+  const itemsPartner = buildPartners(dbContent);
+  const dbGallery = dbContent
+    .filter((x) => x.published && String(x.slug || '').startsWith('galeri-') && x.image_url)
+    .map((x) => ({
+      slug: String(x.slug),
+      title: String(x.title),
+      category: 'Dokumentasi HIFARA',
+      body: String(x.body || ''),
+      image_url: String(x.image_url),
+    }));
+  const galleryPreview = (dbGallery.length ? dbGallery : showcaseGallery).slice(0, 3);
+  const cleanWa = resolveAdminWa(s?.phone);
+  const localBusinessJsonLd = buildLocalBusinessJsonLd({
+    phone: cleanWa,
+    email: s?.email || 'reservasi@hifara.id',
+    address: s?.address || 'Medan, Sumatera Utara, Indonesia',
+  });
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+      />
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <div>
+            <div className="hero-pill">
+              <span className="hero-pill-dot" />
+              PT. Hilya Fatiyah Rachmat · Medan, Sumatera Utara
+            </div>
+            <h1>
+              {s?.hero_title ? (
+                s.hero_title
+              ) : (
+                <>
+                  Sewa Alphard &amp; Hiace. <span className="gold-text">Nyaman Sampai Tujuan.</span>
+                </>
+              )}
+            </h1>
+            <p className="hero-lead">
+              {s?.hero_subtitle ||
+                'Mobil bersih terawat dan supir ramah berpengalaman di Medan. Siap antar ke Bandara Kualanamu, kantor, acara pernikahan, hingga wisata Danau Toba.'}
+            </p>
+            <div className="actions">
+              <Btn href="/armada" kind="gold btn-shine">
+                Lihat Pilihan Mobil
+              </Btn>
+              <Btn href="/reservasi" kind="outline">
+                Rencanakan Perjalanan
+              </Btn>
+            </div>
+            <div className="hero-metrics">
+              <div className="hero-metric">
+                <strong>2024–2026</strong>
+                <span>Unit Terbaru &amp; Bersih</span>
+              </div>
+              <div className="hero-metric">
+                <strong>12 Jam/Hari</strong>
+                <span>Standar Sewa + Supir</span>
+              </div>
+              <div className="hero-metric">
+                <strong>Medan &amp; Sumut</strong>
+                <span>KNO · Berastagi · Toba</span>
+              </div>
+            </div>
+          </div>
+
+          <HeroSlider />
+        </div>
+      </section>
+
+      <div className="wrap booking-dock-wrap">
+        <TripPlannerDock waPhone={cleanWa} />
+      </div>
+
+      <section className="section partners-strip">
+        <div className="wrap">
+          <div className="partners-head">
+            <span className="eyebrow" style={{ marginBottom: 4 }}>
+              Dipercaya Banyak Perusahaan &amp; Hotel Medan
+            </span>
+            <p style={{ marginBottom: 0 }}>Pilihan tamu bisnis, keluarga, perhotelan, dan acara di Sumatera Utara</p>
+          </div>
+          <PartnerMarquee partners={itemsPartner} />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">01 / Pilihan Mobil</span>
+              <h2>Pilihan Mobil Siap Jalan</h2>
+              <p>
+                Lihat foto kabin, tanya harga lewat WhatsApp, atau langsung booking unit yang cocok.
+              </p>
+            </div>
+            <Btn href="/armada" kind="light">
+              Lihat Semua Mobil ({vehicles.length})
+            </Btn>
+          </div>
+          <FleetCatalog vehicles={vehicles} showFilter homeLimit={3} waPhone={cleanWa} />
+        </div>
+      </section>
+
+      <section className="section section-dark">
+        <div className="wrap">
+          <div className="section-center">
+            <span className="eyebrow">02 / Keunggulan Kami</span>
+            <h2>Kenapa Banyak Klien Pilih HIFARA?</h2>
+            <p>
+              Mobil bersih, supir sopan dan tepat waktu, serta komunikasi yang mudah dari awal sampai selesai.
+            </p>
+          </div>
+
+          <div className="bento-luxury">
+            <div className="bento-tile bento-span-7 bento-photo-tile">
+              <img src="/images/chauffeur-corporate.jpg" alt="Supir VIP HIFARA" loading="lazy" />
+              <div className="bento-photo-overlay">
+                <span className="eyebrow">01 · Pelayanan Ramah</span>
+                <h3>Supir Ramah &amp; Hafal Rute</h3>
+                <p style={{ marginBottom: 0 }}>
+                  Berpakaian rapi, datang lebih awal, siap bantu barang bawaan, dan paham rute Medan hingga Danau Toba.
+                </p>
+              </div>
+            </div>
+
+            <div className="bento-tile bento-span-5">
+              <div>
+                <span className="eyebrow">02 · Kondisi Mobil</span>
+                <div className="bento-big-num">2024–2026</div>
+                <h3>Unit Baru &amp; Terawat</h3>
+                <p>
+                  Rutin servis bengkel resmi, kabin bersih wangi, dan selalu dicek sebelum menjemput Anda.
+                </p>
+              </div>
+              <div className="tag-row">
+                <span className="rule-chip">Alphard HEV</span>
+                <span className="rule-chip">Hiace Premio VIP</span>
+                <span className="rule-chip">Bebas Asap Rokok</span>
+              </div>
+            </div>
+
+            <div className="bento-tile bento-span-4">
+              <div>
+                <div className="glass-icon" aria-hidden="true">03</div>
+                <h3>Pesan Cepat &amp; Jelas</h3>
+                <p style={{ marginBottom: 0 }}>
+                  Cukup kirim jadwal lewat website atau WhatsApp, tim admin langsung bantu cek dan konfirmasi.
+                </p>
+              </div>
+            </div>
+
+            <div className="bento-tile bento-span-4">
+              <div>
+                <div className="glass-icon" aria-hidden="true">04</div>
+                <h3>Kabin Lega &amp; Nyaman</h3>
+                <p style={{ marginBottom: 0 }}>
+                  Kursi Captain Seat empuk, AC sejuk merata, dan privasi terjaga untuk istirahat maupun kerja.
+                </p>
+              </div>
+            </div>
+
+            <div className="bento-tile bento-span-4">
+              <div>
+                <div className="glass-icon" aria-hidden="true">05</div>
+                <h3>Resmi &amp; Transparan</h3>
+                <p style={{ marginBottom: 0 }}>
+                  Dikelola resmi oleh PT. Hilya Fatiyah Rachmat dengan ketentuan sewa 12 jam/hari yang jelas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-warm">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">03 / Layanan Perjalanan</span>
+              <h2>Layanan Eksklusif Sesuai Agenda Anda</h2>
+              <p>
+                Dari antar-jemput Bandara Kualanamu, mobil pengantin, hingga dinas kantor dan wisata Danau Toba.
+              </p>
+            </div>
+            <Btn href="/paket-rental" kind="light">
+              Lihat Semua Layanan
+            </Btn>
+          </div>
+
+          <div className="pkg-exclusive-grid">
+            {pkgs.slice(0, 4).map((p, idx) => (
+              <article className="pkg-card pkg-exclusive" key={p.slug}>
+                <div className="pkg-media">
+                  <img src={p.image} alt={p.name} loading="lazy" />
+                  <div className="pkg-media-vignette" aria-hidden="true" />
+                  <span className="pkg-index-tag">0{idx + 1}</span>
+                  <span className="glass-badge badge-gold">{p.badge}</span>
+                </div>
+                <div className="pkg-body">
+                  <span className="pkg-scope-pill">{p.scopeTag}</span>
+                  <h3>{p.name}</h3>
+                  <p>{p.description}</p>
+                  <ul className="pkg-highlights">
+                    {p.features.slice(0, 2).map((feat) => (
+                      <li key={feat}>{feat}</li>
+                    ))}
+                  </ul>
+                  <div className="pkg-exclusive-foot">
+                    <a
+                      href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(p.ctaWaPrompt)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn gold btn-shine pkg-exclusive-cta"
+                    >
+                      <span>{p.ctaLabel}</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </a>
+                    <Link href={p.secondaryHref} className="pkg-secondary-link">
+                      {p.secondaryLabel} →
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">04 / Dokumentasi Perjalanan</span>
+              <h2>Butuh Foto, Video, atau Drone?</h2>
+              <p>
+                Sekalian abadikan momen liburan atau acara Anda bersama tim foto, video, dan drone kami.
+              </p>
+            </div>
+            <Btn href="/dokumentasi" kind="light">
+              Lihat Dokumentasi
+            </Btn>
+          </div>
+          <div className="grid-4">
+            {addons.slice(0, 4).map((a) => (
+              <article className="addon-neo-card" key={a.id}>
+                <div className="addon-neo-media">
+                  <img src={a.image} alt={a.name} loading="lazy" />
+                  <span className="glass-badge badge-gold">{a.category}</span>
+                </div>
+                <div className="addon-neo-body">
+                  <h3>{a.name}</h3>
+                  <p>{a.description}</p>
+                  <div className="addon-neo-foot">
+                    <span className="addon-avail-pill">Tersedia sesuai kebutuhan</span>
+                    <a
+                      href={buildPriceInquiryUrl(cleanWa, a.name)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn wa-price-btn btn-sm"
+                    >
+                      Info Harga
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-warm">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">05 / Galeri Asli</span>
+              <h2>Intip Kondisi Kabin Kami</h2>
+              <p>Klik foto untuk melihat tampilan penuh interior dan eksterior mobil.</p>
+            </div>
+            <Btn href="/galeri" kind="light">
+              Buka Galeri
+            </Btn>
+          </div>
+          <GalleryGrid items={galleryPreview} />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="section-center">
+            <span className="eyebrow">06 / Cara Pesan</span>
+            <h2>Pesan Mudah, Cukup 4 Langkah</h2>
+            <p>Pilih mobil, isi rute dan tanggal, lalu tim admin kami langsung konfirmasi lewat WhatsApp.</p>
+          </div>
+          <div className="steps-flow-grid" role="list">
+            {[
+              {
+                num: '01',
+                tag: 'Langkah 01',
+                title: 'Pilih Unit Armada',
+                desc: 'Tentukan Toyota Alphard atau Hiace Premio sesuai jumlah penumpang dan agenda Anda.',
+                icon: (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 17h14l1-5-2.5-5h-11L4 12z" />
+                    <circle cx="7.5" cy="17.5" r="1.5" />
+                    <circle cx="16.5" cy="17.5" r="1.5" />
+                    <path d="M9 10h6" />
+                  </svg>
+                ),
+              },
+              {
+                num: '02',
+                tag: 'Langkah 02',
+                title: 'Isi Jadwal & Lokasi',
+                desc: 'Masukkan alamat jemput, tujuan, tanggal berangkat, serta layanan dokumentasi bila perlu.',
+                icon: (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                    <path d="m9 16 2 2 4-4" />
+                  </svg>
+                ),
+              },
+              {
+                num: '03',
+                tag: 'Langkah 03',
+                title: 'Konfirmasi via WhatsApp',
+                desc: 'Admin Medan kami cek ketersediaan unit secara langsung dan kirim penawaran terbaik.',
+                icon: (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                ),
+              },
+              {
+                num: '04',
+                tag: 'Langkah 04',
+                title: 'Supir Siap Menjemput',
+                desc: 'Unit bersih dan supir rapi tiba lebih awal di lokasi jemput atau Bandara Kualanamu.',
+                icon: (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                ),
+              },
+            ].map((step, idx, arr) => (
+              <div className="step-flow-item" key={step.num} role="listitem">
+                <article className="step-graphic-card">
+                  <div className="step-graphic-visual">
+                    <span className="step-graphic-watermark" aria-hidden="true">
+                      {step.num}
+                    </span>
+                    <div className="step-graphic-orb" aria-hidden="true">
+                      {step.icon}
+                    </div>
+                    <span className="step-graphic-pill">{step.tag}</span>
+                  </div>
+                  <div className="step-graphic-body">
+                    <h3>{step.title}</h3>
+                    <p>{step.desc}</p>
+                  </div>
+                  <div className="step-graphic-bar" aria-hidden="true" />
+                </article>
+                {idx < arr.length - 1 && (
+                  <div className="step-arrow-connector" aria-hidden="true">
+                    <span className="step-arrow-node">
+                      <svg className="arrow-right" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m13 6 6 6-6 6" />
+                      </svg>
+                      <svg className="arrow-down" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 5v14" />
+                        <path d="m6 13 6 6 6-6" />
+                      </svg>
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-dark">
+        <div className="wrap">
+          <div className="section-center">
+            <span className="eyebrow">07 / Testimoni</span>
+            <h2>Kata Mereka yang Sudah Jalan Bareng HIFARA</h2>
+            <p>Cerita nyata dari keluarga, perusahaan, dan tamu yang menggunakan layanan kami di Sumut.</p>
+          </div>
+          <TestimonialCarousel items={itemsTesti} />
+        </div>
+      </section>
+
+      <section className="section section-warm">
+        <div className="wrap faq-layout">
+          <div className="faq-intro">
+            <span className="eyebrow">08 / Tanya Jawab</span>
+            <h2>Yang Sering Ditanyakan</h2>
+            <p>
+              Info singkat seputar durasi sewa 12 jam, jemput Bandara Kualanamu, rute luar kota, dan dokumentasi.
+            </p>
+            <div className="faq-concierge-mini">
+              <img src="/images/avatar-admin.jpg" alt="Admin HIFARA Medan" />
+              <div>
+                <strong>Butuh jawaban cepat?</strong>
+                <small>Admin Medan online siap membantu.</small>
+              </div>
+            </div>
+            <div className="actions">
+              <Btn href="/faq" kind="light btn-sm">
+                Semua FAQ
+              </Btn>
+              <a
+                href={`https://wa.me/${cleanWa}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn gold btn-sm"
+              >
+                Chat WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <FaqAccordion items={itemsFaq.slice(0, 5)} />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">09 / Lokasi Kami</span>
+              <h2>Kantor &amp; Garasi Medan</h2>
+              <p>Melayani Medan Kota, Bandara Kualanamu (KNO), Berastagi &amp; Danau Toba.</p>
+            </div>
+          </div>
+          <LocationMap
+            lat={Number(s?.map_lat || OFFICIAL_MAP_LAT)}
+            lng={Number(s?.map_lng || OFFICIAL_MAP_LNG)}
+            address={s?.address || OFFICIAL_ADDRESS}
+            phone={cleanWa}
+          />
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 10 }}>
+        <div className="wrap">
+          <div className="cta-banner cta-concierge">
+            <div className="cta-concierge-copy">
+              <span className="cta-live-pill">
+                <span className="wa-status-pulse" /> Admin HIFARA Medan · Online 24/7
+              </span>
+              <h2>Mau Jalan ke Mana Hari Ini?</h2>
+              <p>
+                Pilih mobil yang Anda butuhkan atau tanya langsung ke admin kami — kami siap bantu aturkan.
+              </p>
+            </div>
+            <div className="cta-concierge-actions">
+              <Btn href="/reservasi" kind="gold btn-shine">
+                Reservasi Online →
+              </Btn>
+              <a
+                href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
+                  'Halo Admin HIFARA Medan, saya ingin konsultasi sewa mobil.'
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn outline"
+              >
+                Chat WhatsApp Admin
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+
+export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
+  const p = path[0] || '';
+  const id = path[1];
+  let body: React.ReactNode;
+
+  if (!p) {
+    body = <Home />;
+  } else if (p === 'reservasi' && id === 'berhasil') {
+    const s = await settings();
+    const kode = val(q, 'kode');
+    const nama = val(q, 'nama');
+    const waUser = val(q, 'wa');
+    const armada = val(q, 'armada');
+    const paket = val(q, 'paket');
+    const total = Number(val(q, 'total') || 0);
+    const dp = Number(val(q, 'dp') || 0);
+    const status = val(q, 'status') || 'menunggu_dp';
+    const adminWa = s?.phone && /^62\d{7,14}$/.test(s.phone) ? s.phone : '6281242099798';
+    const confirmWaUrl = `https://wa.me/${adminWa}?text=${encodeURIComponent(
+      `Halo Admin HIFARA Medan, saya *${nama || 'Pemesan'}* baru saja membuat pesanan tanpa login.\nKode Booking: *${kode}*\nArmada: ${armada}\nPaket: ${paket}\nEstimasi Total: ${rupiah(total)} (DP: ${rupiah(dp)})\nMohon diproses dan konfirmasi pembayaran.`
+    )}`;
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Pesanan Berhasil Diterima"
+          title={`Kode Booking: ${kode || 'HIFARA'}`}
+          desc="Pesanan Anda sudah tercatat di sistem HIFARA Medan. Simpan kode booking Anda untuk pelacakan & konfirmasi pembayaran."
+        />
+        <section className="section">
+          <div className="wrap">
+            <div className="card receipt-card">
+              <div className="receipt-head">
+                <div>
+                  <span className="eyebrow">Ringkasan Pesanan Tamu</span>
+                  <h2>{armada || 'Armada HIFARA'}</h2>
+                  <p style={{ marginBottom: 0 }}>{paket}</p>
+                </div>
+                <Status value={status} />
+              </div>
+
+              <div className="spec-grid-4">
+                <div className="spec-box">
+                  <small>Kode Reservasi</small>
+                  <strong>{kode || '—'}</strong>
+                </div>
+                <div className="spec-box">
+                  <small>Pemesan</small>
+                  <strong>{nama || 'Tamu HIFARA'}</strong>
+                </div>
+                <div className="spec-box">
+                  <small>Total Estimasi</small>
+                  <strong>{total > 0 ? rupiah(total) : 'Menunggu Penawaran'}</strong>
+                </div>
+                <div className="spec-box">
+                  <small>DP Pembayaran</small>
+                  <strong>{dp > 0 ? rupiah(dp) : 'Sesuai Penawaran'}</strong>
+                </div>
+              </div>
+
+              {s?.bank_details && (
+                <div className="receipt-bank">
+                  <small>Instruksi Pembayaran Rekening Resmi</small>
+                  <p className="pre" style={{ marginBottom: 0 }}>{s.bank_details}</p>
+                </div>
+              )}
+
+              <div className="actions" style={{ marginTop: 22 }}>
+                <a href={confirmWaUrl} target="_blank" rel="noreferrer" className="btn gold btn-shine">
+                  Konfirmasi &amp; Kirim Bukti ke WA Admin →
+                </a>
+                {kode && <CopyTextButton value={kode} label="Salin Kode Booking" className="btn light" />}
+                <Btn href={`/lacak-reservasi?kode=${encodeURIComponent(kode)}&wa=${encodeURIComponent(waUser)}`} kind="light">
+                  Lacak Status Pesanan
+                </Btn>
+              </div>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'booking') {
+    const [dbFleet, dbAddons, s, me] = await Promise.all([
+      list('fleet'),
+      publicAddonsList(),
+      settings(),
+      identity(),
+    ]);
+    const vehicles = buildCatalogVehicles(dbFleet.filter((x) => x.active));
+    const cleanWa = resolveAdminWa(s?.phone);
+
+    if (id) {
+      const vehicle = vehicles.find((v) => v.slug === id || v.dbId === id || v.id === id);
+      if (!vehicle) notFound();
+
+      // Use actual active DB addons when configured; fallback to showcaseAddons only if DB is not configured
+      const activeDbAddons = dbAddons.filter((x) => x.active);
+      const addonOptions: PublicAddonOption[] = configured()
+        ? activeDbAddons.map((a) => ({
+            id: String(a.id),
+            name: String(a.name),
+            category: 'Layanan Tambahan',
+            description: String(a.description || ''),
+          }))
+        : showcaseAddons.map((a) => ({
+            id: a.id,
+            name: a.name,
+            category: a.category,
+            description: a.description,
+          }));
+
+      body = (
+        <>
+          <PageHero
+            eyebrow={`Booking Unit · ${vehicle.categoryLabel}`}
+            title={vehicle.name}
+            desc="Lengkapi detail perjalanan Anda di bawah ini. Ketersediaan unit dan penawaran harga akan dikonfirmasi langsung via WhatsApp."
+            bgImage={vehicle.image}
+            actions={
+              <Btn href="/armada" kind="outline">
+                ← Pilih Unit Lainnya
+              </Btn>
+            }
+          />
+          <section className="section">
+            <div className="wrap">
+              <UnitBookingClient
+                vehicle={vehicle}
+                allVehicles={vehicles}
+                addons={addonOptions}
+                waPhone={cleanWa}
+                prefillUser={
+                  me
+                    ? {
+                        name: me.profile?.name || '',
+                        phone: me.profile?.phone || '',
+                        email: me.user?.email || '',
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          </section>
+        </>
+      );
+    } else {
+      body = (
+        <>
+          <PageHero
+            eyebrow="Booking Unit HIFARA"
+            title="Pilih Kendaraan untuk Mulai Booking"
+            desc="Pilih unit Toyota Alphard atau Hiace Premio yang sesuai dengan kebutuhan perjalanan Anda. Standar sewa 12 jam per hari."
+          />
+          <section className="section">
+            <div className="wrap">
+              <FleetCatalog vehicles={vehicles} showFilter waPhone={cleanWa} />
+            </div>
+          </section>
+        </>
+      );
+    }
+  } else if (p === 'reservasi') {
+    const [dbFleet, s] = await Promise.all([list('fleet'), settings()]);
+    const vehicles = buildCatalogVehicles(dbFleet.filter((x) => x.active));
+    const cleanWa = resolveAdminWa(s?.phone);
+    const reqFleet = val(q, 'fleet');
+    if (reqFleet) {
+      const matched = vehicles.find((v) => v.dbId === reqFleet || v.slug === reqFleet || v.id === reqFleet);
+      if (matched) redirect(`/booking/${matched.slug}`);
+    }
+    body = (
+      <>
+        <PageHero
+          eyebrow="Reservasi & Konsultasi · Medan"
+          title="Rencanakan Perjalanan Anda"
+          desc="Konsultasikan rute dan tanggal perjalanan Anda, atau pilih langsung unit kendaraan untuk mengajukan pengecekan ketersediaan via WhatsApp."
+        />
+        <section className="section" style={{ paddingBottom: 20 }}>
+          <div className="wrap">
+            <TripPlannerDock waPhone={cleanWa} />
+          </div>
+        </section>
+        <section className="section" style={{ paddingTop: 20 }}>
+          <div className="wrap">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">Atau Pilih Unit Langsung</span>
+                <h2>Klik Booking Unit untuk Mengisi Formulir</h2>
+                <p>Durasi sewa standar 12 jam per hari bersama supir profesional HIFARA Medan.</p>
+              </div>
+            </div>
+            <FleetCatalog vehicles={vehicles} showFilter waPhone={cleanWa} />
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'lacak-reservasi') {
+    const [a, s] = await Promise.all([identity(), settings()]);
+    const kode = val(q, 'kode');
+    const wa = val(q, 'wa');
+    let receipt: Row | null = null;
+    let searched = false;
+    if (kode && wa && configured()) {
+      searched = true;
+      const client = await db();
+      const { data } = await client.rpc('guest_booking_receipt', { p_code: kode, p_phone: wa });
+      receipt = (data as Row) || null;
+    }
+    const adminWa = s?.phone && /^62\d{7,14}$/.test(s.phone) ? s.phone : '6281242099798';
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Pelacakan Pesanan"
+          title="Lacak Status Reservasi Anda"
+          desc="Masukkan Kode Booking (contoh: HFR-...) dan Nomor WhatsApp yang Anda gunakan saat memesan."
+          actions={
+            a && a.profile?.role !== 'admin' ? (
+              <Btn href="/akun/reservasi" kind="gold">
+                Buka Riwayat di Dashboard Saya
+              </Btn>
+            ) : undefined
+          }
+        />
+        <section className="section">
+          <div className="wrap" style={{ maxWidth: 760 }}>
+            <form className="card form" method="get" action="/lacak-reservasi">
+              <h3>Cari Pesanan Tanpa Login</h3>
+              <div className="two">
+                <Input name="kode" label="Kode Booking" value={kode} placeholder="Contoh: HFR-1A2B3C4D5E6F" required />
+                <Input name="wa" label="Nomor WhatsApp Pemesan" type="tel" value={wa} placeholder="Contoh: 0812xxxxxxxx" required />
+              </div>
+              <button className="btn gold btn-shine" type="submit">
+                Cek Status Pesanan
+              </button>
+            </form>
+
+            {searched && !receipt && (
+              <div className="alert">
+                Pesanan tidak ditemukan. Pastikan Kode Booking dan Nomor WhatsApp sesuai dengan data saat pemesanan.
+              </div>
+            )}
+
+            {receipt && (
+              <div className="card receipt-card" style={{ marginTop: 20 }}>
+                <div className="receipt-head">
+                  <div>
+                    <span className="eyebrow">Hasil Pelacakan · {receipt.code}</span>
+                    <h2>{receipt.fleet}</h2>
+                    <p style={{ marginBottom: 0 }}>{receipt.package} · {receipt.passengers} penumpang</p>
+                  </div>
+                  <Status value={receipt.status} />
+                </div>
+                <p><strong>Pemesan:</strong> {receipt.guest_name} ({receipt.guest_phone})</p>
+                <p><strong>Jadwal:</strong> {waktu(receipt.start_at)} – {waktu(receipt.end_at)}</p>
+                <p><strong>Penjemputan:</strong> {receipt.pickup}</p>
+                <p><strong>Tujuan:</strong> {receipt.destination}</p>
+                <p className="pre"><strong>Keterangan:</strong> {receipt.notes}</p>
+                <div className="spec-grid-4">
+                  <div className="spec-box">
+                    <small>Total</small>
+                    <strong>{Number(receipt.total) > 0 ? rupiah(receipt.total) : 'Menunggu Penawaran'}</strong>
+                  </div>
+                  <div className="spec-box">
+                    <small>DP</small>
+                    <strong>{Number(receipt.dp) > 0 ? rupiah(receipt.dp) : '—'}</strong>
+                  </div>
+                </div>
+                <div className="actions">
+                  <a
+                    href={`https://wa.me/${adminWa}?text=${encodeURIComponent(
+                      `Halo Admin HIFARA Medan, saya ingin menanyakan pesanan *${receipt.code}* atas nama *${receipt.guest_name}*.`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn gold"
+                  >
+                    Hubungi Admin via WhatsApp
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'armada') {
+    const [dbFleet, s] = await Promise.all([list('fleet'), settings()]);
+    const vehicles = buildCatalogVehicles(dbFleet.filter((x) => x.active));
+    const cleanWa = resolveAdminWa(s?.phone);
+
+    if (id) {
+      const vehicle = vehicles.find((v) => v.slug === id);
+      if (!vehicle) notFound();
+      const others = vehicles.filter((v) => v.slug !== vehicle.slug);
+      const bookingHref = `/booking/${vehicle.slug}`;
+      const priceWaHref = buildPriceInquiryUrl(cleanWa, vehicle.name);
+
+      body = (
+        <>
+          <PageHero
+            eyebrow={`Armada / ${vehicle.categoryLabel} · ${vehicle.badge}`}
+            title={vehicle.name}
+            desc={vehicle.subtitle}
+            bgImage={vehicle.image}
+            actions={
+              <>
+                <Btn href={bookingHref} kind="gold btn-shine">
+                  Booking Unit
+                </Btn>
+                <a href={priceWaHref} target="_blank" rel="noreferrer" className="btn wa-price-btn">
+                  Chat untuk Info Harga
+                </a>
+                <Btn href="/armada" kind="outline">
+                  ← Kembali ke Katalog
+                </Btn>
+              </>
+            }
+          />
+          <section className="section">
+            <div className="wrap detail-layout">
+              <VehicleGallery photos={vehicle.gallery} title={vehicle.name} />
+
+              <div className="card">
+                <span className="eyebrow">Spesifikasi Utama</span>
+                <h2>{vehicle.name}</h2>
+                <p>{vehicle.description}</p>
+
+                <div className="spec-grid-4">
+                  <div className="spec-box">
+                    <small>Kapasitas</small>
+                    <strong>{vehicle.capacity} Penumpang</strong>
+                  </div>
+                  <div className="spec-box">
+                    <small>Bagasi</small>
+                    <strong>{vehicle.luggage}</strong>
+                  </div>
+                  <div className="spec-box">
+                    <small>Transmisi</small>
+                    <strong>{vehicle.transmission}</strong>
+                  </div>
+                  <div className="spec-box">
+                    <small>Tahun Armada</small>
+                    <strong>{vehicle.year}</strong>
+                  </div>
+                </div>
+
+                <div className="ub-std-banner" style={{ marginTop: 16 }}>
+                  <strong>Standar Sewa 12 Jam / Hari:</strong> Durasi sewa standar adalah 12 jam per
+                  hari. Untuk kebutuhan di luar durasi tersebut, silakan konsultasikan dengan admin
+                  kami.
+                </div>
+
+                <div className="fleet-foot fleet-foot-wa" style={{ marginTop: 18 }}>
+                  <a href={priceWaHref} target="_blank" rel="noreferrer" className="btn wa-price-btn">
+                    Chat untuk Info Harga
+                  </a>
+                  <Btn href={bookingHref} kind="gold btn-shine">
+                    Booking Unit
+                  </Btn>
+                </div>
+
+                <div style={{ marginTop: 20 }}>
+                  <small className="muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                    Ideal Untuk
+                  </small>
+                  <div className="tag-row">
+                    {vehicle.idealFor.map((tag) => (
+                      <span className="tag-chip" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="section section-warm">
+            <div className="wrap grid-3">
+              <div className="card">
+                <span className="eyebrow">Kenyamanan Kabin</span>
+                <h3>Fasilitas Kendaraan</h3>
+                <ul className="check-list">
+                  {vehicle.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="card">
+                <span className="eyebrow">Standar HIFARA</span>
+                <h3>Sudah Termasuk</h3>
+                <ul className="check-list">
+                  {vehicle.included.map((inc) => (
+                    <li key={inc}>{inc}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="card">
+                <span className="eyebrow">Transparansi Layanan</span>
+                <h3>Belum Termasuk</h3>
+                <ul className="exclude-list">
+                  {vehicle.excluded.map((exc) => (
+                    <li key={exc}>{exc}</li>
+                  ))}
+                </ul>
+                <div className="actions" style={{ marginTop: 22 }}>
+                  <Btn href={bookingHref} kind="gold">
+                    Booking Unit Ini
+                  </Btn>
+                  <Btn href="/perusahaan" kind="light">
+                    Korporat
+                  </Btn>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {others.length > 0 && (
+            <section className="section">
+              <div className="wrap">
+                <div className="section-head">
+                  <div>
+                    <span className="eyebrow">Pilihan Lainnya</span>
+                    <h2>Bandingkan Armada HIFARA Lainnya</h2>
+                  </div>
+                </div>
+                <FleetCatalog vehicles={others} showFilter={false} waPhone={cleanWa} />
+              </div>
+            </section>
+          )}
+        </>
+      );
+    } else {
+      body = (
+        <>
+          <PageHero
+            eyebrow="Katalog Armada HIFARA"
+            title="Toyota Alphard & Hiace Premio VIP"
+            desc="Durasi sewa standar adalah 12 jam per hari. Untuk kebutuhan di luar durasi tersebut, silakan konsultasikan dengan admin kami."
+          />
+          <section className="section">
+            <div className="wrap">
+              <FleetCatalog vehicles={vehicles} showFilter waPhone={cleanWa} />
+            </div>
+          </section>
+        </>
+      );
+    }
+  } else if (p === 'paket-rental') {
+    const [dbPackages, s] = await Promise.all([publicPackagesList(), settings()]);
+    const cleanWa = resolveAdminWa(s?.phone);
+    const pkgs = buildPackages(dbPackages.filter((x) => x.active));
+    const filtered = id ? pkgs.filter((x) => x.slug === id) : pkgs;
+    if (id && !filtered.length) notFound();
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Layanan Perjalanan HIFARA"
+          title={id ? filtered[0].name : 'Layanan Eksklusif Sesuai Agenda Anda'}
+          desc="Setiap perjalanan disiapkan khusus dengan unit bersih dan supir berpengalaman. Hubungi tim admin kami untuk penawaran sesuai rute Anda."
+        />
+        <section className="section">
+          <div className="wrap pkg-exclusive-grid">
+            {filtered.map((pkg, idx) => (
+              <article className="pkg-card pkg-exclusive" key={pkg.slug}>
+                <div className="pkg-media">
+                  <img src={pkg.image} alt={pkg.name} />
+                  <div className="pkg-media-vignette" aria-hidden="true" />
+                  <span className="pkg-index-tag">0{idx + 1}</span>
+                  <span className="glass-badge badge-gold">{pkg.badge}</span>
+                </div>
+                <div className="pkg-body">
+                  <span className="pkg-scope-pill">{pkg.scopeTag}</span>
+                  <h3>{pkg.name}</h3>
+                  <p>{pkg.description}</p>
+                  <ul className="check-list" style={{ marginBottom: 16 }}>
+                    {pkg.features.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                  <div className="pkg-exclusive-foot">
+                    <a
+                      href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(pkg.ctaWaPrompt)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn gold btn-shine pkg-exclusive-cta"
+                    >
+                      <span>{pkg.ctaLabel}</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </a>
+                    <Link href={pkg.secondaryHref} className="pkg-secondary-link">
+                      {pkg.secondaryLabel} →
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'dokumentasi' || p === 'layanan-tambahan') {
+    const [dbAddons, s] = await Promise.all([publicAddonsList(), settings()]);
+    const cleanWa = resolveAdminWa(s?.phone);
+    const addons = buildAddons(dbAddons.filter((x) => x.active));
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Layanan Tambahan"
+          title="Dokumentasi Perjalanan Sinematik"
+          desc="Lengkapi perjalanan Anda dengan layanan tambahan seperti fotografi, videografi sinematik, dan aerial drone 4K sesuai kebutuhan."
+        />
+        <section className="section">
+          <div className="wrap grid-3">
+            {addons.map((a) => (
+              <article className="pkg-card" key={a.id}>
+                <div className="pkg-media">
+                  <img src={a.image} alt={a.name} />
+                  <span className="glass-badge badge-gold">{a.category}</span>
+                </div>
+                <div className="pkg-body">
+                  <h3>{a.name}</h3>
+                  <p>{a.description}</p>
+                  <ul className="check-list" style={{ marginBottom: 16 }}>
+                    {a.deliverables.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                  <div className="pkg-cta-row" style={{ marginTop: 'auto' }}>
+                    <a
+                      href={buildPriceInquiryUrl(cleanWa, a.name)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn wa-price-btn pkg-cta-primary"
+                    >
+                      Chat Info Harga
+                    </a>
+                    <Btn href="/booking" kind="gold btn-shine pkg-cta-secondary">
+                      Booking Unit
+                    </Btn>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'perusahaan') {
+    const a = await identity();
+    const s = await settings();
+    const cleanWa = resolveAdminWa(s?.phone);
+    const corpWaMsg =
+      'Halo Tim Korporat HIFARA, kami ingin berkonsultasi mengenai kebutuhan transportasi perusahaan / kunjungan dinas / kontrak armada di Medan. Mohon informasi layanan dan penawaran resminya.';
+    const corpWaUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(corpWaMsg)}`;
+
+    const corpUsps = [
+      {
+        num: '01',
+        title: 'Legalitas Resmi PT & Administrasi Rapi',
+        desc: 'Dikelola penuh oleh PT. Hilya Fatiyah Rachmat dengan penawaran resmi, surat jalan, hingga invoice terstruktur yang siap untuk kebutuhan keuangan dan audit kantor.',
+        icon: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="m9 15 2 2 4-4" />
+          </svg>
+        ),
+      },
+      {
+        num: '02',
+        title: 'Supir Terlatih Standar Protokoler',
+        desc: 'Supir berseragam formal, tepat waktu sebelum jadwal, paham etika melayani direksi dan tamu VIP, serta menjaga privasi pembicaraan di dalam kabin.',
+        icon: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        ),
+      },
+      {
+        num: '03',
+        title: 'Armada Terbaru & Unit Cadangan Siaga',
+        desc: 'Toyota Alphard & Hiace Premio generasi terbaru yang rutin diservis bengkel resmi. Kami siapkan unit cadangan agar agenda penting perusahaan berjalan tanpa hambatan.',
+        icon: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 17h14l1-5-2.5-5h-11L4 12z" />
+            <circle cx="7.5" cy="17.5" r="1.5" />
+            <circle cx="16.5" cy="17.5" r="1.5" />
+          </svg>
+        ),
+      },
+      {
+        num: '04',
+        title: 'Koordinator Khusus (Dedicated PIC)',
+        desc: 'Cukup satu jalur komunikasi untuk mengatur penjemputan beberapa mobil, pantauan jadwal pesawat Bandara Kualanamu, hingga penyesuaian rute mendadak.',
+        icon: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        ),
+      },
+      {
+        num: '05',
+        title: 'Skema Fleksibel: Harian hingga Kontrak Bulanan',
+        desc: 'Tersedia sewa harian untuk kunjungan singkat, multi-hari untuk perjalanan dinas lintas Sumut, hingga kontrak bulanan berkala untuk operasional direksi.',
+        icon: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        ),
+      },
+      {
+        num: '06',
+        title: 'Terintegrasi dengan Kru Dokumentasi Resmi',
+        desc: 'Butuh laporan visual kunjungan kerja, peresmian proyek, atau corporate gathering? Tim foto, video, dan drone 4K kami siap ikut mendampingi dalam satu koordinasi.',
+        icon: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        ),
+      },
+    ];
+
+    const corpScopes = [
+      {
+        tag: 'Eksekutif & Tamu VIP',
+        title: 'Antar-Jemput Direksi & Delegasi KNO',
+        desc: 'Penyambutan prioritas di Bandara Internasional Kualanamu langsung menuju hotel, kantor pusat, atau lokasi rapat dengan Toyota Alphard Executive.',
+        points: ['Pantauan nomor penerbangan real-time', 'Supir formal siaga sebelum pesawat mendarat', 'Kabin senyap nyaman untuk istirahat atau telepon kerja'],
+        img: '/images/hero-alphard.jpg',
+      },
+      {
+        tag: 'Kunjungan Dinas & Proyek',
+        title: 'Perjalanan Kerja Lintas Sumatera Utara',
+        desc: 'Dukungan armada lega dan prima untuk kunjungan lapangan, survei proyek, atau dinas luar kota ke Berastagi, Pematangsiantar, Parapat, hingga Tebing Tinggi.',
+        points: ['Unit Hiace Premio VIP & Executive untuk tim', 'Supir menguasai jalur lintas & medan Sumut', 'Rencana perjalanan multi-hari yang fleksibel'],
+        img: '/images/hiace-premio-vip.jpg',
+      },
+      {
+        tag: 'MICE · Konferensi · Gathering',
+        title: 'Manajemen Multi-Unit untuk Event Kantor',
+        desc: 'Pengaturan konvoi dan jadwal beberapa armada sekaligus untuk seminar, rapat kerja nasional, tamu pembicara, maupun corporate outing.',
+        points: ['Alokasi beberapa Alphard & Hiace sekaligus', 'Koordinator lapangan mengatur jam keberangkatan', 'Bisa digabung dengan dokumentasi foto, video & drone'],
+        img: '/images/chauffeur-corporate.jpg',
+      },
+      {
+        tag: 'Kemitraan Jangka Panjang',
+        title: 'Kontrak Bulanan & Layanan Prioritas',
+        desc: 'Solusi hemat waktu untuk perusahaan yang rutin membutuhkan kendaraan operasional direksi atau tamu berkala setiap bulan tanpa pusing perawatan mobil.',
+        points: ['Prioritas ketersediaan unit kapan pun dibutuhkan', 'Perawatan, servis & kesiapan unit kami tangani penuh', 'Skema tagihan resmi dan rekap pemakaian rutin'],
+        img: '/images/alphard-interior.jpg',
+      },
+    ];
+
+    const corpFlow = [
+      {
+        num: '01',
+        title: 'Kirim Kebutuhan',
+        desc: 'Sampaikan jadwal, rute, jumlah tamu/unit, atau agenda acara kantor Anda via WhatsApp atau formulir.',
+      },
+      {
+        num: '02',
+        title: 'Penawaran Resmi PT',
+        desc: 'Tim kami siapkan rekomendasi unit terbaik beserta surat penawaran resmi PT. Hilya Fatiyah Rachmat.',
+      },
+      {
+        num: '03',
+        title: 'Koordinasi PIC & Unit',
+        desc: 'Koordinator khusus kami mengunci jadwal, data supir, plat nomor, serta teknis penjemputan tamu Anda.',
+      },
+      {
+        num: '04',
+        title: 'Pelaksanaan & Invoice',
+        desc: 'Perjalanan berjalan lancar sesuai standar protokoler, ditutup dengan rekap layanan dan tagihan resmi.',
+      },
+    ];
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Layanan Perusahaan & Instansi"
+          title="Mitra Transportasi Resmi untuk Perusahaan Anda"
+          desc="Solusi armada Toyota Alphard & Hiace Premio dengan supir berstandar protokoler, koordinator khusus, dan invoice resmi PT. Hilya Fatiyah Rachmat."
+          bgImage="/images/chauffeur-corporate.jpg"
+          actions={
+            <>
+              <a
+                href={corpWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn gold btn-shine"
+              >
+                Konsultasi Korporat via WhatsApp
+              </a>
+              <Btn href="#penawaran-perusahaan" kind="outline">
+                Ajukan Penawaran Resmi
+              </Btn>
+            </>
+          }
+        />
+
+        {/* 01 / APA ITU LAYANAN PERUSAHAAN HIFARA */}
+        <section className="section">
+          <div className="wrap corp-intro-grid">
+            <div className="corp-intro-copy">
+              <span className="eyebrow">01 / Mengenal Layanan Korporat</span>
+              <h2>Bukan Sekadar Sewa Mobil, Tapi Perpanjangan Citra Perusahaan Anda</h2>
+              <p className="corp-lead">
+                Saat menyambut direksi, mitra bisnis, investor, maupun tamu instansi di Medan,
+                kualitas kendaraan dan sikap supir menjadi kesan pertama yang sangat menentukan.
+              </p>
+              <p>
+                <strong>Layanan Perusahaan HIFARA</strong> hadir sebagai mitra mobilitas profesional
+                di bawah badan usaha resmi <strong>PT. Hilya Fatiyah Rachmat</strong>. Kami menangani
+                seluruh detail operasional kendaraan — mulai dari kesiapan unit Alphard dan Hiace
+                Premio terbaru, jadwal penjemputan Kualanamu yang presisi, pengaturan banyak unit
+                untuk event, hingga administrasi invoice resmi kantor Anda.
+              </p>
+
+              <div className="corp-trust-pills">
+                <span>Badan Usaha PT Resmi</span>
+                <span>Supir Berseragam &amp; Protokoler</span>
+                <span>Unit Cadangan Siaga</span>
+                <span>Dedicated PIC 24 Jam</span>
+              </div>
+            </div>
+
+            <div className="corp-intro-visual card">
+              <div className="corp-visual-frame">
+                <img
+                  src="/images/chauffeur-corporate.jpg"
+                  alt="Supir resmi HIFARA menyambut tamu perusahaan di Medan"
+                />
+                <span className="glass-badge badge-gold">Standar Korporat Medan</span>
+              </div>
+              <div className="corp-stat-row">
+                <div>
+                  <strong>Alphard &amp; Hiace</strong>
+                  <span>Armada VIP &amp; Rombongan</span>
+                </div>
+                <div>
+                  <strong>100% Resmi</strong>
+                  <span>Penawaran &amp; Invoice PT</span>
+                </div>
+                <div>
+                  <strong>Sumut Wide</strong>
+                  <span>Medan · KNO · Lintas Sumut</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 02 / USP — KEUNGGULAN UTAMA UNTUK PERUSAHAAN */}
+        <section className="section section-warm">
+          <div className="wrap">
+            <div className="section-center">
+              <span className="eyebrow">02 / Keunggulan Utama (USP)</span>
+              <h2>Mengapa Perusahaan Memilih HIFARA Medan?</h2>
+              <p>
+                Enam keunggulan nyata yang membuat tim operasional, sekretaris direksi, dan panitia
+                acara jauh lebih tenang saat bekerja sama dengan kami.
+              </p>
+            </div>
+
+            <div className="corp-usp-grid">
+              {corpUsps.map((usp) => (
+                <article className="card corp-usp-card" key={usp.num}>
+                  <div className="corp-usp-top">
+                    <span className="corp-usp-icon" aria-hidden="true">
+                      {usp.icon}
+                    </span>
+                    <span className="corp-usp-num">{usp.num}</span>
+                  </div>
+                  <h3>{usp.title}</h3>
+                  <p>{usp.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 03 / CAKUPAN LAYANAN PERUSAHAAN */}
+        <section className="section">
+          <div className="wrap">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">03 / Cakupan Layanan</span>
+                <h2>Solusi Lengkap untuk Setiap Agenda Bisnis</h2>
+                <p>
+                  Pilih layanan sesuai kebutuhan kantor Anda — dari kunjungan satu hari hingga kontrak berkala.
+                </p>
+              </div>
+              <Btn href="/armada" kind="light">
+                Lihat Pilihan Armada
+              </Btn>
+            </div>
+
+            <div className="corp-scope-grid">
+              {corpScopes.map((sc) => (
+                <article className="card corp-scope-card" key={sc.title}>
+                  <div className="corp-scope-media">
+                    <img src={sc.img} alt={sc.title} loading="lazy" />
+                    <span className="glass-badge badge-gold">{sc.tag}</span>
+                  </div>
+                  <div className="corp-scope-body">
+                    <h3>{sc.title}</h3>
+                    <p>{sc.desc}</p>
+                    <ul className="check-list">
+                      {sc.points.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 04 / SEGMEN & ALUR KERJA SAMA */}
+        <section className="section section-dark">
+          <div className="wrap">
+            <div className="section-center">
+              <span className="eyebrow">04 / Alur Kerja Sama</span>
+              <h2>Proses Kerja Sama yang Cepat &amp; Terstruktur</h2>
+              <p>Dirancang agar mudah diikuti oleh tim GA, sekretaris direksi, maupun panitia event.</p>
+            </div>
+
+            <div className="corp-flow-grid">
+              {corpFlow.map((st, idx, arr) => (
+                <div className="step-flow-item" key={st.num}>
+                  <div className="corp-flow-card">
+                    <span className="corp-flow-num">{st.num}</span>
+                    <h3>{st.title}</h3>
+                    <p>{st.desc}</p>
+                  </div>
+                  {idx < arr.length - 1 && (
+                    <div className="step-arrow-connector is-dark" aria-hidden="true">
+                      <span className="step-arrow-node">
+                        <svg className="arrow-right" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12h14" />
+                          <path d="m13 6 6 6-6 6" />
+                        </svg>
+                        <svg className="arrow-down" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 5v14" />
+                          <path d="m6 13 6 6 6-6" />
+                        </svg>
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="corp-sectors">
+              <span className="corp-sectors-label">Dipercaya di Berbagai Sektor:</span>
+              <div className="corp-sectors-list">
+                <span>Perbankan &amp; Keuangan</span>
+                <span>BUMN &amp; Instansi Pemerintah</span>
+                <span>Energi, Tambang &amp; Perkebunan</span>
+                <span>Hotel Bintang 5 &amp; Hospitality</span>
+                <span>Event Organizer &amp; MICE</span>
+                <span>Perusahaan Multinasional</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 05 / PENAWARAN & KONTAK KORPORAT */}
+        <section className="section section-warm" id="penawaran-perusahaan">
+          <div className="wrap two">
+            <div className="card corp-cta-panel">
+              <span className="eyebrow">05 / Konsultasi Langsung</span>
+              <h3>Butuh Penawaran Resmi Hari Ini?</h3>
+              <p>
+                Hubungi tim korporat PT. Hilya Fatiyah Rachmat melalui WhatsApp untuk respon cepat.
+                Agar penawaran bisa langsung kami susun, cukup informasikan:
+              </p>
+              <ul className="check-list" style={{ marginBottom: 20 }}>
+                <li>Nama perusahaan / instansi dan kontak PIC</li>
+                <li>Tanggal kegiatan, durasi, serta rute perjalanan</li>
+                <li>Perkiraan jumlah tamu dan pilihan unit (Alphard / Hiace Premio)</li>
+                <li>Kebutuhan tambahan (dokumentasi foto/video/drone atau invoice resmi)</li>
+              </ul>
+              <div className="actions">
+                <a
+                  href={corpWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn gold btn-shine"
+                >
+                  Chat Tim Korporat via WhatsApp
+                </a>
+                <Btn href="/armada" kind="light">
+                  Lihat Katalog Unit
+                </Btn>
+              </div>
+            </div>
+
+            <div className="card">
+              <span className="eyebrow">Formulir Penawaran Portal</span>
+              <h3>Kirim Permintaan Penawaran Perusahaan</h3>
+              {a ? (
+                <form className="form" action={customerAction}>
+                  <Hidden name="mode" value="inquiry" />
+                  <Hidden name="kind" value="perusahaan" />
+                  <Input
+                    name="message"
+                    label="Detail Perusahaan, Nama PIC, Jadwal, Jumlah Unit (Alphard/Hiace) & Rute"
+                    type="textarea"
+                    required
+                  />
+                  <button className="btn gold btn-shine">Kirim Permintaan Penawaran</button>
+                </form>
+              ) : (
+                <div>
+                  <p>
+                    Masuk ke akun Anda jika ingin seluruh riwayat penawaran, konfirmasi jadwal, dan
+                    invoice perusahaan tersimpan otomatis di Portal Pelanggan.
+                  </p>
+                  <div className="actions">
+                    <Btn href="/masuk?next=/perusahaan" kind="gold">
+                      Masuk untuk Kirim via Portal
+                    </Btn>
+                    <Btn href="/daftar?next=/perusahaan" kind="light">
+                      Daftar Akun Perusahaan
+                    </Btn>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'kontak') {
+    const a = await identity();
+    const s = await settings();
+    const cleanWa = resolveAdminWa(s?.phone);
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Layanan Pelanggan & Kontak"
+          title="Hubungi Tim HIFARA Medan"
+          desc="Konsultasikan rencana perjalanan, penjemputan Bandara Kualanamu, atau kebutuhan armada rombongan Anda bersama tim kami."
+        />
+        <section className="section">
+          <div className="wrap two">
+            <div className="stack">
+              <div className="card">
+                <img
+                  src="/images/chauffeur-corporate.jpg"
+                  alt="Tim operasional dan armada HIFARA Medan"
+                  style={{ marginBottom: 18 }}
+                />
+                <span className="eyebrow">PT. Hilya Fatiyah Rachmat</span>
+                <h3>Informasi Kontak Resmi</h3>
+                <p>{s?.address || OFFICIAL_ADDRESS}</p>
+                <p>Email: {s?.email || 'info@hifara.id'}</p>
+                <p>Jam Layanan Operasional: Setiap Hari, 24 Jam (Dengan Reservasi)</p>
+                <SocialLinks s={s} />
+                <div className="actions" style={{ marginTop: 18 }}>
+                  <a
+                    href={`https://wa.me/${cleanWa}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn gold btn-shine"
+                  >
+                    Hubungi WhatsApp Resmi
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <span className="eyebrow">Formulir Permintaan</span>
+              <h3>Kirim Pesan ke Tim Admin</h3>
+              {a ? (
+                <form className="form" action={customerAction}>
+                  <Hidden name="mode" value="inquiry" />
+                  <Hidden name="kind" value="kontak" />
+                  <Input
+                    name="message"
+                    label="Tulis pertanyaan atau rencana perjalanan Anda"
+                    type="textarea"
+                    required
+                  />
+                  <button className="btn gold">Kirim Permintaan</button>
+                </form>
+              ) : (
+                <div>
+                  <p>
+                    Masuk ke akun Anda agar setiap pertanyaan dan balasan tim HIFARA tercatat rapi
+                    di Portal Pelanggan, atau hubungi kami langsung lewat WhatsApp.
+                  </p>
+                  <div className="actions">
+                    <Btn href="/masuk?next=/kontak" kind="gold">
+                      Masuk untuk Mengirim Pesan
+                    </Btn>
+                    <Btn href="/daftar?next=/kontak" kind="light">
+                      Daftar Akun Baru
+                    </Btn>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="wrap" style={{ marginTop: 32 }}>
+            <LocationMap
+              lat={Number(s?.map_lat || OFFICIAL_MAP_LAT)}
+              lng={Number(s?.map_lng || OFFICIAL_MAP_LNG)}
+              address={s?.address || OFFICIAL_ADDRESS}
+              phone={s?.phone || ''}
+            />
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'galeri') {
+    const dbGallery = (await list('content'))
+      .filter((x) => x.published && x.slug.startsWith('galeri-') && x.image_url)
+      .map((x) => ({
+        slug: String(x.slug),
+        title: String(x.title),
+        category: 'Dokumentasi HIFARA',
+        body: String(x.body || ''),
+        image_url: String(x.image_url),
+      }));
+    const combined = dbGallery.length ? dbGallery : showcaseGallery;
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Galeri Visual"
+          title="Armada, Kabin & Pengalaman Perjalanan"
+          desc="Jelajahi tampilan nyata eksterior dan interior armada Toyota Alphard serta Hiace Premio HIFARA. Klik foto untuk tampilan layar penuh."
+        />
+        <section className="section">
+          <div className="wrap">
+            <GalleryGrid items={combined} />
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'tentang-kami') {
+    const [dbContent, s, dbFleet] = await Promise.all([
+      list('content'),
+      settings(),
+      list('fleet'),
+    ]);
+    const content = dbContent.find((x) => x.slug === 'tentang-kami');
+    const itemsPartner = buildPartners(dbContent);
+    const activeUnitsCount = Math.max(buildCatalogVehicles(dbFleet.filter((x) => x.active)).length, 4);
+    const cleanWa = resolveAdminWa(s?.phone);
+    const companyEmail = s?.email || 'info@hifara.id';
+    const companyAddr =
+      s?.address || OFFICIAL_ADDRESS;
+    const consultWaHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+      'Halo Admin HIFARA! Saya ingin mengetahui profil layanan dan penawaran kerja sama transportasi dari PT. Hilya Fatiyah Rachmat.'
+    )}`;
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Profil Perusahaan · PT. Hilya Fatiyah Rachmat"
+          title={content?.published && content.title ? content.title : 'HIFARA — Mitra Transportasi VIP di Medan'}
+          desc="Mitra sewa mobil mewah resmi berbasis di Kota Medan yang menghadirkan Toyota Alphard & Hiace Premio VIP lengkap dengan supir profesional."
+          bgImage="/images/chauffeur-corporate.jpg"
+          extraBottom
+          actions={
+            <>
+              <Btn href="/armada" kind="gold btn-shine">
+                Lihat Katalog Armada
+              </Btn>
+              <a href={consultWaHref} target="_blank" rel="noreferrer" className="btn wa-price-btn">
+                Konsultasi via WhatsApp
+              </a>
+              <Btn href="/perusahaan" kind="outline">
+                Solusi Korporat
+              </Btn>
+            </>
+          }
+        />
+
+        {/* Executive Highlights Strip */}
+        <section className="about-kpi-wrap">
+          <div className="wrap about-kpi-grid">
+            <div className="card about-kpi-card">
+              <small>Badan Hukum Resmi</small>
+              <strong>PT. Hilya Fatiyah Rachmat</strong>
+              <span>Terdaftar &amp; dikelola profesional</span>
+            </div>
+            <div className="card about-kpi-card">
+              <small>Kurasi Armada VIP</small>
+              <strong>{activeUnitsCount}+ Varian Utama</strong>
+              <span>Alphard HEV &amp; Hiace Premio 2024–2026</span>
+            </div>
+            <div className="card about-kpi-card">
+              <small>Standar Durasi Sewa</small>
+              <strong>12 Jam / Hari</strong>
+              <span>Chauffeur berseragam &amp; fleksibel</span>
+            </div>
+            <div className="card about-kpi-card">
+              <small>Cakupan Operasional</small>
+              <strong>Medan &amp; Sumut</strong>
+              <span>KNO · Berastagi · Danau Toba</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 01. Profil & Filosofi + Visual Collage */}
+        <section className="section">
+          <div className="wrap about-intro-grid">
+            <div className="card about-story-card">
+              <span className="eyebrow">01 / Profil &amp; Filosofi Perusahaan</span>
+              <h2>Lebih dari Sekadar Sewa Mobil — Kami Menjaga Reputasi Perjalanan Anda</h2>
+              <p className="pre about-story-body">
+                {content?.published && content.body && !content.body.includes('Konten contoh')
+                  ? content.body
+                  : 'HIFARA (PT. Hilya Fatiyah Rachmat) hadir di Kota Medan untuk membantu perjalanan Anda terasa lebih tenang, nyaman, dan tepat waktu.\n\nBaik untuk jemput tamu kantor di Bandara Kualanamu, acara pernikahan, perjalanan dinas, maupun liburan keluarga ke Berastagi dan Danau Toba, kami siapkan unit Toyota Alphard dan Hiace Premio yang bersih terawat.\n\nDidukung supir yang sopan, hafal rute, serta tim admin Medan yang cepat tanggap via WhatsApp, Anda tinggal duduk santai — urusan perjalanan biar kami yang tangani.'}
+              </p>
+              <div className="about-trust-chips">
+                <span>✦ Legalitas PT Resmi</span>
+                <span>✦ 100% Termasuk Supir</span>
+                <span>✦ Kabin Bebas Asap Rokok</span>
+                <span>✦ Layanan Admin 24/7</span>
+              </div>
+              <div className="actions" style={{ marginTop: 18 }}>
+                <Btn href="/booking" kind="gold btn-shine">
+                  Booking Unit Sekarang
+                </Btn>
+                <Btn href="/galeri" kind="light">
+                  Lihat Galeri Kabin
+                </Btn>
+              </div>
+            </div>
+
+            <div className="about-collage">
+              <div className="about-collage-main card">
+                <img
+                  src="/images/chauffeur-corporate.jpg"
+                  alt="Standar pelayanan supir profesional HIFARA Medan"
+                  loading="lazy"
+                />
+                <div className="about-collage-badge">
+                  <strong>Pelayanan Ramah &amp; Profesional</strong>
+                  <small>Supir berseragam formal &amp; tepat waktu</small>
+                </div>
+              </div>
+              <div className="about-collage-sub-grid">
+                <div className="about-collage-sub card">
+                  <img
+                    src="/images/alphard-interior.jpg"
+                    alt="Kabin Executive Lounge Toyota Alphard HIFARA"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="about-collage-sub card">
+                  <img
+                    src="/images/hiace-interior.jpg"
+                    alt="Kabin VIP Captain Seat Hiace Premio HIFARA"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 02. Visi, Misi & Nilai Inti (Dark Obsidian Glass-Neumorphism) */}
+        <section className="section section-dark">
+          <div className="wrap">
+            <div className="section-center">
+              <span className="eyebrow">02 / Arah &amp; Prinsip Bisnis</span>
+              <h2>Visi, Misi &amp; Nilai Inti HIFARA</h2>
+              <p>Fondasi pelayanan PT. Hilya Fatiyah Rachmat dalam melayani klien personal maupun institusi.</p>
+            </div>
+
+            <div className="about-vm-grid">
+              <div className="bento-tile bento-dark about-vm-card">
+                <span className="eyebrow">Visi Perusahaan</span>
+                <h3>Menjadi Standar Utama Mobilitas Eksekutif di Sumatera Utara</h3>
+                <p style={{ marginBottom: 0 }}>
+                  Menghadirkan layanan sewa mobil mewah lengkap dengan supir yang paling dipercaya
+                  oleh perusahaan, perhotelan, tamu VIP, dan keluarga di Medan serta destinasi
+                  unggulan Sumatera Utara.
+                </p>
+              </div>
+
+              <div className="bento-tile bento-dark about-vm-card">
+                <span className="eyebrow">Misi Perusahaan</span>
+                <h3>Komitmen Nyata di Setiap Kilometer</h3>
+                <ul className="about-mission-list">
+                  <li>Menjaga kondisi seluruh armada Alphard &amp; Hiace Premio tetap prima melalui perawatan bengkel resmi dan sterilisasi rutin.</li>
+                  <li>Membina supir profesional yang disiplin waktu, berpenampilan rapi, dan menguasai etika pelayanan tamu VIP.</li>
+                  <li>Menyediakan proses konsultasi dan booking yang cepat, jelas, dan responsif melalui website &amp; WhatsApp admin.</li>
+                  <li>Mendukung kebutuhan perjalanan perusahaan, acara spesial, dan pariwisata dengan layanan dokumentasi profesional.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="about-values-grid">
+              {[
+                {
+                  num: '01',
+                  title: 'Ketepatan Waktu',
+                  desc: 'Supir tiba lebih awal di titik jemput dengan pemantauan jadwal penerbangan Kualanamu secara aktif.',
+                },
+                {
+                  num: '02',
+                  title: 'Ramah & Beretika',
+                  desc: 'Seragam formal rapi, tutur bahasa sopan, membantu bagasi, dan menjaga privasi percakapan selama perjalanan.',
+                },
+                {
+                  num: '03',
+                  title: 'Kabin Steril & Prima',
+                  desc: 'Inspeksi teknis, pencucian menyeluruh, dan penyegaran kabin dilakukan sebelum setiap unit diberangkatkan.',
+                },
+                {
+                  num: '04',
+                  title: 'Legalitas & Transparansi',
+                  desc: 'Beroperasi resmi di bawah PT. Hilya Fatiyah Rachmat dengan ketentuan sewa 12 jam/hari yang jelas dan rapi.',
+                },
+              ].map((v) => (
+                <div className="bento-tile bento-dark about-value-card" key={v.num}>
+                  <div className="glass-icon" aria-hidden="true">{v.num}</div>
+                  <h3>{v.title}</h3>
+                  <p style={{ marginBottom: 0 }}>{v.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 03. Ekosistem Layanan Bisnis */}
+        <section className="section section-warm">
+          <div className="wrap">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">03 / Lini Layanan Kami</span>
+                <h2>Solusi Transportasi Terintegrasi untuk Setiap Agenda</h2>
+                <p>Dirancang khusus untuk kebutuhan bisnis, tamu kehormatan, acara keluarga, hingga wisata.</p>
+              </div>
+              <Btn href="/paket-rental" kind="light">
+                Lihat Paket Layanan
+              </Btn>
+            </div>
+
+            <div className="about-services-grid">
+              {[
+                {
+                  badge: 'Perusahaan & Direksi',
+                  title: 'Transportasi Perusahaan & Dinas',
+                  desc: 'Layanan kendaraan direksi, kunjungan dinas, konferensi, hingga kontrak berkala perusahaan dengan dukungan administrasi resmi.',
+                  href: '/perusahaan',
+                  cta: 'Info Perusahaan',
+                },
+                {
+                  badge: 'Bandara KNO',
+                  title: 'Antar-Jemput Bandara Kualanamu',
+                  desc: 'Penjemputan dan pengantaran Bandara Internasional Kualanamu menuju hotel atau kantor di Medan tanpa antre.',
+                  href: '/booking',
+                  cta: 'Booking Bandara',
+                },
+                {
+                  badge: 'Pernikahan & Acara',
+                  title: 'Mobil Pengantin Medan',
+                  desc: 'Toyota Alphard bersih mengilap dengan supir berjas formal serta unit Hiace pendamping rombongan keluarga.',
+                  href: '/armada',
+                  cta: 'Pilih Mobil Pengantin',
+                },
+                {
+                  badge: 'Wisata & Dokumentasi',
+                  title: 'Wisata Sumut & Dokumentasi 4K',
+                  desc: 'Perjalanan nyaman ke Berastagi, Danau Toba, dan Samosir—dapat dilengkapi fotografer, videografer, dan drone 4K.',
+                  href: '/dokumentasi',
+                  cta: 'Layanan Dokumentasi',
+                },
+              ].map((srv) => (
+                <article className="card about-service-card" key={srv.title}>
+                  <span className="ub-cat-pill">{srv.badge}</span>
+                  <h3>{srv.title}</h3>
+                  <p>{srv.desc}</p>
+                  <Link href={srv.href} className="about-service-link">
+                    {srv.cta} →
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 04. Standar Operasional Pra-Keberangkatan */}
+        <section className="section">
+          <div className="wrap">
+            <div className="section-center">
+              <span className="eyebrow">04 / Standar Kualitas &amp; SOP</span>
+              <h2>4 Tahap Kesiapan Sebelum Unit Menjemput Anda</h2>
+              <p>Prosedur operasional ketat memastikan setiap unit tiba dalam kondisi terbaik.</p>
+            </div>
+
+            <div className="steps-grid">
+              {[
+                {
+                  num: '01',
+                  title: 'Inspeksi Teknis Resmi',
+                  desc: 'Pemeriksaan rem, ban, AC multi-zona, kelistrikan kabin, dan riwayat servis berkala bengkel resmi.',
+                },
+                {
+                  num: '02',
+                  title: 'Sterilisasi & Detailing',
+                  desc: 'Pembersihan interior-eksterior menyeluruh, sterilisasi kabin, dan kelengkapan air mineral serta tisu.',
+                },
+                {
+                  num: '03',
+                  title: 'Briefing Supir',
+                  desc: 'Konfirmasi jadwal perjalanan, titik penjemputan, jadwal penerbangan, dan permintaan khusus tamu Anda.',
+                },
+                {
+                  num: '04',
+                  title: 'Dukungan Tim Admin',
+                  desc: 'Tim operasional Medan siaga membantu penyesuaian jadwal atau kebutuhan tambahan selama perjalanan.',
+                },
+              ].map((step) => (
+                <div className="step-card" key={step.num}>
+                  <div className="step-top-row">
+                    <span className="step-badge">{step.num}</span>
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p style={{ marginBottom: 0 }}>{step.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 05. Profil Legalitas, Area Layanan & Peta Lokasi */}
+        <section className="section section-warm">
+          <div className="wrap">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">05 / Identitas &amp; Wilayah Layanan</span>
+                <h2>Identitas Perusahaan &amp; Kantor Operasional Medan</h2>
+                <p>Berbasis di Medan dan melayani rute strategis seluruh Sumatera Utara.</p>
+              </div>
+            </div>
+
+            <div className="about-profile-split">
+              <div className="card about-facts-card">
+                <h3>Ringkasan Profil Bisnis</h3>
+                <dl className="about-facts-list">
+                  <div>
+                    <dt>Nama Badan Usaha</dt>
+                    <dd>PT. Hilya Fatiyah Rachmat</dd>
+                  </div>
+                  <div>
+                    <dt>Nama Brand</dt>
+                    <dd>HIFARA Rental Mobil VIP</dd>
+                  </div>
+                  <div>
+                    <dt>Fokus Armada</dt>
+                    <dd>Toyota Alphard &amp; Toyota Hiace Premio VIP</dd>
+                  </div>
+                  <div>
+                    <dt>Standar Durasi</dt>
+                    <dd>12 Jam / Hari (Termasuk Supir)</dd>
+                  </div>
+                  <div>
+                    <dt>Basis Operasional</dt>
+                    <dd>{companyAddr}</dd>
+                  </div>
+                  <div>
+                    <dt>Email Resmi</dt>
+                    <dd>{companyEmail}</dd>
+                  </div>
+                </dl>
+
+                <div className="about-coverage-box">
+                  <small>Jangkauan Area Layanan Utama</small>
+                  <div className="tag-row">
+                    {[
+                      'Medan Kota',
+                      'Bandara Kualanamu (KNO)',
+                      'Binjai & Deli Serdang',
+                      'Berastagi',
+                      'Parapat & Danau Toba',
+                      'Pulau Samosir',
+                      'Pematangsiantar',
+                      'Tebing Tinggi',
+                      'Bandara Silangit',
+                      'Bukit Lawang',
+                    ].map((area) => (
+                      <span className="tag-chip" key={area}>
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="about-map-col">
+                <LocationMap
+                  lat={Number(s?.map_lat || OFFICIAL_MAP_LAT)}
+                  lng={Number(s?.map_lng || OFFICIAL_MAP_LNG)}
+                  address={companyAddr}
+                  phone={cleanWa}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 06. Mitra & CTA Kemitraan */}
+        <section className="section partners-strip">
+          <div className="wrap">
+            <div className="partners-head">
+              <span className="eyebrow" style={{ marginBottom: 4 }}>
+                06 / Kepercayaan Mitra &amp; Klien
+              </span>
+              <p style={{ marginBottom: 0 }}>
+                Dipercaya korporat, jaringan hotel, wedding organizer, dan penyelenggara event di Sumatera Utara
+              </p>
+            </div>
+            <PartnerMarquee partners={itemsPartner} />
+          </div>
+        </section>
+
+        <section className="section" style={{ paddingTop: 12 }}>
+          <div className="wrap">
+            <div className="cta-banner cta-concierge">
+              <div className="cta-concierge-copy">
+                <span className="cta-live-pill">
+                  <span className="wa-status-pulse" /> PT. Hilya Fatiyah Rachmat · Medan
+                </span>
+                <h2>Siap Bermitra atau Memesan Armada HIFARA?</h2>
+                <p>
+                  Pilih unit Alphard atau Hiace Premio secara langsung, atau hubungi tim admin
+                  kami untuk penawaran perusahaan, pernikahan, dan perjalanan wisata.
+                </p>
+              </div>
+              <div className="cta-concierge-actions">
+                <Btn href="/booking" kind="gold btn-shine">
+                  Booking Unit →
+                </Btn>
+                <a href={consultWaHref} target="_blank" rel="noreferrer" className="btn outline">
+                  Chat WhatsApp Admin
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'faq') {
+    const dbContent = await list('content');
+    const faqItems = buildFaqs(dbContent);
+    const content = dbContent.find((x) => x.slug === 'faq');
+    const faqJsonLd = buildFaqJsonLd(faqItems);
+    body = (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+        <PageHero
+          eyebrow="Pusat Bantuan"
+          title="Pertanyaan yang Sering Diajukan"
+          desc="Temukan jawaban cepat mengenai proses reservasi, penjemputan Kualanamu, pembayaran DP, hingga layanan korporat HIFARA Medan."
+        />
+        <section className="section">
+          <div className="wrap">
+            <FaqAccordion items={faqItems} />
+            {content?.published && content.body && !content.body.includes('Bagaimana cara memesan?') && (
+              <div className="card pre" style={{ maxWidth: 880, margin: '24px auto 0' }}>
+                {content.body}
+              </div>
+            )}
+          </div>
+        </section>
+      </>
+    );
+  } else if (['syarat-ketentuan', 'kebijakan-privasi', 'kebijakan-pembatalan'].includes(p)) {
+    const content = await one('content', 'slug', p);
+    const defaults: Record<string, { title: string; body: string }> = {
+      'syarat-ketentuan': {
+        title: 'Syarat dan Ketentuan Layanan',
+        body: '1. Seluruh unit kendaraan HIFARA disewakan lengkap bersama supir profesional (tidak lepas kunci).\n2. Durasi sewa standar adalah 12 jam per hari. Untuk kebutuhan di luar durasi tersebut, silakan konsultasikan dengan admin kami.\n3. Ketersediaan unit dan penawaran harga dikonfirmasi langsung oleh tim admin HIFARA melalui WhatsApp sebelum jadwal dikunci.\n4. Biaya di luar sewa unit standar (seperti BBM, tol, parkir, tiket masuk wisata, serta akomodasi supir untuk perjalanan menginap luar kota) diinformasikan secara transparan saat konfirmasi.\n5. Demi kenyamanan bersama, seluruh kabin armada HIFARA merupakan area bebas asap rokok.',
+      },
+      'kebijakan-privasi': {
+        title: 'Kebijakan Privasi',
+        body: 'PT. Hilya Fatiyah Rachmat menghormati dan melindungi kerahasiaan data pribadi, informasi jadwal perjalanan, serta bukti transaksi pelanggan.\n\n1. Data akun digunakan khusus untuk operasional reservasi, penugasan supir, dan komunikasi layanan.\n2. Dokumen bukti transfer disimpan dalam penyimpanan privat dan hanya dapat diakses oleh pemilik akun serta admin berwenang.\n3. Kami tidak pernah memperjualbelikan atau membagikan data kontak maupun rencana perjalanan Anda kepada pihak ketiga yang tidak berkepentingan.',
+      },
+      'kebijakan-pembatalan': {
+        title: 'Kebijakan Pembatalan & Pengembalian Dana',
+        body: '1. Pengajuan pembatalan dilakukan langsung melalui Portal Pelanggan pada halaman detail reservasi.\n2. Setelah pembatalan disetujui oleh tim admin, slot kendaraan akan dilepas secara otomatis.\n3. Apabila terdapat pengembalian dana (refund) sesuai ketentuan yang berlaku, proses transfer dilakukan oleh tim keuangan PT. Hilya Fatiyah Rachmat dan dicatat secara transparan pada riwayat transaksi akun Anda.',
+      },
+    };
+    const fallback = defaults[p];
+    const useDbBody =
+      content?.published &&
+      content.body &&
+      !content.body.includes('kebijakan resmi belum disetujui') &&
+      !content.body.includes('ketentuan resmi belum ditetapkan');
+
+    body = (
+      <>
+        <PageHero eyebrow="Informasi Legal" title={content?.published ? content.title : fallback.title} />
+        <section className="section">
+          <div className="wrap">
+            <div className="card pre" style={{ maxWidth: 860, marginInline: 'auto' }}>
+              {useDbBody ? content.body : fallback.body}
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  } else {
+    notFound();
+  }
+
+  return <PublicLayout notice={val(q, 'pesan')}>{body}</PublicLayout>;
+}

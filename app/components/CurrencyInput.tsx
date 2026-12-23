@@ -51,14 +51,20 @@ export default function CurrencyInput({
     onValueChange?.(next);
   };
 
+  const handleClear = () => {
+    if (!isControlled) setInternal(0);
+    onValueChange?.(0);
+  };
+
   return (
-    <div className={`rp-input-wrap ${className}`}>
+    <div className={`rp-input-wrap ${currentVal > 0 ? 'has-value' : ''} ${className}`}>
       <span className="rp-input-prefix" aria-hidden="true">
-        Rp.
+        Rp
       </span>
       <input
         type="text"
         inputMode="numeric"
+        autoComplete="off"
         value={currentVal > 0 ? formatDots(currentVal) : ''}
         onChange={handleChange}
         placeholder={placeholder}
@@ -66,6 +72,17 @@ export default function CurrencyInput({
         aria-label={ariaLabel}
         className="rp-input-field"
       />
+      {currentVal > 0 && (
+        <button
+          type="button"
+          className="rp-input-clear"
+          onClick={handleClear}
+          aria-label="Kosongkan nominal"
+          tabIndex={-1}
+        >
+          ×
+        </button>
+      )}
       {name && <input type="hidden" name={name} value={currentVal} />}
     </div>
   );

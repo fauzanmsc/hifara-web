@@ -2,11 +2,16 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import CurrencyInput from './CurrencyInput';
+import ModernDatePicker from './ModernDatePicker';
 import {
+  DEFAULT_PAYMENT_TERMS_LIST,
   INVOICE_COMPANY,
+  INVOICE_SERVICE_PRESETS,
+  OFFICIAL_FLEET_NAMES,
   RENTAL_TYPES,
   type InvoiceLineItem,
   type InvoiceRecord,
+  buildCustomerGreetingWaUrl,
   buildDefaultPaymentTerms,
   buildInvoiceShareWaUrl,
   calcInvoiceTotals,
@@ -14,6 +19,8 @@ import {
   formatInvoiceDateShort,
   formatInvoiceRp,
   isBusinessRentalType,
+  parsePaymentTermPoints,
+  resolvePaymentTerms,
 } from '../../lib/invoice';
 
 type Props = {
@@ -35,7 +42,13 @@ export default function InvoiceStudio({
   backHref = '/admin/invoice',
   onSave,
 }: Props) {
-  const [inv, setInv] = useState<InvoiceRecord>(initialInvoice);
+  const [inv, setInv] = useState<InvoiceRecord>(() => ({
+    ...initialInvoice,
+    paymentTerms: resolvePaymentTerms(initialInvoice.paymentTerms),
+  }));
+  const [termPoints, setTermPoints] = useState<string[]>(() =>
+    parsePaymentTermPoints(initialInvoice.paymentTerms)
+  );
   const [tab, setTab] = useState<EditorTab>('info');
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -76,6 +89,33 @@ export default function InvoiceStudio({
     setInv((prev) => ({ ...prev, [key]: value }));
   };
 
+  const syncTermPoints = (nextPoints: string[]) => {
+    setTermPoints(nextPoints);
+    const serialized = nextPoints
+      .map((s) => s.replace(/\r?\n/g, ' ').trim())
+      .filter(Boolean)
+      .join('\n');
+    updateField('paymentTerms', serialized);
+  };
+
+  const updateTermPoint = (idx: number, val: string) => {
+    const next = termPoints.map((p, i) => (i === idx ? val : p));
+    syncTermPoints(next);
+  };
+
+  const addTermPoint = () => {
+    setTermPoints((prev) => [...prev, '']);
+  };
+
+  const removeTermPoint = (idx: number) => {
+    const next = termPoints.filter((_, i) => i !== idx);
+    syncTermPoints(next);
+  };
+
+  const resetDefaultTermPoints = () => {
+    syncTermPoints([...DEFAULT_PAYMENT_TERMS_LIST]);
+  };
+
   const handleDpPercentChange = (nextPct: number) => {
     const clamped = Math.max(0, Math.min(100, Number.isFinite(nextPct) ? nextPct : 20));
     setInv((prev) => {
@@ -96,20 +136,54 @@ export default function InvoiceStudio({
     }));
   };
 
-  const addItem = () => {
+  const addItem = (presetType: 'unit' | 'service' | 'custom' = 'custom') => {
     setInv((prev) => ({
       ...prev,
       items: [
         ...prev.items,
-        {
-          id: `item-${Date.now()}`,
-          description: 'Layanan Tambahan / Overtime / Dokumentasi',
-          qty: 1,
-          unit: 'paket',
-          price: 0,
-        },
+        presetType === 'unit'
+          ? {
+              id: `unit-${Date.now()}`,
+              description: `Sewa ${OFFICIAL_FLEET_NAMES[0]} + Supir (12 Jam/Hari)`,
+              qty: 1,
+              unit: 'hari',
+              price: 0,
+            }
+          : presetType === 'service'
+          ? {
+              id: `svc-${Date.now()}`,
+              description: INVOICE_SERVICE_PRESETS[0].label,
+              qty: 1,
+              unit: INVOICE_SERVICE_PRESETS[0].unit,
+              price: 0,
+            }
+          : {
+              id: `item-${Date.now()}`,
+              description: 'Layanan Tambahan / Lainnya',
+              qty: 1,
+              unit: 'paket',
+              price: 0,
+            },
       ],
     }));
+  };
+
+  const applyUnitPreset = (idx: number, unitName: string) => {
+    if (!unitName) return;
+    const dest = inv.rentalDestination ? ` — ${inv.rentalDestination}` : ' + Supir (12 Jam/Hari)';
+    updateItem(idx, {
+      description: `Sewa ${unitName}${dest}`,
+      unit: 'hari',
+    });
+  };
+
+  const applyServicePreset = (idx: number, serviceLabel: string) => {
+    if (!serviceLabel) return;
+    const found = INVOICE_SERVICE_PRESETS.find((x) => x.label === serviceLabel);
+    updateItem(idx, {
+      description: serviceLabel,
+      unit: found?.unit || 'paket',
+    });
   };
 
   const removeItem = (idx: number) => {
@@ -254,7 +328,7 @@ export default function InvoiceStudio({
       triggerBlobDownload(built.blob, built.filename);
       showToast(`Invoice PDF berhasil diunduh (${built.filename}).`);
     } catch {
-      showToast('Gagal membuat PDF otomatis. Gunakan tombol Cetak PDF → Simpan sebagai PDF.');
+      showToast('Gagal mengunduh PDF. Silakan coba kembali.');
     } finally {
       setDownloading(false);
     }
@@ -265,53 +339,16 @@ export default function InvoiceStudio({
     setSharing(true);
     try {
       const waUrl = buildInvoiceShareWaUrl(inv);
-      const caption = decodeURIComponent(waUrl.split('text=')[1] || '');
-      const built = await buildPdfFile();
+      const caption = new URL(waUrl).searchParams.get('text') || '';
 
-      // Copy caption to clipboard as convenience
       try {
-        if (navigator.clipboard?.writeText) {
+        if (navigator.clipboard?.writeText && caption) {
           await navigator.clipboard.writeText(caption);
         }
       } catch {
         // ignore clipboard permission
       }
 
-      // 1. Mobile / Safari native Share Sheet (sends PDF file + Caption directly into WhatsApp!)
-      const navAny = navigator as Navigator & {
-        canShare?: (data?: ShareData) => boolean;
-      };
-      if (built && navAny.canShare && navAny.canShare({ files: [built.file] })) {
-        try {
-          await navigator.share({
-            title: `Invoice ${inv.invoiceNumber}`,
-            text: caption,
-            files: [built.file],
-          });
-          if (admin && !inv.forwardedToCustomer) {
-            const updated: InvoiceRecord = {
-              ...inv,
-              forwardedToCustomer: true,
-              forwardedAt: new Date().toISOString(),
-            };
-            setInv(updated);
-            persistInvoice(updated, 'PDF + Caption dibagikan & ditandai sudah diteruskan ke customer.');
-          } else {
-            showToast('Invoice PDF + Caption berhasil dibagikan.');
-          }
-          return;
-        } catch (err) {
-          // If user dismissed share sheet, stop; otherwise fall back to desktop flow
-          if (err instanceof DOMException && err.name === 'AbortError') {
-            return;
-          }
-        }
-      }
-
-      // 2. Desktop Browsers: Auto-download PDF + open WA Customer chat pre-filled with Caption
-      if (built) {
-        triggerBlobDownload(built.blob, built.filename);
-      }
       window.open(waUrl, '_blank', 'noopener,noreferrer');
 
       if (admin && !inv.forwardedToCustomer) {
@@ -321,19 +358,19 @@ export default function InvoiceStudio({
           forwardedAt: new Date().toISOString(),
         };
         setInv(updated);
-        persistInvoice(
-          updated,
-          `PDF (${built?.filename || 'Invoice.pdf'}) otomatis terunduh & WA Customer terbuka — tinggal lampirkan file PDF ke chat WA!`
-        );
+        persistInvoice(updated, 'Caption invoice dibuka di WhatsApp & ditandai sudah diteruskan.');
       } else {
-        showToast(
-          `PDF (${built?.filename || 'Invoice.pdf'}) otomatis terunduh & WA Customer terbuka — tinggal lampirkan file PDF ke chat WA!`
-        );
+        showToast('Caption invoice berhasil dibuka di WhatsApp.');
       }
     } finally {
       setSharing(false);
     }
   };
+
+  const directChatWaUrl = useMemo(
+    () => buildCustomerGreetingWaUrl(inv.customerName, inv.customerPhone),
+    [inv.customerName, inv.customerPhone]
+  );
 
   const noteLines = useMemo(() => {
     return (inv.notes || '')
@@ -341,6 +378,13 @@ export default function InvoiceStudio({
       .map((s) => s.replace(/^[-•*]\s*/, '').trim())
       .filter(Boolean);
   }, [inv.notes]);
+
+  const termLines = useMemo(() => {
+    return (inv.paymentTerms || '')
+      .split(/\r?\n/)
+      .map((s) => s.replace(/^(?:\d+[.)]\s*|[-•*]\s*)/, '').trim())
+      .filter(Boolean);
+  }, [inv.paymentTerms]);
 
   return (
     <div className="inv-studio">
@@ -374,28 +418,18 @@ export default function InvoiceStudio({
             </button>
           )}
 
-          {admin && onSave && (
-            <button
-              type="button"
-              className="btn light btn-sm"
-              disabled={isPending}
-              onClick={() => persistInvoice(inv, 'Data invoice berhasil disimpan ke database.')}
-            >
-              {isPending ? 'Menyimpan...' : 'Simpan'}
-            </button>
-          )}
-
           <button
             type="button"
-            className="btn gold btn-shine btn-sm"
+            className="btn light btn-sm"
             onClick={handleDownloadPdf}
             disabled={downloading}
           >
-            {downloading ? 'Menyiapkan PDF...' : 'Download PDF'}
-          </button>
-
-          <button type="button" className="btn light btn-sm" onClick={() => window.print()}>
-            Cetak PDF
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>{downloading ? 'Menyiapkan PDF...' : 'Download PDF'}</span>
           </button>
 
           {admin && (
@@ -406,11 +440,50 @@ export default function InvoiceStudio({
               disabled={sharing}
               title={
                 inv.customerPhone
-                  ? `Share Caption + PDF ke WA ${inv.customerPhone}`
+                  ? `Share caption invoice ke WA ${inv.customerPhone}`
                   : 'Isi nomor WA Customer untuk share langsung'
               }
             >
-              {sharing ? 'Menyiapkan...' : 'Share WA (PDF + Caption)'}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+              <span>{sharing ? 'Membuka...' : 'Share ke WA'}</span>
+            </button>
+          )}
+
+          {admin && (
+            <a
+              href={directChatWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn light btn-sm"
+              title={
+                inv.customerPhone
+                  ? `Chat langsung ke WA ${inv.customerName || inv.customerPhone}`
+                  : 'Chat langsung ke WhatsApp Customer'
+              }
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+              <span>Chat Customer</span>
+            </a>
+          )}
+
+          {admin && onSave && (
+            <button
+              type="button"
+              className="btn gold btn-shine btn-sm"
+              disabled={isPending}
+              onClick={() => persistInvoice(inv, 'Data invoice berhasil disimpan ke database.')}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              <span>{isPending ? 'Menyimpan...' : 'Simpan'}</span>
             </button>
           )}
         </div>
@@ -481,22 +554,24 @@ export default function InvoiceStudio({
                         placeholder="HFR-XII-26-001"
                       />
                     </label>
-                    <label className="inv-field">
+                    <div className="inv-field">
                       <span>Invoice Date</span>
-                      <input
-                        type="date"
+                      <ModernDatePicker
+                        name="inv_date_ui"
                         value={inv.invoiceDate}
-                        onChange={(e) => updateField('invoiceDate', e.target.value)}
+                        onChange={(v) => updateField('invoiceDate', v)}
+                        ariaLabel="Invoice Date"
                       />
-                    </label>
-                    <label className="inv-field">
+                    </div>
+                    <div className="inv-field">
                       <span>Due Date Invoice</span>
-                      <input
-                        type="date"
+                      <ModernDatePicker
+                        name="inv_due_ui"
                         value={inv.dueDate}
-                        onChange={(e) => updateField('dueDate', e.target.value)}
+                        onChange={(v) => updateField('dueDate', v)}
+                        ariaLabel="Due Date Invoice"
                       />
-                    </label>
+                    </div>
                   </div>
                 </fieldset>
 
@@ -573,22 +648,24 @@ export default function InvoiceStudio({
                         ))}
                       </select>
                     </label>
-                    <label className="inv-field">
+                    <div className="inv-field">
                       <span>Tanggal Sewa (Dari)</span>
-                      <input
-                        type="date"
+                      <ModernDatePicker
+                        name="inv_start_ui"
                         value={inv.rentalStartDate || ''}
-                        onChange={(e) => updateField('rentalStartDate', e.target.value)}
+                        onChange={(v) => updateField('rentalStartDate', v)}
+                        ariaLabel="Tanggal Sewa Dari"
                       />
-                    </label>
-                    <label className="inv-field">
+                    </div>
+                    <div className="inv-field">
                       <span>Tanggal Sewa (Sampai)</span>
-                      <input
-                        type="date"
+                      <ModernDatePicker
+                        name="inv_end_ui"
                         value={inv.rentalEndDate || ''}
-                        onChange={(e) => updateField('rentalEndDate', e.target.value)}
+                        onChange={(v) => updateField('rentalEndDate', v)}
+                        ariaLabel="Tanggal Sewa Sampai"
                       />
-                    </label>
+                    </div>
                     <label className="inv-field inv-span-2">
                       <span>Tujuan Perjalanan</span>
                       <input
@@ -606,10 +683,42 @@ export default function InvoiceStudio({
             {tab === 'items' && (
               <div className="inv-tab-pane">
                 <fieldset className="inv-fieldset">
-                  <legend>Rincian Item &amp; Harga (Auto-Format Rp.)</legend>
+                  <legend>Rincian Unit Kendaraan, Layanan &amp; Harga (Auto-Format Rp.)</legend>
                   <div className="inv-items-editor">
                     {inv.items.map((item, idx) => (
                       <div className="inv-item-row" key={item.id || idx}>
+                        <div className="inv-item-picker-bar">
+                          <select
+                            aria-label={`Pilih unit armada untuk item ${idx + 1}`}
+                            defaultValue=""
+                            onChange={(e) => {
+                              applyUnitPreset(idx, e.target.value);
+                              e.target.value = '';
+                            }}
+                          >
+                            <option value="">+ Pilih Unit Armada…</option>
+                            {OFFICIAL_FLEET_NAMES.map((u) => (
+                              <option key={u} value={u}>
+                                {u}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            aria-label={`Pilih layanan tambahan untuk item ${idx + 1}`}
+                            defaultValue=""
+                            onChange={(e) => {
+                              applyServicePreset(idx, e.target.value);
+                              e.target.value = '';
+                            }}
+                          >
+                            <option value="">+ Pilih Layanan…</option>
+                            {INVOICE_SERVICE_PRESETS.map((svc) => (
+                              <option key={svc.label} value={svc.label}>
+                                {svc.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                         <div className="inv-item-row-top">
                           <span className="inv-item-idx">#{idx + 1}</span>
                           <input
@@ -667,9 +776,22 @@ export default function InvoiceStudio({
                         </div>
                       </div>
                     ))}
-                    <button type="button" className="btn light btn-sm inv-add-item-btn" onClick={addItem}>
-                      + Tambah Item Layanan
-                    </button>
+                    <div className="inv-add-btn-row">
+                      <button
+                        type="button"
+                        className="btn gold btn-sm inv-add-item-btn"
+                        onClick={() => addItem('unit')}
+                      >
+                        + Tambah Unit Kendaraan
+                      </button>
+                      <button
+                        type="button"
+                        className="btn light btn-sm inv-add-item-btn"
+                        onClick={() => addItem('service')}
+                      >
+                        + Tambah Layanan / Lainnya
+                      </button>
+                    </div>
                   </div>
                 </fieldset>
               </div>
@@ -782,14 +904,53 @@ export default function InvoiceStudio({
                         onChange={(e) => updateField('bankHolder', e.target.value)}
                       />
                     </label>
-                    <label className="inv-field inv-span-2">
-                      <span>Payment Terms</span>
-                      <textarea
-                        rows={2}
-                        value={inv.paymentTerms}
-                        onChange={(e) => updateField('paymentTerms', e.target.value)}
-                      />
-                    </label>
+                    <div className="inv-field inv-span-2">
+                      <span className="inv-field-head-row">
+                        <span>Payment Terms (Poin Bernomor)</span>
+                        <button
+                          type="button"
+                          className="inv-inline-reset-btn"
+                          onClick={resetDefaultTermPoints}
+                          title="Kembalikan ke 4 poin Payment Terms standar HIFARA"
+                        >
+                          Reset Standar (4 Poin)
+                        </button>
+                      </span>
+
+                      <div className="inv-terms-builder">
+                        {termPoints.map((pt, idx) => (
+                          <div className="inv-term-row" key={idx}>
+                            <span className="inv-term-num" aria-hidden="true">
+                              {idx + 1}
+                            </span>
+                            <textarea
+                              rows={2}
+                              value={pt}
+                              onChange={(e) => updateTermPoint(idx, e.target.value)}
+                              placeholder={`Tulis poin ketentuan pembayaran ke-${idx + 1}...`}
+                              aria-label={`Payment Term poin ${idx + 1}`}
+                            />
+                            <button
+                              type="button"
+                              className="inv-term-del"
+                              onClick={() => removeTermPoint(idx)}
+                              title={`Hapus poin ${idx + 1}`}
+                              aria-label={`Hapus poin ${idx + 1}`}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+
+                        <button
+                          type="button"
+                          className="inv-term-add-btn"
+                          onClick={addTermPoint}
+                        >
+                          + Tambah Poin Payment Terms
+                        </button>
+                      </div>
+                    </div>
                     <label className="inv-field inv-span-2">
                       <span>Notes (Pisahkan per baris untuk poin)</span>
                       <textarea
@@ -957,10 +1118,14 @@ export default function InvoiceStudio({
                   </div>
                 </div>
 
-                {inv.paymentTerms && (
+                {termLines.length > 0 && (
                   <div className="inv-a5-terms-block">
                     <span className="inv-a5-kicker">PAYMENT TERMS :</span>
-                    <p>{inv.paymentTerms}</p>
+                    <ol>
+                      {termLines.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ol>
                   </div>
                 )}
 

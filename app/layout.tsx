@@ -1,8 +1,24 @@
 import type { Metadata, Viewport } from 'next';
+import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import { site } from '../lib/db';
 import TopProgressBar from './components/TopProgressBar';
 import FullscreenButton from './components/FullscreenButton';
-import './style.css';
+import './styles/global.css';
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-playfair',
+  display: 'swap',
+});
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -58,15 +74,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-scroll-behavior="smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html
+      lang="id"
+      data-scroll-behavior="smooth"
+      className={`${plusJakartaSans.variable} ${playfairDisplay.variable}`}
+    >
       <body>
         <TopProgressBar />
         {children}

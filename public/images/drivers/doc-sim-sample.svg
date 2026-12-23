@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="330" viewBox="0 0 520 330">
+  <defs>
+    <linearGradient id="simBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="330" rx="18" fill="url(#simBg)" stroke="#d97706" stroke-width="2"/>
+  <rect x="0" y="0" width="520" height="58" rx="18" fill="#991b1b"/>
+  <rect x="0" y="36" width="520" height="22" fill="#991b1b"/>
+  <text x="260" y="27" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="14" font-weight="800">KEPOLISIAN NEGARA REPUBLIK INDONESIA</text>
+  <text x="260" y="46" text-anchor="middle" fill="#fde68a" font-family="Arial, sans-serif" font-size="11" font-weight="700">SURAT IZIN MENGEMUDI (SIM A / B1 UMUM)</text>
+  <rect x="380" y="76" width="110" height="44" rx="10" fill="#0b1933"/>
+  <text x="435" y="105" text-anchor="middle" fill="#f5d87e" font-family="Arial, sans-serif" font-size="22" font-weight="800">A / B1</text>
+  <text x="30" y="102" fill="#0f172a" font-family="monospace" font-size="14" font-weight="800">NO. SIM : 1207-XXXX-000842</text>
+  <text x="30" y="136" fill="#1e293b" font-family="Arial, sans-serif" font-size="12">Penerbit       : SATPAS POLRESTABES MEDAN</text>
+  <text x="30" y="162" fill="#1e293b" font-family="Arial, sans-serif" font-size="12">Kualifikasi    : Pengemudi Profesional HIFARA</text>
+  <text x="30" y="188" fill="#1e293b" font-family="Arial, sans-serif" font-size="12">Verifikasi HRD : Dokumen Fisik Telah Dicek</text>
+  <rect x="30" y="252" width="248" height="36" rx="10" fill="#0b1933"/>
+  <text x="154" y="275" text-anchor="middle" fill="#f5d87e" font-family="Arial, sans-serif" font-size="12" font-weight="700">✓ ARSIP SIM DRIVER TERDATA</text>
+</svg>

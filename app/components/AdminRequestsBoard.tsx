@@ -35,11 +35,22 @@ const STATUSES = [
   'Dibatalkan',
 ];
 
-function toneFor(st: string) {
-  if (st === 'Permintaan Baru') return '#f0cf70';
-  if (st === 'Sedang Diproses' || st === 'Menunggu Konfirmasi') return '#38bdf8';
-  if (st === 'Dikonfirmasi' || st === 'Selesai') return '#34d399';
-  return '#fb7185';
+function statusToneClass(st: string) {
+  if (st === 'Permintaan Baru') return 'is-gold';
+  if (st === 'Sedang Diproses' || st === 'Menunggu Konfirmasi') return 'is-sky';
+  if (st === 'Dikonfirmasi' || st === 'Selesai') return 'is-emerald';
+  return 'is-rose';
+}
+
+function getInitials(name: string) {
+  return (
+    String(name || 'CS')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || '')
+      .join('') || 'CS'
+  );
 }
 
 export default function AdminRequestsBoard({
@@ -68,8 +79,8 @@ export default function AdminRequestsBoard({
     <div className="crud-manager reservasi-pane-card card">
       <div className="dash-card-head" style={{ marginBottom: 4 }}>
         <div>
-          <h2 style={{ margin: 0 }}>Permintaan Booking WhatsApp</h2>
-          <small>Permintaan baru dari Booking Unit (slot belum dikunci sebelum konfirmasi).</small>
+          <h2 style={{ margin: 0 }}>Permintaan Booking Masuk</h2>
+          <small>Permintaan booking dari Portal Web &amp; WhatsApp (geser tabel ke kanan untuk melihat seluruh kolom).</small>
         </div>
         <span className="rule-chip">{requests.length} Masuk</span>
       </div>
@@ -110,126 +121,172 @@ export default function AdminRequestsBoard({
       </div>
 
       {filtered.length ? (
-        <div className="tablebox crud-table-wrap card-scroll-body">
-          <table>
-            <thead>
-              <tr>
-                <th>Kode &amp; Customer</th>
-                <th>Unit &amp; Rute</th>
-                <th>Jadwal</th>
-                <th>Status</th>
-                <th style={{ width: 146, textAlign: 'right' }}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((r) => {
-                const waNum = normalizeIndonesianWa(r.customer_phone);
-                const replyUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(
-                  `Halo ${r.customer_name}, kami dari tim HIFARA Medan menanggapi permintaan pengecekan unit *${r.vehicle_name}* (${r.code}) untuk tanggal ${formatDateIndo(
-                    r.start_date
-                  )}.`
-                )}`;
-                const color = toneFor(r.status);
-                const { rentalType, businessName } = extractRentalTypeFromNotes(r.customer_notes);
+        <div className="hfr-dt-shell">
+          <div className="hfr-dt-scroll">
+            <table className="hfr-dt-table">
+              <thead>
+                <tr>
+                  <th>Kode Booking</th>
+                  <th>Customer</th>
+                  <th>Tipe Sewa</th>
+                  <th>Unit Armada</th>
+                  <th>Rute Perjalanan</th>
+                  <th>Jadwal Sewa</th>
+                  <th>Status</th>
+                  <th className="dt-sticky-col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((r) => {
+                  const waNum = normalizeIndonesianWa(r.customer_phone);
+                  const replyUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(
+                    `Halo ${r.customer_name}, kami dari tim HIFARA Medan menanggapi permintaan pengecekan unit *${r.vehicle_name}* (${r.code}) untuk tanggal ${formatDateIndo(
+                      r.start_date
+                    )}.`
+                  )}`;
+                  const tone = statusToneClass(r.status);
+                  const { rentalType, businessName } = extractRentalTypeFromNotes(r.customer_notes);
 
-                return (
-                  <tr key={r.booking_id}>
-                    <td>
-                      <strong className="crud-row-title" style={{ whiteSpace: 'nowrap' }}>
-                        {r.code}
-                      </strong>
-                      <div className="crud-row-sub">
-                        {r.customer_name} · {r.customer_phone}
-                      </div>
-                      <div className="crud-row-meta" style={{ marginTop: 3 }}>
-                        <span className="cms-cat-pill" style={{ borderColor: '#f0cf70', color: '#f0cf70' }}>
-                          {rentalType}
-                        </span>
-                        {businessName && (
-                          <span className="cms-cat-pill" style={{ borderColor: '#38bdf8', color: '#38bdf8' }}>
-                            {businessName}
+                  return (
+                    <tr key={r.booking_id}>
+                      {/* 1. KODE BOOKING */}
+                      <td className="dt-nowrap">
+                        <div className="dt-code-stack">
+                          <span className="dt-code-badge">{r.code}</span>
+                          {r.invoiceForwarded && (
+                            <span className="dt-mini-tag is-emerald">✓ Invoice Terkirim</span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* 2. CUSTOMER */}
+                      <td className="dt-nowrap">
+                        <div className="dt-user-cell">
+                          <span className="dt-avatar" aria-hidden="true">
+                            {getInitials(r.customer_name)}
                           </span>
-                        )}
-                        {r.invoiceForwarded && (
-                          <span className="cms-cat-pill" style={{ borderColor: '#34d399', color: '#34d399' }}>
-                            ✓ Terkirim
+                          <div className="dt-user-copy">
+                            <strong>{r.customer_name}</strong>
+                            <small>{r.customer_phone || '—'}</small>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* 3. TIPE SEWA */}
+                      <td className="dt-nowrap">
+                        <div className="dt-code-stack">
+                          <span className="dt-pill-chip is-gold">{rentalType}</span>
+                          {businessName && (
+                            <span className="dt-mini-tag is-sky">{businessName}</span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* 4. UNIT ARMADA */}
+                      <td className="dt-unit-col">
+                        <strong className="dt-unit-name">{r.vehicle_name}</strong>
+                      </td>
+
+                      {/* 5. RUTE PERJALANAN */}
+                      <td className="dt-route-col">
+                        <div className="dt-route-box" title={`${r.pickup_location} → ${r.destination}`}>
+                          <span className="dt-route-line">
+                            <i className="dt-route-dot is-from" aria-hidden="true" />
+                            <span>{r.pickup_location || '—'}</span>
                           </span>
-                        )}
-                      </div>
-                    </td>
-                    <td>
-                      <strong className="crud-row-title">{r.vehicle_name}</strong>
-                      <div className="crud-row-sub">
-                        {r.pickup_location} → {r.destination}
-                      </div>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <div style={{ fontSize: 12.2 }}>{formatDateIndo(r.start_date)}</div>
-                      <div className="crud-row-sub">s/d {formatDateIndo(r.end_date)}</div>
-                    </td>
-                    <td>
-                      <div className="req-status-row">
-                        <span className="cms-cat-pill" style={{ borderColor: color, color }}>
-                          {r.status}
-                        </span>
-                        <form action={action} className="req-status-inline">
+                          <span className="dt-route-line">
+                            <i className="dt-route-dot is-to" aria-hidden="true" />
+                            <span>{r.destination || '—'}</span>
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* 6. JADWAL SEWA */}
+                      <td className="dt-nowrap">
+                        <div className="dt-date-cell">
+                          <strong>{formatDateIndo(r.start_date)}</strong>
+                          <small>s/d {formatDateIndo(r.end_date)}</small>
+                        </div>
+                      </td>
+
+                      {/* 7. STATUS (Single Auto-Submit Pill Select — Clean & Compact) */}
+                      <td className="dt-nowrap">
+                        <form action={action} className="dt-status-form">
                           <input type="hidden" name="mode" value="request_status" />
                           <input type="hidden" name="id" value={r.booking_id} />
                           <input type="hidden" name="back" value="/admin/reservasi" />
-                          <select name="status" defaultValue={r.status} aria-label={`Status ${r.code}`}>
-                            {STATUSES.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                          <button type="submit" className="btn light btn-xs">
-                            OK
-                          </button>
+                          <div className={`dt-status-select-wrap ${tone}`}>
+                            <span className="dt-status-dot" aria-hidden="true" />
+                            <select
+                              name="status"
+                              defaultValue={r.status}
+                              aria-label={`Ubah status ${r.code}`}
+                              onChange={(e) => {
+                                e.currentTarget.form?.requestSubmit();
+                              }}
+                            >
+                              {STATUSES.map((st) => (
+                                <option key={st} value={st}>
+                                  {st}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         </form>
-                      </div>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <div className="crud-row-actions is-compact-actions">
-                        <Link
-                          href={`/admin/invoice/${r.code}`}
-                          className="crud-act-btn act-edit"
-                          title="Cetak Invoice"
-                          aria-label="Cetak Invoice"
-                        >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M6 9V2h12v7" />
-                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                            <rect x="6" y="14" width="12" height="8" />
-                          </svg>
-                        </Link>
-                        {waNum && (
-                          <a href={replyUrl} target="_blank" rel="noreferrer" className="btn gold btn-xs">
-                            WA
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          className="crud-act-btn act-del"
-                          title="Hapus permintaan"
-                          aria-label={`Hapus permintaan ${r.code}`}
-                          onClick={() => setDeleteTarget(r)}
-                        >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                          </svg>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+
+                      {/* 8. AKSI (STICKY RIGHT COLUMN) */}
+                      <td className="dt-sticky-col dt-nowrap">
+                        <div className="dt-cta-group">
+                          <Link
+                            href={`/admin/invoice/${r.code}`}
+                            className="inv-ico-btn is-inv"
+                            aria-label={`Buka & Cetak Invoice ${r.code}`}
+                            data-tip="Invoice"
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M6 9V2h12v7" />
+                              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                              <rect x="6" y="14" width="12" height="8" />
+                            </svg>
+                          </Link>
+                          {waNum && (
+                            <a
+                              href={replyUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inv-ico-btn is-wa"
+                              aria-label={`Hubungi WhatsApp ${r.customer_name}`}
+                              data-tip="WhatsApp"
+                            >
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                              </svg>
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            className="inv-ico-btn is-del"
+                            aria-label={`Hapus permintaan ${r.code}`}
+                            data-tip="Hapus"
+                            onClick={() => setDeleteTarget(r)}
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
-        <div className="blank">Belum ada permintaan booking WhatsApp pada filter ini.</div>
+        <div className="blank">Belum ada permintaan booking pada filter ini.</div>
       )}
 
       {deleteTarget && (

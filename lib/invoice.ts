@@ -1,5 +1,42 @@
 import { normalizeIndonesianWa } from './whatsapp';
 
+export const OFFICIAL_FLEET_NAMES = [
+  'Hiace Premio',
+  'Alphard / Vellfire',
+  'Innova Reborn / Zenix',
+  'Mercedes-Benz',
+] as const;
+
+export const INVOICE_SERVICE_PRESETS = [
+  { label: 'Overtime Supir & Unit', unit: 'jam' },
+  { label: 'Paket BBM & Tol All-In', unit: 'hari' },
+  { label: 'Antar-Jemput Bandara Kualanamu (KNO)', unit: 'trip' },
+  { label: 'Fotografi Dokumentasi Perjalanan', unit: 'paket' },
+  { label: 'Videografi Sinematik & Reels', unit: 'paket' },
+  { label: 'Aerial Drone 4K', unit: 'paket' },
+  { label: 'Dekorasi Bunga Wedding Car', unit: 'paket' },
+  { label: 'Akomodasi & Makan Supir Luar Kota', unit: 'malam' },
+] as const;
+
+export function parseBookedUnits(rawVehicleName: string): Array<{ name: string; count: number }> {
+  const clean = String(rawVehicleName || '').trim();
+  if (!clean) return [{ name: 'Armada HIFARA', count: 1 }];
+  const parts = clean
+    .split(/\s*\+\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) {
+    const m = /^(\d+)\s*[x×]\s*(.+)$/i.exec(parts[0] || clean);
+    if (m) return [{ name: m[2].trim(), count: Math.max(1, Number(m[1]) || 1) }];
+    return [{ name: clean, count: 1 }];
+  }
+  return parts.map((part) => {
+    const m = /^(\d+)\s*[x×]\s*(.+)$/i.exec(part);
+    if (m) return { name: m[2].trim(), count: Math.max(1, Number(m[1]) || 1) };
+    return { name: part, count: 1 };
+  });
+}
+
 export const RENTAL_TYPES = [
   'Kebutuhan Pribadi',
   'Kebutuhan R2R (Rental to Rental)',
@@ -224,9 +261,44 @@ export function calcInvoiceTotals(
   };
 }
 
-export function buildDefaultPaymentTerms(dpPercent: number): string {
-  const pct = Math.max(0, Math.min(100, Math.round(Number(dpPercent) || INVOICE_COMPANY.defaultDpPercent)));
-  return `Down Payment (DP) sebesar ${pct}% diperlukan untuk mengunci jadwal armada. Pelunasan paling lambat H-1 sebelum jadwal keberangkatan.`;
+export const DEFAULT_PAYMENT_TERMS_LIST = [
+  'Transaksi anda tidak dianggap sah jika dilakukan transaksi diluar Rekening a.n. PT HIFARA GROUP.',
+  'Down Payment (DP) harus dibayarkan maksimal H-3 dari tanggal pemakaian unit kendaraan.',
+  'Down Payment (DP) yang dibayarkan setelah melewati H-3 (Pembayaran dilakukan pada H-2 / H-1) maka pihak Travel dapat membatalkan pesanan jika unit yang dibooking tidak tersedia pada tanggal pemesanan.',
+  'Pelunasan Invoice wajib dibayarkan maksimal pada tanggal terakhir pemakaian unit kendaraan.',
+];
+
+export const DEFAULT_PAYMENT_TERMS = DEFAULT_PAYMENT_TERMS_LIST.join('\n');
+
+const LEGACY_DEFAULT_TERMS_RE =
+  /^Down Payment \(DP\) sebesar \d+% diperlukan untuk mengunci jadwal armada\. Pelunasan paling lambat H-1 sebelum jadwal keberangkatan\.$/i;
+
+const LEGACY_SINGLE_LINE_TERMS_RE =
+  /^(?:\d+[.)]\s*)?Transaksi anda tidak dianggap sah jika dilakukan transaksi diluar Rekening a\.n\. PT\.?\s*HIFARA GROUP\.?$/i;
+
+export function buildDefaultPaymentTerms(_dpPercent?: number): string {
+  return DEFAULT_PAYMENT_TERMS;
+}
+
+export function resolvePaymentTerms(raw?: string | null): string {
+  const cleaned = String(raw || '').trim();
+  if (
+    !cleaned ||
+    LEGACY_DEFAULT_TERMS_RE.test(cleaned) ||
+    LEGACY_SINGLE_LINE_TERMS_RE.test(cleaned)
+  ) {
+    return DEFAULT_PAYMENT_TERMS;
+  }
+  return cleaned;
+}
+
+export function parsePaymentTermPoints(raw?: string | null): string[] {
+  const resolved = resolvePaymentTerms(raw);
+  const points = resolved
+    .split(/\r?\n/)
+    .map((s) => s.replace(/^(?:\d+[.)]\s*|[-•*]\s*)/, '').trim())
+    .filter(Boolean);
+  return points.length > 0 ? points : [...DEFAULT_PAYMENT_TERMS_LIST];
 }
 
 export function formatInvoiceDateShort(ymd?: string): string {
@@ -248,13 +320,36 @@ export function formatRentalDateRange(startYmd?: string, endYmd?: string): strin
   return `Dari : ${formatInvoiceDateShort(s)} | Sampai : ${formatInvoiceDateShort(e)}`;
 }
 
+function buildSafeWaSendUrl(phone: string, text: string): string {
+  const queryParts: string[] = [];
+  if (phone) queryParts.push(`phone=${encodeURIComponent(phone)}`);
+  queryParts.push(`text=${encodeURIComponent(text)}`);
+  return `https://api.whatsapp.com/send?${queryParts.join('&')}`;
+}
+
+export function buildCustomerGreetingWaUrl(
+  customerName?: string | null,
+  customerPhone?: string | null
+): string {
+  const phone = normalizeIndonesianWa(String(customerPhone || ''));
+  const name = String(customerName || '').trim();
+  const greeting = name ? `Halo Bapak/Ibu *${name}* 👋` : 'Halo Bapak/Ibu 👋';
+  const text = [
+    greeting,
+    '',
+    'Perkenalkan, saya Admin dari *HIFARA Car Rental & Travel* 🚗',
+    'Ada yang bisa kami bantu terkait layanan perjalanan Anda? 🙏',
+  ].join('\n');
+  return buildSafeWaSendUrl(phone, text);
+}
+
 export function buildInvoiceShareWaUrl(inv: InvoiceRecord, publicInvoiceUrl?: string): string {
   const phone = normalizeIndonesianWa(inv.customerPhone);
   const t = calcInvoiceTotals(inv);
   const itemLines = inv.items
     .map(
       (it, idx) =>
-        `${idx + 1}. ${it.description} (${it.qty} ${it.unit}) — ${formatInvoiceRp(
+        `${idx + 1}. ${it.description} (${it.qty} ${it.unit}) - ${formatInvoiceRp(
           Math.round((Number(it.qty) || 0) * (Number(it.price) || 0))
         )}`
     )
@@ -263,37 +358,37 @@ export function buildInvoiceShareWaUrl(inv: InvoiceRecord, publicInvoiceUrl?: st
   const rentalRange = formatRentalDateRange(inv.rentalStartDate, inv.rentalEndDate);
 
   const lines = [
-    `Halo Bapak/Ibu *${inv.customerName || 'Pelanggan HIFARA'}*,`,
+    `Halo Bapak/Ibu *${inv.customerName || 'Pelanggan HIFARA'}* 👋`,
     '',
-    `Berikut kami kirimkan rincian *INVOICE* resmi dari *${INVOICE_COMPANY.name} (${INVOICE_COMPANY.shortName})*:`,
+    `Berikut kami kirimkan rincian *INVOICE* resmi dari *${INVOICE_COMPANY.name} (${INVOICE_COMPANY.shortName})* 📄`,
     '',
-    `• No. Invoice : *${inv.invoiceNumber}*`,
-    `• Tanggal Invoice : ${formatInvoiceDateIndo(inv.invoiceDate)}`,
-    `• Jatuh Tempo : ${formatInvoiceDateIndo(inv.dueDate)}`,
-    ...(inv.rentalType ? [`• Jenis Kebutuhan : ${inv.rentalType}`] : []),
-    ...(inv.businessName ? [`• Nama Bisnis / Perusahaan : ${inv.businessName}`] : []),
-    ...(rentalRange !== '-' ? [`• Tanggal Sewa : ${rentalRange}`] : []),
-    ...(inv.rentalDestination ? [`• Tujuan Perjalanan : ${inv.rentalDestination}`] : []),
+    `📄 No. Invoice : *${inv.invoiceNumber}*`,
+    `📅 Tanggal Invoice : ${formatInvoiceDateIndo(inv.invoiceDate)}`,
+    `⏳ Jatuh Tempo : ${formatInvoiceDateIndo(inv.dueDate)}`,
+    ...(inv.rentalType ? [`✨ Jenis Kebutuhan : ${inv.rentalType}`] : []),
+    ...(inv.businessName ? [`🏢 Nama Bisnis / Perusahaan : ${inv.businessName}`] : []),
+    ...(rentalRange !== '-' ? [`📆 Tanggal Sewa : ${rentalRange}`] : []),
+    ...(inv.rentalDestination ? [`📍 Tujuan Perjalanan : ${inv.rentalDestination}`] : []),
     '',
-    '*Rincian Layanan:*',
+    '🚗 *Rincian Layanan:*',
     itemLines || '1. Layanan Armada HIFARA',
     '',
+    '💰 *Ringkasan Tagihan:*',
     `• Sub Total : ${formatInvoiceRp(t.subTotal)}`,
     ...(t.discountPct > 0 ? [`• Discount (${t.discountPct}%) : -${formatInvoiceRp(t.discountAmount)}`] : []),
     ...(t.taxPct > 0 ? [`• Tax (${t.taxPct}%) : ${formatInvoiceRp(t.taxAmount)}`] : []),
     `• Down Payment (${t.dpPct}%) : ${formatInvoiceRp(t.dpAmount)}`,
-    ...(t.paidAmount > 0 ? [`• Paid / Terbayar : ${formatInvoiceRp(t.paidAmount)}`] : []),
-    `• *Total Payment : ${formatInvoiceRp(t.totalPayment)}*`,
+    ...(t.paidAmount > 0 ? [`• Sudah Dibayar : ${formatInvoiceRp(t.paidAmount)}`] : []),
+    `• *Sisa / Total Pembayaran : ${formatInvoiceRp(t.totalPayment)}*`,
     '',
-    '*Rekening Pembayaran:*',
+    '🏦 *Rekening Pembayaran Resmi:*',
     `Bank : ${inv.bankName || INVOICE_COMPANY.bankName}`,
     `No. Rekening : ${inv.bankAccount || INVOICE_COMPANY.bankAccount}`,
     `a.n. ${inv.bankHolder || INVOICE_COMPANY.bankHolder}`,
-    ...(publicInvoiceUrl ? ['', '*Lihat & Download PDF Invoice (A5):*', publicInvoiceUrl] : []),
+    ...(publicInvoiceUrl ? ['', '🔗 *Lihat Invoice:*', publicInvoiceUrl] : []),
     '',
-    'Mohon kirimkan bukti transfer setelah pembayaran agar jadwal armada segera kami kunci. Terima kasih atas kepercayaan Anda bersama HIFARA.',
+    'Mohon kirimkan bukti transfer setelah pembayaran agar jadwal armada segera kami kunci. Terima kasih atas kepercayaan Anda bersama *HIFARA* 🙏',
   ];
 
-  const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-  return `${base}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return buildSafeWaSendUrl(phone, lines.join('\n'));
 }

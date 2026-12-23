@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import CurrencyInput from './CurrencyInput';
+import ModernFileUploadField from './ModernFileUploadField';
 import { formatInvoiceDateShort, formatInvoiceRp } from '../../lib/invoice';
 
 function SavePaymentSubmitBtn() {
@@ -57,6 +58,9 @@ export default function AdminPaymentsHub({
   const [dpVal, setDpVal] = useState(0);
   const [settleVal, setSettleVal] = useState(0);
   const [noteVal, setNoteVal] = useState('');
+  const [hasDpFile, setHasDpFile] = useState(false);
+  const [hasSettleFile, setHasSettleFile] = useState(false);
+  const [proofError, setProofError] = useState('');
   const [proofPreview, setProofPreview] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
@@ -95,11 +99,75 @@ export default function AdminPaymentsHub({
     });
   }, [items, tab, query]);
 
+  const handleExportCsv = () => {
+    const esc = (v: unknown) => {
+      const s = String(v ?? '').replace(/\r?\n/g, ' ');
+      return /[",;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const headers = [
+      'No Invoice',
+      'Kode Booking',
+      'Pelanggan',
+      'Perusahaan/Bisnis',
+      'WhatsApp',
+      'Jenis Sewa',
+      'Armada',
+      'Tanggal Mulai',
+      'Tanggal Selesai',
+      'Total Tagihan (IDR)',
+      'DP Dibayar (IDR)',
+      'Pelunasan (IDR)',
+      'Total Masuk (IDR)',
+      'Sisa Tagihan (IDR)',
+      'Status Pembayaran',
+      'Catatan',
+    ];
+    const csvRows = [
+      headers.map(esc).join(','),
+      ...filtered.map((x) =>
+        [
+          x.invoiceNumber,
+          x.sourceCode,
+          x.customerName,
+          x.businessName,
+          x.customerPhone,
+          x.rentalType,
+          x.unitSummary,
+          x.rentalStartDate,
+          x.rentalEndDate,
+          x.grandTotal,
+          x.dpPaid,
+          x.settlementPaid,
+          x.totalPaid,
+          x.remaining,
+          x.paymentStatus,
+          x.paymentNote,
+        ]
+          .map(esc)
+          .join(',')
+      ),
+    ];
+    const blob = new Blob(['\uFEFF' + csvRows.join('\r\n')], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rekap-pembayaran-hifara-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const openManage = (item: PaymentHubItem) => {
     setActive(item);
     setDpVal(item.dpPaid);
     setSettleVal(item.settlementPaid);
     setNoteVal(item.paymentNote || '');
+    setHasDpFile(false);
+    setHasSettleFile(false);
+    setProofError('');
   };
 
   const liveTotalPaid = Math.max(0, dpVal) + Math.max(0, settleVal);
@@ -228,6 +296,20 @@ export default function AdminPaymentsHub({
                   aria-label="Cari pembayaran"
                 />
               </div>
+              <button
+                type="button"
+                className="btn outline btn-sm"
+                onClick={handleExportCsv}
+                disabled={filtered.length === 0}
+                title="Unduh rekap pembayaran dalam format CSV siap buka di Excel"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Ekspor CSV</span>
+              </button>
             </div>
           )}
         </div>
@@ -381,7 +463,7 @@ export default function AdminPaymentsHub({
             if (e.target === e.currentTarget) setActive(null);
           }}
         >
-          <div className="modal-card modal-crud-dark pay-manage-modal">
+          <div className="modal-card modal-crud-dark pay-manage-modal hfr-modal">
             <button
               type="button"
               className="modal-close"
@@ -422,7 +504,28 @@ export default function AdminPaymentsHub({
               </div>
             </div>
 
-            <form action={action} encType="multipart/form-data" className="form pay-modal-form">
+            <form
+              action={action}
+              className="form pay-modal-form"
+              onSubmit={(e) => {
+                if (dpVal > 0 && !active.dpProofUrl && !hasDpFile) {
+                  e.preventDefault();
+                  setProofError('Bukti pembayaran DP wajib diunggah terlebih dahulu.');
+                  return;
+                }
+                if (settleVal > 0 && !active.settlementProofUrl && !hasSettleFile) {
+                  e.preventDefault();
+                  setProofError('Bukti pembayaran pelunasan wajib diunggah terlebih dahulu.');
+                  return;
+                }
+                setProofError('');
+              }}
+            >
+              {proofError && (
+                <div className="alert" role="alert" style={{ margin: 0 }}>
+                  {proofError}
+                </div>
+              )}
               <input type="hidden" name="mode" value="record_invoice_payment" />
               <input type="hidden" name="code" value={active.sourceCode} />
               <input type="hidden" name="back" value="/admin/pembayaran" />
@@ -452,20 +555,20 @@ export default function AdminPaymentsHub({
                         Isi Target DP ({formatInvoiceRp(active.dpTarget)})
                       </button>
                     )}
-                    <label className="inv-field">
-                      <span>Upload Bukti Transfer DP (JPG/PNG/WebP/PDF, maks 3 MB)</span>
-                      <input type="file" name="dp_proof_file" accept="image/jpeg,image/png,image/webp,application/pdf" />
-                    </label>
-                    {active.dpProofUrl && (
-                      <a
-                        href={active.dpProofUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="pay-existing-proof"
-                      >
-                        ✓ Lihat Bukti DP Tersimpan →
-                      </a>
-                    )}
+                    <ModernFileUploadField
+                      name="dp_proof_file"
+                      label="Upload Bukti Pembayaran DP"
+                      badgeText="Wajib"
+                      required={dpVal > 0 && !active.dpProofUrl}
+                      hint="Foto struk / bukti transfer · JPG, PNG, PDF"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
+                      existingUrl={active.dpProofUrl}
+                      onFileChange={(f) => {
+                        setHasDpFile(Boolean(f));
+                        setProofError('');
+                      }}
+                      onPreviewClick={(url, title) => setProofPreview({ url, title })}
+                    />
                   </div>
                 </fieldset>
 
@@ -491,24 +594,20 @@ export default function AdminPaymentsHub({
                         Isi Sisa Lunas ({formatInvoiceRp(Math.max(0, active.grandTotal - dpVal))})
                       </button>
                     )}
-                    <label className="inv-field">
-                      <span>Upload Bukti Transfer Pelunasan (JPG/PNG/WebP/PDF, maks 3 MB)</span>
-                      <input
-                        type="file"
-                        name="settlement_proof_file"
-                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                      />
-                    </label>
-                    {active.settlementProofUrl && (
-                      <a
-                        href={active.settlementProofUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="pay-existing-proof"
-                      >
-                        ✓ Lihat Bukti Pelunasan Tersimpan →
-                      </a>
-                    )}
+                    <ModernFileUploadField
+                      name="settlement_proof_file"
+                      label="Upload Bukti Pembayaran Pelunasan"
+                      badgeText="Wajib"
+                      required={settleVal > 0 && !active.settlementProofUrl}
+                      hint="Foto struk / bukti transfer · JPG, PNG, PDF"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
+                      existingUrl={active.settlementProofUrl}
+                      onFileChange={(f) => {
+                        setHasSettleFile(Boolean(f));
+                        setProofError('');
+                      }}
+                      onPreviewClick={(url, title) => setProofPreview({ url, title })}
+                    />
                   </div>
                 </fieldset>
               </div>

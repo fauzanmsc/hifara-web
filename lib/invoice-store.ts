@@ -5,10 +5,12 @@ import {
   type InvoiceLineItem,
   type InvoiceRecord,
   buildDefaultPaymentTerms,
+  resolvePaymentTerms,
   extractRentalTypeFromNotes,
   extractSequenceForPrefix,
   formatInvoiceNumber,
   getInvoicePrefixForDate,
+  parseBookedUnits,
 } from './invoice';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -110,7 +112,7 @@ export async function listAllSavedInvoices(): Promise<Record<string, InvoiceReco
           bankName: String(payload.bankName || INVOICE_COMPANY.bankName),
           bankAccount: String(payload.bankAccount || INVOICE_COMPANY.bankAccount),
           bankHolder: String(payload.bankHolder || INVOICE_COMPANY.bankHolder),
-          paymentTerms: String(payload.paymentTerms || buildDefaultPaymentTerms(Number(r.dp_percent ?? 20))),
+          paymentTerms: resolvePaymentTerms(String(payload.paymentTerms || '')),
           notes: String(payload.notes || ''),
           forwardedToCustomer: Boolean(r.forwarded ?? payload.forwardedToCustomer),
           forwardedAt: r.forwarded_at ? String(r.forwarded_at) : payload.forwardedAt || null,
@@ -124,7 +126,10 @@ export async function listAllSavedInvoices(): Promise<Record<string, InvoiceReco
         try {
           const parsed = JSON.parse(String(r.body || '{}')) as InvoiceRecord;
           if (parsed && parsed.sourceCode && !map[parsed.sourceCode]) {
-            map[parsed.sourceCode] = parsed;
+            map[parsed.sourceCode] = {
+              ...parsed,
+              paymentTerms: resolvePaymentTerms(parsed.paymentTerms),
+            };
           }
         } catch {
           // ignore malformed fallback json
@@ -387,17 +392,15 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
         )
       : 1;
 
-  const items: InvoiceLineItem[] = [
-    {
-      id: 'item-1',
-      description: `${req.vehicle_name || 'Armada HIFARA'} — ${req.pickup_location || 'Medan'} ke ${
-        req.destination || 'Tujuan'
-      }`,
-      qty: days,
-      unit: 'hari',
-      price: 0,
-    },
-  ];
+  const parsedUnits = parseBookedUnits(String(req.vehicle_name || 'Armada HIFARA'));
+  const routeSuffix = `${req.pickup_location || 'Medan'} ke ${req.destination || 'Tujuan'}`;
+  const items: InvoiceLineItem[] = parsedUnits.map((u, idx) => ({
+    id: `item-${idx + 1}`,
+    description: `${u.count > 1 ? `${u.count} Unit ` : ''}${u.name} — ${routeSuffix}`,
+    qty: days * u.count,
+    unit: u.count > 1 ? 'unit·hari' : 'hari',
+    price: 0,
+  }));
   if (Array.isArray(req.additional_services)) {
     req.additional_services.forEach((svc: string, idx: number) => {
       items.push({

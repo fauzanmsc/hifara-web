@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { VehicleSpec } from '../../lib/showcase';
 import { buildPriceInquiryUrl, resolveAdminWa } from '../../lib/whatsapp';
 
@@ -177,21 +177,87 @@ export default function FleetCatalog({
   homeLimit?: number;
   waPhone?: string;
 }) {
-  const [filter, setFilter] = useState<'all' | 'luxury-mpv' | 'vip-van'>('all');
+  const [filter, setFilter] = useState<
+    'all' | 'vip-van' | 'luxury-mpv' | 'executive-mpv' | 'luxury-sedan'
+  >('all');
   const [selected, setSelected] = useState<CatalogVehicle | null>(null);
   const [photoIdx, setPhotoIdx] = useState(0);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+  const [activeDot, setActiveDot] = useState(0);
 
   const cleanWa = resolveAdminWa(waPhone);
 
-  const rawFiltered =
-    filter === 'all' ? vehicles : vehicles.filter((v) => v.category === filter);
   const filtered =
-    filter === 'all' && homeLimit ? rawFiltered.slice(0, homeLimit) : rawFiltered;
+    filter === 'all' ? vehicles : vehicles.filter((v) => v.category === filter);
+  const visiblePerView = homeLimit || 3;
+  const isCarousel = filtered.length > visiblePerView;
 
-  const counts = {
-    all: vehicles.length,
-    mpv: vehicles.filter((v) => v.category === 'luxury-mpv').length,
-    van: vehicles.filter((v) => v.category === 'vip-van').length,
+  const filterTabs = [
+    { key: 'all' as const, label: 'Semua Armada', count: vehicles.length },
+    {
+      key: 'vip-van' as const,
+      label: 'Hiace Premio',
+      count: vehicles.filter((v) => v.category === 'vip-van').length,
+    },
+    {
+      key: 'luxury-mpv' as const,
+      label: 'Alphard / Vellfire',
+      count: vehicles.filter((v) => v.category === 'luxury-mpv').length,
+    },
+    {
+      key: 'executive-mpv' as const,
+      label: 'Innova Reborn / Zenix',
+      count: vehicles.filter((v) => v.category === 'executive-mpv').length,
+    },
+    {
+      key: 'luxury-sedan' as const,
+      label: 'Mercedes-Benz',
+      count: vehicles.filter((v) => v.category === 'luxury-sedan').length,
+    },
+  ].filter((t) => t.key === 'all' || t.count > 0);
+
+  const syncCarouselNav = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    setCanPrev(el.scrollLeft > 8);
+    setCanNext(el.scrollLeft < maxScroll - 8);
+    const step = el.firstElementChild
+      ? (el.firstElementChild as HTMLElement).offsetWidth + 22
+      : 340;
+    const idx = step > 0 ? Math.round(el.scrollLeft / step) : 0;
+    setActiveDot(Math.max(0, Math.min(filtered.length - 1, idx)));
+  };
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollTo({ left: 0, behavior: 'auto' });
+    const raf = window.requestAnimationFrame(syncCarouselNav);
+    window.addEventListener('resize', syncCarouselNav);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', syncCarouselNav);
+    };
+  }, [filter, filtered.length]);
+
+  const scrollCarousel = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const step = card ? card.offsetWidth + 22 : Math.round(el.clientWidth * 0.85);
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  const scrollToCard = (idx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.children[idx] as HTMLElement | undefined;
+    if (card) {
+      el.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+    }
   };
 
   useEffect(() => {
@@ -210,43 +276,88 @@ export default function FleetCatalog({
 
   return (
     <div className="fleet-catalog">
-      {showFilter && (
-        <div className="filter-bar" role="tablist" aria-label="Kategori armada">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'all'}
-            className={`filter-pill ${filter === 'all' ? 'active' : ''}`}
-            onClick={() => setFilter('all')}
-          >
-            Semua Armada <span className="pill-count">{counts.all}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'luxury-mpv'}
-            className={`filter-pill ${filter === 'luxury-mpv' ? 'active' : ''}`}
-            onClick={() => setFilter('luxury-mpv')}
-          >
-            Toyota Alphard VIP <span className="pill-count">{counts.mpv}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'vip-van'}
-            className={`filter-pill ${filter === 'vip-van' ? 'active' : ''}`}
-            onClick={() => setFilter('vip-van')}
-          >
-            Toyota Hiace Premio <span className="pill-count">{counts.van}</span>
-          </button>
+      {(showFilter || isCarousel) && (
+        <div className="fleet-controls-row">
+          {showFilter ? (
+            <div className="filter-bar" role="tablist" aria-label="Kategori armada">
+              {filterTabs.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === t.key}
+                  className={`filter-pill ${filter === t.key ? 'active' : ''}`}
+                  onClick={() => setFilter(t.key)}
+                >
+                  {t.label} <span className="pill-count">{t.count}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div />
+          )}
+
+          {isCarousel && (
+            <div className="fleet-carousel-nav" aria-label="Navigasi geser katalog armada">
+              <button
+                type="button"
+                className="fleet-slider-btn"
+                onClick={() => scrollCarousel(-1)}
+                disabled={!canPrev}
+                aria-label="Geser katalog ke kiri"
+                title="Armada sebelumnya"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="fleet-slider-btn"
+                onClick={() => scrollCarousel(1)}
+                disabled={!canNext}
+                aria-label="Geser katalog ke kanan"
+                title="Armada berikutnya"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
       )}
 
-      <div className="fleet-grid">
+      <div
+        ref={trackRef}
+        onScroll={isCarousel ? syncCarouselNav : undefined}
+        className={isCarousel ? 'fleet-carousel-track' : 'fleet-grid'}
+      >
         {filtered.map((v) => (
           <FleetCard key={v.slug} vehicle={v} waPhone={cleanWa} onQuickView={openQuickView} />
         ))}
       </div>
+
+      {isCarousel && (
+        <div className="fleet-carousel-foot">
+          <div className="fleet-carousel-dots" role="tablist" aria-label="Posisi kartu armada">
+            {filtered.map((v, i) => (
+              <button
+                key={v.slug}
+                type="button"
+                role="tab"
+                aria-selected={activeDot === i}
+                aria-label={`Lihat ${v.name}`}
+                className={`fleet-carousel-dot ${activeDot === i ? 'active' : ''}`}
+                onClick={() => scrollToCard(i)}
+              />
+            ))}
+          </div>
+          <span className="fleet-carousel-hint">
+            Geser kiri / kanan untuk lihat seluruh {filtered.length} unit →
+          </span>
+        </div>
+      )}
 
       {selected && (
         <div

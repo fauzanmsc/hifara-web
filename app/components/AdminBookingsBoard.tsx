@@ -33,6 +33,17 @@ const tabs = [
   { key: 'cancel', label: 'Batal' },
 ];
 
+function getInitials(name: string) {
+  return (
+    String(name || 'PL')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || '')
+      .join('') || 'PL'
+  );
+}
+
 export default function AdminBookingsBoard({
   items,
   action,
@@ -81,7 +92,7 @@ export default function AdminBookingsBoard({
       <div className="dash-card-head" style={{ marginBottom: 4 }}>
         <div>
           <h2 style={{ margin: 0 }}>Reservasi Terkonfirmasi &amp; Transaksi</h2>
-          <small>Riwayat transaksi, invoice, dan reservasi offline internal.</small>
+          <small>Riwayat transaksi, invoice, dan reservasi offline internal (geser tabel ke kanan untuk kolom lainnya).</small>
         </div>
         <span className="rule-chip">{items.length} Data</span>
       </div>
@@ -131,98 +142,131 @@ export default function AdminBookingsBoard({
       </div>
 
       {filtered.length ? (
-        <div className="tablebox crud-table-wrap card-scroll-body">
-          <table>
-            <thead>
-              <tr>
-                <th>Kode &amp; Pemesan</th>
-                <th>Armada &amp; Tujuan</th>
-                <th>Jadwal</th>
-                <th>Status</th>
-                <th>Total &amp; DP</th>
-                <th style={{ width: 156, textAlign: 'right' }}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((b) => (
-                <tr key={b.id}>
-                  <td>
-                    <Link href={`/admin/reservasi/${b.id}`} className="crud-row-title" style={{ whiteSpace: 'nowrap' }}>
-                      {b.code}
-                    </Link>
-                    {b.guestName ? (
-                      <div className="crud-row-sub">
-                        {b.guestName} · {b.guestPhone}
+        <div className="hfr-dt-shell">
+          <div className="hfr-dt-scroll">
+            <table className="hfr-dt-table">
+              <thead>
+                <tr>
+                  <th>Kode Booking</th>
+                  <th>Pemesan</th>
+                  <th>Armada</th>
+                  <th>Tujuan</th>
+                  <th>Jadwal</th>
+                  <th>Total &amp; DP</th>
+                  <th>Status</th>
+                  <th className="dt-sticky-col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((b) => (
+                  <tr key={b.id}>
+                    <td className="dt-nowrap">
+                      <div className="dt-code-stack">
+                        <Link href={`/admin/reservasi/${b.id}`} className="dt-code-badge">
+                          {b.code}
+                        </Link>
+                        {b.cancelRequested && (
+                          <span className="dt-mini-tag is-rose">Minta Batal</span>
+                        )}
                       </div>
-                    ) : (
-                      <div className="crud-row-sub">Akun Terdaftar</div>
-                    )}
-                    {b.cancelRequested && (
-                      <span className="cms-cat-pill" style={{ borderColor: '#f87171', color: '#fca5a5', marginTop: 3 }}>
-                        Minta Batal
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <strong className="crud-row-title">{b.fleet}</strong>
-                    <div className="crud-row-sub">
-                      {b.destination} · {b.passengers} Seat
-                    </div>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{b.startLabel}</td>
-                  <td>
-                    <span className={`pill ${b.status}`}>{b.statusLabel}</span>
-                    {b.invoiceForwarded && (
-                      <div style={{ marginTop: 3 }}>
-                        <span className="cms-cat-pill" style={{ borderColor: '#34d399', color: '#34d399' }}>
-                          ✓ Invoice Terkirim
+                    </td>
+
+                    <td className="dt-nowrap">
+                      <div className="dt-user-cell">
+                        <span className="dt-avatar" aria-hidden="true">
+                          {getInitials(b.guestName || 'AK')}
+                        </span>
+                        <div className="dt-user-copy">
+                          <strong>{b.guestName || 'Akun Terdaftar'}</strong>
+                          <small>{b.guestPhone || 'Pelanggan Portal'}</small>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="dt-unit-col">
+                      <strong className="dt-unit-name">{b.fleet}</strong>
+                      <div className="dt-sub-muted">{b.passengers} Seat · {b.packageName}</div>
+                    </td>
+
+                    <td className="dt-route-col">
+                      <div className="dt-route-box" title={b.destination}>
+                        <span className="dt-route-line">
+                          <i className="dt-route-dot is-to" aria-hidden="true" />
+                          <span>{b.destination || '—'}</span>
                         </span>
                       </div>
-                    )}
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong style={{ color: '#f0cf70', fontSize: 12.4 }}>{b.totalLabel}</strong>
-                    <div className="crud-row-sub">
-                      DP {b.dpPercent ?? 20}% · {b.dpLabel}
-                    </div>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <div className="crud-row-actions is-compact-actions">
-                      <Link
-                        href={`/admin/invoice/${b.code}`}
-                        className="crud-act-btn act-edit"
-                        title="Cetak Invoice"
-                        aria-label="Cetak Invoice"
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M6 9V2h12v7" />
-                          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                          <rect x="6" y="14" width="12" height="8" />
-                        </svg>
-                      </Link>
-                      <Link href={`/admin/reservasi/${b.id}`} className="btn gold btn-xs">
-                        Kelola
-                      </Link>
-                      {action && (
-                        <button
-                          type="button"
-                          className="crud-act-btn act-del"
-                          title="Hapus reservasi"
-                          aria-label={`Hapus reservasi ${b.code}`}
-                          onClick={() => setDeleteTarget(b)}
+                    </td>
+
+                    <td className="dt-nowrap">
+                      <div className="dt-date-cell">
+                        <strong>{b.startLabel}</strong>
+                      </div>
+                    </td>
+
+                    <td className="dt-nowrap">
+                      <div className="dt-amount-cell">
+                        <strong>{b.totalLabel}</strong>
+                        <small>
+                          DP {b.dpPercent ?? 20}% · {b.dpLabel}
+                        </small>
+                      </div>
+                    </td>
+
+                    <td className="dt-nowrap">
+                      <div className="dt-code-stack">
+                        <span className={`pill ${b.status}`}>{b.statusLabel}</span>
+                        {b.invoiceForwarded && (
+                          <span className="dt-mini-tag is-emerald">✓ Invoice Terkirim</span>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="dt-sticky-col dt-nowrap">
+                      <div className="dt-cta-group">
+                        <Link
+                          href={`/admin/invoice/${b.code}`}
+                          className="inv-ico-btn is-inv"
+                          aria-label={`Buka & Cetak Invoice ${b.code}`}
+                          data-tip="Invoice"
                         >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M6 9V2h12v7" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
                           </svg>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                        </Link>
+                        <Link
+                          href={`/admin/reservasi/${b.id}`}
+                          className="inv-ico-btn is-pay"
+                          aria-label={`Kelola Reservasi ${b.code}`}
+                          data-tip="Kelola"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                          </svg>
+                        </Link>
+                        {action && (
+                          <button
+                            type="button"
+                            className="inv-ico-btn is-del"
+                            aria-label={`Hapus reservasi ${b.code}`}
+                            data-tip="Hapus"
+                            onClick={() => setDeleteTarget(b)}
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
         <div className="blank">Tidak ada reservasi yang sesuai dengan filter saat ini.</div>

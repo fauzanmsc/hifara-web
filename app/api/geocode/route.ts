@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '../../../lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -156,6 +157,15 @@ async function searchNominatim(q: string): Promise<GeoResult[]> {
 }
 
 export async function GET(req: Request) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`geocode:${ip}`, { limit: 30, windowMs: 60 * 1000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { results: [], error: 'Terlalu banyak permintaan lokasi. Coba sesaat lagi.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const apiKey =
     process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';

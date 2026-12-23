@@ -90,16 +90,58 @@ function toMinutes(hhmm: string): number {
 
 export default function UnitBookingClient({
   vehicle,
+  allVehicles = [],
   addons,
   waPhone,
   prefillUser,
 }: {
   vehicle: CatalogVehicle;
+  allVehicles?: CatalogVehicle[];
   addons: PublicAddonOption[];
   waPhone: string;
   prefillUser?: { name?: string; phone?: string; email?: string };
 }) {
   const today = getTodayJakartaYmd();
+
+  const availableUnits = useMemo(() => {
+    const map = new Map<string, CatalogVehicle>();
+    map.set(vehicle.slug, vehicle);
+    for (const v of allVehicles) {
+      if (!map.has(v.slug)) map.set(v.slug, v);
+    }
+    return Array.from(map.values());
+  }, [vehicle, allVehicles]);
+
+  const [unitQuantities, setUnitQuantities] = useState<Record<string, number>>(() => ({
+    [vehicle.slug]: 1,
+  }));
+
+  const setUnitQty = (slug: string, nextQty: number) => {
+    setUnitQuantities((prev) => {
+      const clamped = Math.max(0, Math.min(10, nextQty));
+      const updated = { ...prev, [slug]: clamped };
+      const totalSelected = Object.values(updated).reduce((s, n) => s + n, 0);
+      // Always keep at least 1 unit selected
+      if (totalSelected <= 0) {
+        return { ...updated, [vehicle.slug]: 1 };
+      }
+      return updated;
+    });
+  };
+
+  const selectedUnitsSummary = useMemo(() => {
+    const picked = availableUnits
+      .map((u) => ({ unit: u, qty: unitQuantities[u.slug] || 0 }))
+      .filter((x) => x.qty > 0);
+    if (!picked.length) return vehicle.name;
+    if (picked.length === 1 && picked[0].qty === 1) return picked[0].unit.name;
+    return picked.map((x) => `${x.qty}x ${x.unit.name}`).join(' + ');
+  }, [availableUnits, unitQuantities, vehicle.name]);
+
+  const totalUnitCount = useMemo(
+    () => Object.values(unitQuantities).reduce((s, n) => s + n, 0),
+    [unitQuantities]
+  );
 
   const [customerName, setCustomerName] = useState(prefillUser?.name || '');
   const [customerPhone, setCustomerPhone] = useState(prefillUser?.phone || '');
@@ -292,7 +334,7 @@ export default function UnitBookingClient({
       customerEmail,
       rentalType,
       businessName: isBusinessRentalType(rentalType) ? businessName.trim() : '',
-      unitName: vehicle.name,
+      unitName: selectedUnitsSummary,
       startDate,
       startTime,
       endDate,
@@ -312,7 +354,7 @@ export default function UnitBookingClient({
         body: JSON.stringify({
           vehicleId: vehicle.dbId || '',
           vehicleSlug: vehicle.slug,
-          vehicleName: vehicle.name,
+          vehicleName: selectedUnitsSummary,
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           customerEmail: customerEmail.trim(),
@@ -783,6 +825,66 @@ export default function UnitBookingClient({
             />
           </div>
         </section>
+
+        {/* 6.5. Pilihan Multiple Unit Kendaraan (Single Invoice) */}
+        {availableUnits.length > 1 && (
+          <section className="card ub-form-card">
+            <div className="ub-section-head">
+              <span className="ub-step-num">+</span>
+              <div>
+                <h3>
+                  Pilihan Unit Kendaraan{' '}
+                  <span className="opt-badge">({totalUnitCount} Unit Dipilih · Single Invoice)</span>
+                </h3>
+                <small>
+                  Anda dapat menambah lebih dari 1 unit atau menggabungkan beberapa jenis armada dalam satu pesanan &amp; satu invoice.
+                </small>
+              </div>
+            </div>
+
+            <div className="ub-multi-unit-grid">
+              {availableUnits.map((u) => {
+                const qty = unitQuantities[u.slug] || 0;
+                const isSelected = qty > 0;
+                return (
+                  <div
+                    key={u.slug}
+                    className={`ub-multi-unit-card ${isSelected ? 'is-selected' : ''}`}
+                  >
+                    <img src={u.image} alt={u.name} className="ub-multi-unit-thumb" />
+                    <div className="ub-multi-unit-info">
+                      <strong>{u.name}</strong>
+                      <small>
+                        {u.categoryLabel} · {u.capacity} Seat
+                      </small>
+                    </div>
+                    <div className="ub-multi-unit-qty">
+                      <button
+                        type="button"
+                        className="ub-qty-btn"
+                        aria-label={`Kurangi unit ${u.name}`}
+                        disabled={qty <= 0 || (qty === 1 && totalUnitCount <= 1)}
+                        onClick={() => setUnitQty(u.slug, qty - 1)}
+                      >
+                        −
+                      </button>
+                      <span className="ub-qty-val">{qty}</span>
+                      <button
+                        type="button"
+                        className="ub-qty-btn is-plus"
+                        aria-label={`Tambah unit ${u.name}`}
+                        disabled={qty >= 10}
+                        onClick={() => setUnitQty(u.slug, qty + 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* 7. E. Layanan Tambahan */}
         {addons.length > 0 && (

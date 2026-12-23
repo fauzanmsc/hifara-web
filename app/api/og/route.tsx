@@ -9,6 +9,8 @@ const SAFE_IMAGES: Record<string, string> = {
   alphard: 'images/alphard-executive.jpg',
   pearl: 'images/alphard-pearl.jpg',
   hiace: 'images/hiace-premio-vip.jpg',
+  innova: 'images/innova-reborn-zenix.jpg',
+  mercedes: 'images/mercedes-benz-vip.jpg',
   interior: 'images/alphard-interior.jpg',
   corporate: 'images/chauffeur-corporate.jpg',
   photo: 'images/addon-photography.jpg',

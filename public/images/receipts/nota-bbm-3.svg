@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="580" viewBox="0 0 420 580">
+  <rect width="420" height="580" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="20" y="20" width="380" height="72" rx="12" fill="#0b1933"/>
+  <text x="210" y="50" text-anchor="middle" fill="#f5d87e" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">PERTAMINA SPBU 14.205.132</text>
+  <text x="210" y="72" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="11">Jl. Arteri Bandara Kualanamu, Deli Serdang</text>
+  <text x="36" y="124" fill="#0f172a" font-family="monospace" font-size="13" font-weight="700">STRUK PEMBELIAN BBM RESMI</text>
+  <line x1="36" y1="138" x2="384" y2="138" stroke="#94a3b8" stroke-dasharray="4 4"/>
+  <text x="36" y="166" fill="#334155" font-family="monospace" font-size="12">Tanggal   : 20-Des-2026 16:05 WIB</text>
+  <text x="36" y="190" fill="#334155" font-family="monospace" font-size="12">No. Nota  : SPBU-KNO-261220-209</text>
+  <text x="36" y="214" fill="#334155" font-family="monospace" font-size="12">Pompa / N : Pompa 02 / Nozzle 04</text>
+  <text x="36" y="238" fill="#334155" font-family="monospace" font-size="12">Operator  : M. Lubis</text>
+  <line x1="36" y1="256" x2="384" y2="256" stroke="#94a3b8" stroke-dasharray="4 4"/>
+  <text x="36" y="286" fill="#0f172a" font-family="monospace" font-size="13" font-weight="700">Produk    : DEXLITE (CN 51)</text>
+  <text x="36" y="312" fill="#334155" font-family="monospace" font-size="12">Volume    : 25,00 Liter</text>
+  <text x="36" y="336" fill="#334155" font-family="monospace" font-size="12">Harga/Ltr : Rp 14.000</text>
+  <text x="36" y="360" fill="#334155" font-family="monospace" font-size="12">Kendaraan : Innova Reborn / Zenix (BK 1904 HF)</text>
+  <text x="36" y="384" fill="#334155" font-family="monospace" font-size="12">Driver    : Dedi Kurniawan</text>
+  <line x1="36" y1="404" x2="384" y2="404" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="36" y="420" width="348" height="52" rx="10" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="52" y="451" fill="#065f46" font-family="Arial, sans-serif" font-size="13" font-weight="700">TOTAL BAYAR</text>
+  <text x="368" y="452" text-anchor="end" fill="#047857" font-family="monospace" font-size="19" font-weight="800">Rp 350.000</text>
+  <text x="210" y="504" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="11">Antar-Jemput Bandara KNO · HIFARA</text>
+  <rect x="132" y="520" width="156" height="30" rx="15" fill="#0b1933"/>
+  <text x="210" y="539" text-anchor="middle" fill="#34d399" font-family="Arial, sans-serif" font-size="11" font-weight="700">TERVERIFIKASI · LUNAS</text>
+</svg>

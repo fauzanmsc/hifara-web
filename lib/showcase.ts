@@ -2,7 +2,7 @@ export type VehicleSpec = {
   slug: string;
   name: string;
   subtitle: string;
-  category: 'luxury-mpv' | 'vip-van';
+  category: 'vip-van' | 'luxury-mpv' | 'executive-mpv' | 'luxury-sedan';
   categoryLabel: string;
   badge: string;
   capacity: number;
@@ -76,184 +76,184 @@ export type PartnerItem = {
 
 export const showcaseVehicles: VehicleSpec[] = [
   {
-    slug: 'toyota-alphard-hev-executive',
-    name: 'Toyota Alphard HEV Executive Lounge',
-    subtitle: 'MPV Mewah + Supir Profesional · Medan & Kualanamu',
-    category: 'luxury-mpv',
-    categoryLabel: 'Luxury MPV',
-    badge: 'Flagship VIP',
-    capacity: 6,
-    luggage: '4 Koper Besar',
-    transmission: 'Hybrid e-CVT',
-    fuel: 'Hybrid Bensin',
-    year: '2025 / 2026',
-    image: '/images/alphard-executive.jpg',
-    gallery: [
-      { src: '/images/alphard-executive.jpg', caption: 'Eksterior Black Obsidian Executive' },
-      { src: '/images/alphard-interior.jpg', caption: 'Kabin Ottoman Captain Seat & Ambient Gold' },
-      { src: '/images/hero-alphard.jpg', caption: 'Penjemputan VIP Hotel & Kualanamu' },
-    ],
-    shortDesc:
-      'Kenyamanan kelas satu dengan kursi Ottoman kulit premium, kabin hybrid senyap, dan privasi penuh untuk tamu VVIP di Medan & Sumatera Utara.',
-    description:
-      'Toyota Alphard HEV Executive Lounge adalah armada unggulan HIFARA Medan bagi direksi, tamu kenegaraan, kunjungan korporat, dan keluarga VIP. Dilengkapi kursi Captain Seat elektrik dengan sandaran kaki Ottoman, kontrol iklim multi-zona, tirai privasi elektrik, dan peredaman kabin terbaik untuk rute Medan Kota, Bandara Kualanamu, hingga Berastagi & Danau Toba.',
-    highlights: [
-      'Captain Seat Elektrik dengan Legrest Ottoman & Pijat',
-      'Kabin Ultra-Senyap Teknologi Hybrid Terbaru',
-      'Ambient Ceiling Lighting & Dual Sunroof',
-      'Meja Lipat Eksekutif & Port Pengisian Cepat USB-C',
-      'Tirai Privasi Kaca Samping & Belakang',
-      'Sistem Audio Premium + Air Purifier Nanoe-X',
-    ],
-    included: [
-      'Durasi sewa standar 12 jam per hari',
-      'Supir profesional berseragam & berpengalaman rute Sumut',
-      'Unit terawat bengkel resmi, steril & wangi sebelum penjemputan',
-      'Air mineral premium, tisu & payung eksklusif di kabin',
-      'Koordinasi jadwal & pemantauan penerbangan Bandara Kualanamu',
-    ],
-    excluded: [
-      'BBM sesuai pemakaian perjalanan',
-      'Biaya tol, parkir bandara/hotel, dan retribusi area',
-      'Tiket masuk destinasi wisata atau biaya penyeberangan',
-      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
-    ],
-    idealFor: ['Tamu VVIP & Direksi', 'Transfer Kualanamu (KNO)', 'Wedding Car Medan', 'Kunjungan Bisnis'],
-  },
-  {
-    slug: 'toyota-hiace-premio-luxury-vip',
-    name: 'Toyota Hiace Premio Luxury VIP (9 Seat)',
-    subtitle: 'Private Jet on Wheels · Custom Captain Cabin',
+    slug: 'hiace-premio',
+    name: 'Hiace Premio',
+    subtitle: 'VIP Van & Touring Rombongan + Supir Profesional · Medan & Sumut',
     category: 'vip-van',
     categoryLabel: 'VIP Van',
     badge: 'Best Seller',
-    capacity: 9,
+    capacity: 12,
     luggage: '8–10 Koper Besar',
     transmission: 'Manual 6-Speed Smooth',
     fuel: 'Diesel Euro 4',
     year: '2025 / 2026',
     image: '/images/hiace-premio-vip.jpg',
     gallery: [
-      { src: '/images/hiace-premio-vip.jpg', caption: 'Eksterior Hiace Premio Silver Luxury' },
-      { src: '/images/hiace-interior.jpg', caption: 'Kabin Custom 9 Captain Seat & Wood Flooring' },
-      { src: '/images/hiace-executive.jpg', caption: 'Siap Perjalanan Berastagi & Danau Toba' },
+      { src: '/images/hiace-premio-vip.jpg', caption: 'Eksterior Toyota Hiace Premio Luxury' },
+      { src: '/images/hiace-interior.jpg', caption: 'Kabin Luas Captain Seat & Wood Flooring' },
+      { src: '/images/hiace-executive.jpg', caption: 'Siap Perjalanan Medan, Berastagi & Danau Toba' },
     ],
     shortDesc:
-      'Hiace Premio modifikasi kabin VIP 9 kursi Captain Seat, lantai kayu yacht-style, hiburan Smart TV & karaoke untuk rombongan eksekutif dan wisata Danau Toba.',
+      'Toyota Hiace Premio dengan kabin semi-bonnet lega dan nyaman (tersedia konfigurasi VIP 9 Seat hingga Executive 12 Seat) untuk rombongan eksekutif dan wisata Danau Toba.',
     description:
-      'Dirancang ulang untuk menghadirkan kenyamanan kelas bisnis di jalan raya Sumatera Utara. Toyota Hiace Premio Luxury VIP berkapasitas 9 penumpang menawarkan ruang kaki ekstra lega, 9 kursi kulit Captain Seat individual, lantai motif kayu mewah, pencahayaan ambient hangat, dan hiburan Smart TV + karaoke untuk perjalanan dalam kota Medan maupun wisata Parapat, Samosir, dan Berastagi.',
+      'Toyota Hiace Premio adalah pilihan utama HIFARA untuk rombongan perusahaan, kunjungan dinas, family vacation, hingga wisata Danau Toba & Berastagi. Kabin semi-bonnet senyap, ruang kaki lega, AC ducting merata, serta hiburan multimedia membuat perjalanan jarak jauh terasa santai.',
     highlights: [
-      'Konfigurasi 9 Captain Seat Kulit Individual & Legrest',
-      'Lantai Kayu Premium & Pencahayaan Ambient LED',
-      'Smart TV 32" + Sistem Audio & Karaoke Kabin',
-      'Port Charger USB di Setiap Kursi Penumpang',
-      'Bagasi Luas untuk Koper Golf & Perjalanan Jauh',
-      'Suspensi Halus & Stabil untuk Rute Pegunungan Berastagi–Toba',
+      'Tersedia Pilihan Kabin Luxury VIP & Executive 12 Seat',
+      'Desain Semi-Bonnet Lebih Senyap & Stabil di Perjalanan Jauh',
+      'AC Individual Ducting Merata & Port Charger USB',
+      'Hiburan Audio Multimedia & Smart TV Kabin',
+      'Bagasi Luas untuk Koper Rombongan & Peralatan Golf',
+      'Suspensi Nyaman untuk Rute Kota & Pegunungan Sumut',
     ],
     included: [
       'Durasi sewa standar 12 jam per hari',
-      'Pengemudi senior spesialis rute Medan, Berastagi & Danau Toba',
-      'Kabin higienis dengan inspeksi teknis pra-keberangkatan',
-      'Air mineral dingin & perlengkapan perjalanan',
-      'Dukungan operasional siaga dari tim HIFARA Medan',
+      'Supir senior berpengalaman rute Medan, Kualanamu, Berastagi & Danau Toba',
+      'Unit terawat bengkel resmi, bersih & steril sebelum keberangkatan',
+      'Air mineral & perlengkapan kenyamanan kabin',
+      'Dukungan operasional siaga dari tim HIFARA',
     ],
     excluded: [
       'BBM sesuai pemakaian perjalanan',
-      'Biaya tol, parkir, dan tiket masuk lokasi wisata',
+      'Biaya tol, parkir, dan retribusi area/wisata',
       'Biaya penyeberangan kapal/ferry (mis. Samosir)',
       'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
-    idealFor: ['Wisata VIP Danau Toba', 'Rombongan Direksi & Golf', 'Family Vacation Medan', 'Site Visit Korporat'],
+    idealFor: ['Wisata Danau Toba & Berastagi', 'Rombongan Korporat', 'Family Vacation', 'Event & Gathering'],
   },
   {
-    slug: 'toyota-alphard-pearl-vip',
-    name: 'Toyota Alphard 2.5 G Pearl Edition',
-    subtitle: 'Elegant White Executive MPV · Wedding & Family',
+    slug: 'alphard-vellfire',
+    name: 'Alphard / Vellfire',
+    subtitle: 'Flagship Luxury MPV + Supir Profesional · VVIP & Wedding',
     category: 'luxury-mpv',
     categoryLabel: 'Luxury MPV',
-    badge: 'Favorit Wedding',
+    badge: 'Flagship VIP',
     capacity: 6,
     luggage: '4 Koper Besar',
-    transmission: 'Automatic CVT',
-    fuel: 'Bensin',
-    year: '2024 / 2025',
-    image: '/images/alphard-pearl.jpg',
+    transmission: 'Hybrid e-CVT / Automatic',
+    fuel: 'Hybrid / Bensin',
+    year: '2025 / 2026',
+    image: '/images/alphard-executive.jpg',
     gallery: [
-      { src: '/images/alphard-pearl.jpg', caption: 'Eksterior Pearl White Elegan' },
-      { src: '/images/alphard-interior.jpg', caption: 'Kabin Luas Berkelas dengan Captain Seat' },
-      { src: '/images/chauffeur-corporate.jpg', caption: 'Standar Layanan Supir Formal' },
+      { src: '/images/alphard-executive.jpg', caption: 'Eksterior Black Obsidian Executive' },
+      { src: '/images/alphard-interior.jpg', caption: 'Kabin Captain Seat Ottoman & Ambient Gold' },
+      { src: '/images/alphard-pearl.jpg', caption: 'Tersedia Varian Pearl White untuk Wedding & VIP' },
     ],
     shortDesc:
-      'Tampilan Pearl White yang anggun dan berwibawa—pilihan terpopuler untuk mobil pengantin di Medan, perjalanan keluarga, dan penjemputan Kualanamu.',
+      'Toyota Alphard & Vellfire kelas satu dengan kursi Ottoman kulit premium, kabin ultra-senyap, dan privasi penuh untuk tamu VVIP, direksi, serta mobil pengantin.',
     description:
-      'Menghadirkan perpaduan sempurna antara keanggunan eksterior Pearl White dan keleluasaan kabin khas Alphard. Sangat diminati untuk acara pernikahan di hotel-hotel Medan, acara keluarga besar, hingga mobilitas bisnis eksekutif.',
+      'Toyota Alphard / Vellfire adalah armada flagship HIFARA untuk direksi, tamu kenegaraan, delegasi korporat, dan pernikahan mewah. Dilengkapi kursi Captain Seat elektrik dengan legrest Ottoman, dual power sliding door, tirai privasi, dan peredaman kabin terbaik untuk rute Medan, Bandara Kualanamu (KNO), hingga luar kota.',
     highlights: [
-      'Warna Eksterior Pearl White Eksklusif & Terawat',
-      'Kursi Captain Seat Nyaman dengan Reclining Elektrik',
-      'Pintu Geser Otomatis Kiri & Kanan (Dual Power Sliding Door)',
-      'AC Triple-Zone Sejuk Merata hingga Baris Belakang',
-      'Kabin Bersih, Bebas Asap Rokok & Sterilisasi Ozon',
-      'Opsi Dekorasi Pita & Bunga Wedding (By Request)',
+      'Captain Seat Elektrik dengan Sandaran Kaki Ottoman',
+      'Kabin Ultra-Senyap dengan Tirai Privasi Samping & Belakang',
+      'Ambient Ceiling Lighting & Dual Sunroof',
+      'Tersedia Pilihan Warna Black Obsidian & Pearl White',
+      'Sistem Audio Premium + Air Purifier Nanoe-X',
+      'Port Pengisian Cepat USB-C & Meja Lipat Eksekutif',
     ],
     included: [
       'Durasi sewa standar 12 jam per hari',
-      'Supir rapi, ramah & tepat waktu',
-      'Koordinasi langsung dengan Wedding Organizer (WO) atau Hotel',
-      'Air mineral & perlengkapan kenyamanan kabin',
-      'Dukungan pelanggan responsif 24 jam',
-    ],
-    excluded: [
-      'BBM, tol, dan parkir lokasi acara/hotel',
-      'Dekorasi bunga mobil (tersedia sebagai layanan tambahan)',
-      'Tambahan waktu di luar durasi standar 12 jam/hari',
-      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
-    ],
-    idealFor: ['Mobil Pengantin Medan', 'Keluarga Premium', 'City Tour Eksekutif', 'Antar-Jemput Kualanamu'],
-  },
-  {
-    slug: 'toyota-hiace-premio-executive-12',
-    name: 'Toyota Hiace Premio Executive (12 Seat)',
-    subtitle: 'Spacious Group Touring · Medan – Danau Toba',
-    category: 'vip-van',
-    categoryLabel: 'VIP Van',
-    badge: 'Rombongan',
-    capacity: 12,
-    luggage: '10 Koper Sedang',
-    transmission: 'Manual 6-Speed',
-    fuel: 'Diesel Euro 4',
-    year: '2024 / 2025',
-    image: '/images/hiace-executive.jpg',
-    gallery: [
-      { src: '/images/hiace-executive.jpg', caption: 'Hiace Premio Pearl White Siap Touring' },
-      { src: '/images/hiace-interior.jpg', caption: 'Interior Lega, Rapi & AC Merata' },
-      { src: '/images/hiace-premio-vip.png'.replace('.png', '.jpg'), caption: 'Tampilan Profesional untuk Event & Korporat' },
-    ],
-    shortDesc:
-      'Solusi terbaik untuk rombongan hingga 12 penumpang di Medan & Sumatera Utara—kabin semi-bonnet lebih senyap dan nyaman untuk wisata maupun dinas.',
-    description:
-      'Toyota Hiace Premio Executive 12 penumpang memberikan keseimbangan optimal antara kapasitas grup dan kenyamanan perjalanan jarak jauh. Desain semi-bonnet membuat kabin lebih senyap dan minim getaran untuk perjalanan wisata Danau Toba, Berastagi, Bukit Lawang, maupun kunjungan kerja perusahaan.',
-    highlights: [
-      'Kapasitas Nyaman 12 Penumpang dengan Kursi Reclining',
-      'Desain Semi-Bonnet: Kabin Lebih Senyap & Aman',
-      'Atap Kabin Tinggi — Lega untuk Keluar-Masuk Penumpang',
-      'AC Individual Ducting Merata di Seluruh Baris',
-      'Sistem Hiburan Audio & Layar Kabin',
-      'Ruang Bagasi Luas & Rapi di Bagian Belakang',
-    ],
-    included: [
-      'Durasi sewa standar 12 jam per hari',
-      'Pengemudi berpengalaman, sopan & menguasai rute wisata/bisnis Sumut',
-      'Unit rutin servis bengkel resmi & layak jalan',
-      'Air mineral & perlengkapan P3K standar',
-      'Koordinasi rencana perjalanan fleksibel bersama tim HIFARA Medan',
+      'Supir profesional berseragam & berpengalaman tamu VVIP',
+      'Unit steril, wangi, dan terawat bengkel resmi',
+      'Air mineral premium, tisu & payung eksklusif di kabin',
+      'Pemantauan jadwal penerbangan Bandara Kualanamu (KNO)',
     ],
     excluded: [
       'BBM sesuai pemakaian perjalanan',
-      'Biaya tol, parkir, dan retribusi area wisata',
-      'Biaya penyeberangan ferry & tiket masuk destinasi',
+      'Biaya tol, parkir bandara/hotel, dan retribusi area',
+      'Dekorasi bunga wedding (tersedia sebagai layanan tambahan)',
       'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
-    idealFor: ['Outing & Gathering Kantor', 'Wisata Danau Toba & Berastagi', 'Rombongan Pernikahan', 'Kunjungan Dinas'],
+    idealFor: ['Tamu VVIP & Direksi', 'Transfer Kualanamu (KNO)', 'Wedding Car Medan', 'Kunjungan Bisnis'],
+  },
+  {
+    slug: 'innova-reborn-zenix',
+    name: 'Innova Reborn / Zenix',
+    subtitle: 'Executive MPV Serbaguna · Nyaman untuk Dinas & Keluarga',
+    category: 'executive-mpv',
+    categoryLabel: 'Executive MPV',
+    badge: 'Favorit Dinas',
+    capacity: 7,
+    luggage: '4 Koper Sedang',
+    transmission: 'Automatic / Hybrid CVT',
+    fuel: 'Diesel / Hybrid Bensin',
+    year: '2024 / 2026',
+    image: '/images/innova-reborn-zenix.jpg',
+    gallery: [
+      { src: '/images/innova-reborn-zenix.jpg', caption: 'Eksterior Toyota Kijang Innova Zenix & Reborn' },
+      { src: '/images/chauffeur-corporate.jpg', caption: 'Layanan Supir Profesional untuk Dinas & Keluarga' },
+      { src: '/images/hero-alphard.jpg', caption: 'Standar Penjemputan Hotel & Bandara Kualanamu' },
+    ],
+    shortDesc:
+      'Toyota Kijang Innova Reborn & Innova Zenix Hybrid yang tangguh, hemat, dan lapang—pilihan paling fleksibel untuk perjalanan dinas, antar-jemput bandara, hingga wisata keluarga.',
+    description:
+      'Innova Reborn / Zenix menghadirkan keseimbangan ideal antara kenyamanan kabin keluarga, ketangguhan mesin untuk rute dalam maupun luar kota Sumatera Utara, dan efisiensi biaya operasional. Sangat cocok untuk kunjungan kerja instansi/korporat, antar-jemput Bandara Kualanamu, hingga perjalanan keluarga.',
+    highlights: [
+      'Tersedia Pilihan Innova Zenix Hybrid & Innova Reborn Diesel',
+      'Kabin Lapang 7 Penumpang dengan Opsi Captain Seat',
+      'AC Double Blower Sejuk Merata & Suspensi Nyaman',
+      'Tangguh untuk Rute Perkotaan Medan hingga Luar Kota Sumut',
+      'Head Unit Multimedia & Port Pengisian Daya',
+      'Kabin Bersih, Bebas Asap Rokok & Perawatan Berkala',
+    ],
+    included: [
+      'Durasi sewa standar 12 jam per hari',
+      'Supir profesional, ramah & tepat waktu',
+      'Unit terawat resmi, bersih & siap perjalanan jauh',
+      'Air mineral & perlengkapan standar kabin',
+      'Koordinasi penjemputan fleksibel 24 jam',
+    ],
+    excluded: [
+      'BBM sesuai pemakaian perjalanan',
+      'Biaya tol, parkir, dan retribusi area',
+      'Tiket masuk wisata atau penyeberangan',
+      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
+    ],
+    idealFor: ['Perjalanan Dinas & Instansi', 'Airport Transfer KNO', 'Liburan Keluarga', 'Kunjungan Proyek Sumut'],
+  },
+  {
+    slug: 'mercedes-benz',
+    name: 'Mercedes-Benz',
+    subtitle: 'Executive Luxury Sedan · Prestise Tertinggi VVIP & Protokoler',
+    category: 'luxury-sedan',
+    categoryLabel: 'Luxury Sedan',
+    badge: 'Executive Class',
+    capacity: 4,
+    luggage: '3 Koper Besar',
+    transmission: 'Automatic 9G-TRONIC',
+    fuel: 'Bensin Premium',
+    year: '2024 / 2026',
+    image: '/images/mercedes-benz-vip.jpg',
+    gallery: [
+      { src: '/images/mercedes-benz-vip.jpg', caption: 'Eksterior Mercedes-Benz Black Obsidian Executive' },
+      { src: '/images/mercedes-benz-interior.jpg', caption: 'Kabin Kulit Mewah & Kokpit Digital Mercedes-Benz' },
+      { src: '/images/chauffeur-corporate.jpg', caption: 'Standar Chauffeur Formal & Protokoler' },
+    ],
+    shortDesc:
+      'Sedan mewah Mercedes-Benz dengan siluet elegan, interior kulit prestisius, dan kenyamanan berkendara khas Jerman untuk tamu VVIP, pimpinan perusahaan, dan mobil pengantin.',
+    description:
+      'Mercedes-Benz Executive Class dari HIFARA dirancang bagi Anda yang mengutamakan prestise, ketenangan kabin, dan kesan berkelas pada setiap kedatangan. Ideal untuk tamu VVIP, acara kenegaraan/protokoler, pertemuan bisnis tingkat tinggi, hingga wedding car eksklusif di Medan.',
+    highlights: [
+      'Eksterior Black Obsidian Elegan dengan Siluet Ikonik Mercedes-Benz',
+      'Interior Kulit Mewah dengan Ambient Lighting Multi-Warna',
+      'Kenyamanan Suspensi Halus & Peredaman Kabin Kelas Atas',
+      'Dual-Zone / Multi-Zone Climate Control Presisi',
+      'Sistem Keselamatan Aktif & Kokpit Digital Modern',
+      'Tampil Berwibawa untuk Acara Resmi, Bisnis & Pernikahan',
+    ],
+    included: [
+      'Durasi sewa standar 12 jam per hari',
+      'Chauffeur formal berseragam, beretika tinggi & berpengalaman VVIP',
+      'Unit terawat prima, poles eksterior bersih & kabin steril',
+      'Air mineral premium, tisu & payung eksklusif di kabin',
+      'Koordinasi protokoler / Wedding Organizer / Hotel bintang 5',
+    ],
+    excluded: [
+      'BBM sesuai pemakaian perjalanan',
+      'Biaya tol, parkir bandara/hotel, dan retribusi area',
+      'Dekorasi bunga pengantin (tersedia by request)',
+      'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
+    ],
+    idealFor: ['Tamu VVIP & Protokoler', 'Wedding Car Eksklusif', 'CEO & Direksi', 'Acara Kenegaraan & Gala'],
   },
 ];
 
@@ -543,19 +543,16 @@ export const showcasePartners: PartnerItem[] = [
 export function enrichFleetRow(row: Record<string, any>) {
   const hay = `${row.slug || ''} ${row.name || ''}`.toLowerCase();
   let match: VehicleSpec;
-  if (
-    hay.includes('alphard') &&
-    (hay.includes('pearl') || hay.includes('white') || hay.includes('putih') || hay.includes('wedding') || hay.includes('2.5'))
-  ) {
-    match = showcaseVehicles[2];
-  } else if (hay.includes('alphard')) {
+  if (hay.includes('hiace') || hay.includes('premio')) {
     match = showcaseVehicles[0];
-  } else if (hay.includes('vip') || hay.includes('luxury') || (hay.includes('hiace') && Number(row.capacity) <= 10)) {
+  } else if (hay.includes('alphard') || hay.includes('vellfire') || hay.includes('villfier')) {
     match = showcaseVehicles[1];
-  } else if (hay.includes('hiace') || hay.includes('premio')) {
+  } else if (hay.includes('innova') || hay.includes('reborn') || hay.includes('zenix')) {
+    match = showcaseVehicles[2];
+  } else if (hay.includes('mercedes') || hay.includes('marcedes') || hay.includes('benz') || hay.includes('mercy')) {
     match = showcaseVehicles[3];
   } else {
-    match = showcaseVehicles[1];
+    match = showcaseVehicles[0];
   }
 
   return {

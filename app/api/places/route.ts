@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '../../../lib/rate-limit';
 
 export type PlaceSuggestion = {
   id: string;
@@ -257,6 +258,15 @@ function dedupe(items: PlaceSuggestion[]): PlaceSuggestion[] {
 }
 
 export async function GET(req: Request) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`places:${ip}`, { limit: 60, windowMs: 60 * 1000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { suggestions: [], error: 'Terlalu banyak pencarian. Coba sesaat lagi.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get('q') || '').trim().slice(0, 140);
   const googleKey =
