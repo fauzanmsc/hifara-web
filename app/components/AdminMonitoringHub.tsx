@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom';
 import CurrencyInput from './CurrencyInput';
 import ModernDatePicker from './ModernDatePicker';
 import ModernFileUploadField from './ModernFileUploadField';
+import WhatsAppIcon from './WhatsAppIcon';
 import {
   SERVICE_STATUS_STEPS,
   evaluateSimStatus,
@@ -87,12 +88,46 @@ function statusToneClass(st: ServiceMonitoringStatus) {
   return 'is-rose';
 }
 
+function getInitials(name: string) {
+  return (
+    String(name || 'DR')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || '')
+      .join('') || 'DR'
+  );
+}
+
+function resolveVehicleThumb(
+  name: string,
+  catalog?: Array<{ name: string; image: string; capacity?: number }>
+): string {
+  const clean = String(name || '').trim().toLowerCase();
+  if (catalog?.length) {
+    const exact = catalog.find((c) => c.name.toLowerCase() === clean && c.image);
+    if (exact) return exact.image;
+  }
+  if (clean.includes('hiace') || clean.includes('premio')) return '/images/hiace-premio-vip.jpg';
+  if (clean.includes('alphard') || clean.includes('vellfire') || clean.includes('villfier')) {
+    return '/images/alphard-executive.jpg';
+  }
+  if (clean.includes('innova') || clean.includes('reborn') || clean.includes('zenix')) {
+    return '/images/innova-reborn-zenix.jpg';
+  }
+  if (clean.includes('mercedes') || clean.includes('marcedes') || clean.includes('benz') || clean.includes('mercy')) {
+    return '/images/mercedes-benz-vip.jpg';
+  }
+  return '/images/alphard-executive.jpg';
+}
+
 export default function AdminMonitoringHub({
   orders,
   drivers,
   wages,
   fuelExpenses,
   fleetNames,
+  fleetCatalog = [],
   action,
 }: {
   orders: MonitoringOrderItem[];
@@ -100,6 +135,7 @@ export default function AdminMonitoringHub({
   wages: DriverWageRecord[];
   fuelExpenses: FuelExpenseRecord[];
   fleetNames: string[];
+  fleetCatalog?: Array<{ name: string; image: string; capacity?: number }>;
   action: (formData: FormData) => void | Promise<void>;
 }) {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
@@ -119,6 +155,8 @@ export default function AdminMonitoringHub({
   const [draftStatus, setDraftStatus] = useState<ServiceMonitoringStatus>('siap_jalan');
   const [draftPickupTime, setDraftPickupTime] = useState('');
   const [draftNotes, setDraftNotes] = useState('');
+  const [openDriverMenuIdx, setOpenDriverMenuIdx] = useState<number | null>(null);
+  const [editingUnitIdx, setEditingUnitIdx] = useState<number | null>(null);
 
   // Modal 2: Quick Fuel Expense from Monitoring
   const [fuelOrder, setFuelOrder] = useState<{
@@ -229,6 +267,8 @@ export default function AdminMonitoringHub({
   }, [tab, query, readyOrders, unpaidOrders]);
 
   function openAssignModal(order: MonitoringOrderItem) {
+    setOpenDriverMenuIdx(null);
+    setEditingUnitIdx(null);
     setAssignOrder(order);
     const existing = order.dispatch;
     if (existing && existing.units.length > 0) {
@@ -655,26 +695,48 @@ export default function AdminMonitoringHub({
                           const sim = u.driverName
                             ? driverSimMap.get(u.driverName.toLowerCase())
                             : undefined;
+                          const matchedDrv = drivers.find(
+                            (d) => d.id === u.driverId || d.fullName.toLowerCase() === u.driverName.toLowerCase()
+                          );
+                          const vehThumb = resolveVehicleThumb(u.vehicleName, fleetCatalog);
                           return (
                             <div key={u.id} className="mon-unit-pill">
-                              <div className="mon-unit-pill-main">
-                                <strong>
-                                  {u.vehicleName}
-                                  {u.plateNumber ? (
-                                    <span className="mon-plate-tag">{u.plateNumber}</span>
-                                  ) : null}
-                                </strong>
-                                <div className="mon-driver-line">
-                                  <span>
-                                    Driver: <strong>{u.driverName || 'Belum dipilih'}</strong>
-                                    {u.driverPhone ? ` · ${u.driverPhone}` : ''}
-                                  </span>
-                                  {sim && !sim.isActive && (
-                                    <span className="dt-mini-tag is-rose">SIM Tidak Aktif!</span>
-                                  )}
-                                  {sim && sim.status === 'segera_habis' && (
-                                    <span className="dt-mini-tag is-sky">SIM Segera Habis</span>
-                                  )}
+                              <div className="mon-unit-pill-left">
+                                <img
+                                  src={vehThumb}
+                                  alt={u.vehicleName}
+                                  className="mon-unit-car-thumb"
+                                />
+                                <div className="mon-unit-pill-main">
+                                  <strong>
+                                    {u.vehicleName}
+                                    {u.plateNumber ? (
+                                      <span className="mon-plate-tag">{u.plateNumber}</span>
+                                    ) : null}
+                                  </strong>
+                                  <div className="mon-driver-line">
+                                    {matchedDrv?.photoUrl ? (
+                                      <img
+                                        src={matchedDrv.photoUrl}
+                                        alt={u.driverName}
+                                        className="mon-mini-drv-ava"
+                                      />
+                                    ) : u.driverName ? (
+                                      <span className="mon-mini-drv-fallback" aria-hidden="true">
+                                        {getInitials(u.driverName)}
+                                      </span>
+                                    ) : null}
+                                    <span>
+                                      <strong>{u.driverName || 'Driver belum dipilih'}</strong>
+                                      {u.driverPhone ? ` · ${u.driverPhone}` : ''}
+                                    </span>
+                                    {sim && !sim.isActive && (
+                                      <span className="dt-mini-tag is-rose">SIM Tidak Aktif!</span>
+                                    )}
+                                    {sim && sim.status === 'segera_habis' && (
+                                      <span className="dt-mini-tag is-sky">SIM Segera Habis</span>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
 
@@ -686,8 +748,10 @@ export default function AdminMonitoringHub({
                                     rel="noreferrer"
                                     className="mon-mini-cta is-wa"
                                     title="Kirim Surat Tugas ke WA Driver"
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
                                   >
-                                    WA Driver
+                                    <WhatsAppIcon size={13} />
+                                    <span>WA Driver</span>
                                   </a>
                                 )}
                                 {u.driverName && (
@@ -807,7 +871,8 @@ export default function AdminMonitoringHub({
                         rel="noreferrer"
                         className="btn light btn-xs"
                       >
-                        WA Info Driver → Customer
+                        <WhatsAppIcon size={13} />
+                        <span>WA Info Driver → Customer</span>
                       </a>
                     )}
 
@@ -903,75 +968,211 @@ export default function AdminMonitoringHub({
                 </div>
 
                 <div className="mon-draft-list">
-                  {draftUnits.map((u, idx) => (
-                    <div key={u.id} className="mon-draft-row">
-                      <div className="mon-draft-row-head">
-                        <strong>Unit #{idx + 1}</strong>
-                        {draftUnits.length > 1 && (
-                          <button
-                            type="button"
-                            className="ops-inline-link"
-                            style={{ color: '#fda4af' }}
-                            onClick={() => removeDraftUnit(idx)}
-                          >
-                            Hapus
-                          </button>
-                        )}
-                      </div>
-                      <div className="admin-form-grid">
-                        <label className="inv-field">
-                          <span>Unit Kendaraan *</span>
-                          <select
-                            value={u.vehicleName}
-                            onChange={(e) => updateDraftUnit(idx, { vehicleName: e.target.value })}
-                          >
-                            {unitOptions.map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                            {u.vehicleName && !unitOptions.includes(u.vehicleName) && (
-                              <option value={u.vehicleName}>{u.vehicleName}</option>
+                  {draftUnits.map((u, idx) => {
+                    const vehThumb = resolveVehicleThumb(u.vehicleName, fleetCatalog);
+                    const isFromInvoice = idx < assignOrder.orderedUnits.length;
+                    const selectedDrv = drivers.find(
+                      (d) => d.id === u.driverId || d.fullName.toLowerCase() === u.driverName.toLowerCase()
+                    );
+                    const selectedSim = selectedDrv
+                      ? evaluateSimStatus(selectedDrv.simExpiresAt, today)
+                      : null;
+                    const isDrvMenuOpen = openDriverMenuIdx === idx;
+                    const isEditingVeh = editingUnitIdx === idx;
+
+                    return (
+                      <div key={u.id} className="mon-draft-row">
+                        {/* VISUAL VEHICLE BANNER WITH THUMBNAIL */}
+                        <div className="mon-veh-banner">
+                          <img src={vehThumb} alt={u.vehicleName} className="mon-veh-thumb" />
+                          <div className="mon-veh-meta">
+                            <div className="mon-veh-badges">
+                              <span className="mon-veh-idx">Unit #{idx + 1}</span>
+                              {isFromInvoice && (
+                                <span className="dt-mini-tag is-gold">Sesuai Invoice</span>
+                              )}
+                            </div>
+                            {isEditingVeh ? (
+                              <select
+                                value={u.vehicleName}
+                                onChange={(e) => {
+                                  updateDraftUnit(idx, { vehicleName: e.target.value });
+                                  setEditingUnitIdx(null);
+                                }}
+                                aria-label={`Pilih unit kendaraan ${idx + 1}`}
+                                style={{ marginTop: 4, minHeight: 36 }}
+                              >
+                                {unitOptions.map((opt) => (
+                                  <option key={opt} value={opt}>
+                                    {opt}
+                                  </option>
+                                ))}
+                                {u.vehicleName && !unitOptions.includes(u.vehicleName) && (
+                                  <option value={u.vehicleName}>{u.vehicleName}</option>
+                                )}
+                              </select>
+                            ) : (
+                              <strong className="mon-veh-title">{u.vehicleName}</strong>
                             )}
-                          </select>
-                        </label>
+                          </div>
+                          <div className="mon-veh-actions">
+                            <button
+                              type="button"
+                              className="ops-inline-link"
+                              onClick={() => setEditingUnitIdx(isEditingVeh ? null : idx)}
+                            >
+                              {isEditingVeh ? 'Selesai' : 'Ganti Unit'}
+                            </button>
+                            {draftUnits.length > 1 && (
+                              <button
+                                type="button"
+                                className="ops-inline-link"
+                                style={{ color: '#fda4af' }}
+                                onClick={() => removeDraftUnit(idx)}
+                              >
+                                Hapus
+                              </button>
+                            )}
+                          </div>
+                        </div>
 
-                        <label className="inv-field">
-                          <span>Nomor Polisi / Plat Unit</span>
-                          <input
-                            type="text"
-                            value={u.plateNumber}
-                            onChange={(e) =>
-                              updateDraftUnit(idx, { plateNumber: e.target.value.toUpperCase() })
-                            }
-                            placeholder="Contoh: BK 1688 HF"
-                          />
-                        </label>
-
-                        <label className="inv-field">
+                        {/* MODERN VISUAL DRIVER PROFILE SELECTOR */}
+                        <div className="inv-field">
                           <span>Driver Ditugaskan *</span>
                           {drivers.length > 0 ? (
-                            <select
-                              value={u.driverName}
-                              onChange={(e) => {
-                                const found = drivers.find((d) => d.fullName === e.target.value);
-                                updateDraftUnit(idx, {
-                                  driverId: found?.id || e.target.value,
-                                  driverName: e.target.value,
-                                  driverPhone: found?.phone || '',
-                                });
-                              }}
-                            >
-                              <option value="">— Pilih Driver —</option>
-                              {drivers.map((d) => {
-                                const sim = evaluateSimStatus(d.simExpiresAt, today);
-                                return (
-                                  <option key={d.id} value={d.fullName}>
-                                    {d.fullName} ({sim.isActive ? 'SIM Aktif' : 'SIM TIDAK AKTIF'})
-                                  </option>
-                                );
-                              })}
-                            </select>
+                            <div className={`mon-drv-picker ${isDrvMenuOpen ? 'is-open' : ''}`}>
+                              <button
+                                type="button"
+                                className={`mon-drv-trigger ${selectedDrv ? 'has-driver' : ''}`}
+                                onClick={() => setOpenDriverMenuIdx(isDrvMenuOpen ? null : idx)}
+                                aria-expanded={isDrvMenuOpen}
+                              >
+                                {selectedDrv ? (
+                                  <>
+                                    {selectedDrv.photoUrl ? (
+                                      <img
+                                        src={selectedDrv.photoUrl}
+                                        alt={selectedDrv.fullName}
+                                        className="mon-drv-ava"
+                                      />
+                                    ) : (
+                                      <span className="mon-drv-ava-fallback">
+                                        {getInitials(selectedDrv.fullName)}
+                                      </span>
+                                    )}
+                                    <div className="mon-drv-copy">
+                                      <strong>{selectedDrv.fullName}</strong>
+                                      <small>
+                                        {selectedDrv.phone || 'No. WA belum diisi'}
+                                        {selectedDrv.notes ? ` · ${selectedDrv.notes}` : ''}
+                                      </small>
+                                    </div>
+                                    {selectedSim && (
+                                      <span
+                                        className={`dt-mini-tag ${
+                                          selectedSim.status === 'aktif'
+                                            ? 'is-emerald'
+                                            : selectedSim.status === 'segera_habis'
+                                            ? 'is-gold'
+                                            : 'is-rose'
+                                        }`}
+                                      >
+                                        {selectedSim.isActive ? 'SIM Aktif' : 'SIM Expired'}
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <>
+                                    <span className="mon-drv-ava-empty" aria-hidden="true">
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                      </svg>
+                                    </span>
+                                    <div className="mon-drv-copy">
+                                      <strong style={{ color: '#94a3b8' }}>Pilih Profil Driver Bertugas…</strong>
+                                      <small>Klik untuk melihat daftar foto &amp; status SIM driver</small>
+                                    </div>
+                                  </>
+                                )}
+                                <span className="mon-drv-chevron" aria-hidden="true">
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="6 9 12 15 18 9" />
+                                  </svg>
+                                </span>
+                              </button>
+
+                              {isDrvMenuOpen && (
+                                <div className="mon-drv-menu" role="listbox" aria-label="Daftar profil driver">
+                                  {drivers.map((d) => {
+                                    const sim = evaluateSimStatus(d.simExpiresAt, today);
+                                    const isChosen =
+                                      d.id === u.driverId ||
+                                      d.fullName.toLowerCase() === u.driverName.toLowerCase();
+                                    const busyHits = findDispatchConflicts(
+                                      assignOrder.code,
+                                      assignOrder.startDate,
+                                      assignOrder.endDate,
+                                      [{ ...u, driverId: d.id, driverName: d.fullName }],
+                                      activeTripWindows
+                                    );
+                                    return (
+                                      <button
+                                        key={d.id}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={isChosen}
+                                        className={`mon-drv-option ${isChosen ? 'is-selected' : ''}`}
+                                        onClick={() => {
+                                          updateDraftUnit(idx, {
+                                            driverId: d.id,
+                                            driverName: d.fullName,
+                                            driverPhone: d.phone || '',
+                                          });
+                                          setOpenDriverMenuIdx(null);
+                                        }}
+                                      >
+                                        {d.photoUrl ? (
+                                          <img src={d.photoUrl} alt={d.fullName} className="mon-drv-ava" />
+                                        ) : (
+                                          <span className="mon-drv-ava-fallback">
+                                            {getInitials(d.fullName)}
+                                          </span>
+                                        )}
+                                        <div className="mon-drv-copy">
+                                          <div className="mon-drv-opt-head">
+                                            <strong>{d.fullName}</strong>
+                                            <span
+                                              className={`dt-mini-tag ${
+                                                sim.status === 'aktif'
+                                                  ? 'is-emerald'
+                                                  : sim.status === 'segera_habis'
+                                                  ? 'is-gold'
+                                                  : 'is-rose'
+                                              }`}
+                                            >
+                                              {sim.isActive ? 'SIM Aktif' : 'SIM Expired'}
+                                            </span>
+                                            {busyHits.length > 0 && (
+                                              <span className="dt-mini-tag is-rose">Sedang Bertugas</span>
+                                            )}
+                                          </div>
+                                          <small>
+                                            {d.phone || '—'}
+                                            {d.notes ? ` · ${d.notes}` : ''}
+                                          </small>
+                                        </div>
+                                        {isChosen && (
+                                          <span className="mon-drv-check" aria-hidden="true">
+                                            ✓
+                                          </span>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
                           ) : (
                             <input
                               type="text"
@@ -985,20 +1186,35 @@ export default function AdminMonitoringHub({
                               placeholder="Nama lengkap driver"
                             />
                           )}
-                        </label>
+                        </div>
 
-                        <div className="inv-field">
-                          <span>Tarif Upah Driver / Hari (Rp)</span>
-                          <CurrencyInput
-                            name={`rate_ui_${idx}`}
-                            value={u.ratePerDay}
-                            onValueChange={(v) => updateDraftUnit(idx, { ratePerDay: v })}
-                            ariaLabel={`Tarif upah driver unit ${idx + 1}`}
-                          />
+                        {/* PLAT NOMOR + TARIF UPAH/HARI */}
+                        <div className="admin-form-grid">
+                          <label className="inv-field">
+                            <span>Nomor Polisi / Plat Unit</span>
+                            <input
+                              type="text"
+                              value={u.plateNumber}
+                              onChange={(e) =>
+                                updateDraftUnit(idx, { plateNumber: e.target.value.toUpperCase() })
+                              }
+                              placeholder="Contoh: BK 1688 HF"
+                            />
+                          </label>
+
+                          <div className="inv-field">
+                            <span>Tarif Upah Driver / Hari (Rp)</span>
+                            <CurrencyInput
+                              name={`rate_ui_${idx}`}
+                              value={u.ratePerDay}
+                              onValueChange={(v) => updateDraftUnit(idx, { ratePerDay: v })}
+                              ariaLabel={`Tarif upah driver unit ${idx + 1}`}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 

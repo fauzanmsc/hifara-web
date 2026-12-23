@@ -133,6 +133,7 @@ const adminGroups: NavGroup[] = [
     icon: 'cms',
     items: [
       { slug: 'konten', label: 'Konten Website', href: '/admin/konten' },
+      { slug: 'faq', label: 'FAQ', href: '/admin/faq' },
       { slug: 'media', label: 'Galeri & Media', href: '/admin/media' },
     ],
   },

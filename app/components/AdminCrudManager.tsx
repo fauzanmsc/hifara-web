@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import ImageDropField from './ImageDropField';
 import CurrencyInput from './CurrencyInput';
+import WhatsAppIcon from './WhatsAppIcon';
 import type { Field } from '../../lib/modules';
 
 type Row = Record<string, any>;
@@ -14,11 +15,40 @@ const formatIDR = (n: unknown) =>
   }).format(Number(n) || 0);
 
 function getAddonThumb(row: Row) {
+  if (row.image_url) return String(row.image_url);
   const hay = `${row.name || ''} ${row.description || ''}`.toLowerCase();
-  if (hay.includes('all') || hay.includes('lengkap') || hay.includes('bundl')) return '/images/addon-allin-crew.svg';
-  if (hay.includes('drone') || hay.includes('aerial')) return '/images/addon-drone.svg';
-  if (hay.includes('video') || hay.includes('reel') || hay.includes('sinematik')) return '/images/addon-videography.jpg';
-  return '/images/addon-photography.jpg';
+  if (hay.includes('all') || hay.includes('lengkap') || hay.includes('bundl')) {
+    return '/images/addons/all-in-dokumentasi.jpg';
+  }
+  if (hay.includes('drone') || hay.includes('aerial')) {
+    return '/images/addons/aerial-drone-4k.jpg';
+  }
+  if (
+    hay.includes('video') ||
+    hay.includes('reel') ||
+    hay.includes('sinematik') ||
+    hay.includes('cinematik')
+  ) {
+    return '/images/addons/videografi-cinematik-reels.jpg';
+  }
+  return '/images/addons/fotografi-profesional.jpg';
+}
+
+function getPublicUrlForItem(page: string, row: Row): string | null {
+  const slug = String(row.slug || '').trim().replace(/^\/+/, '');
+  if (page === 'armada') return slug ? `/armada/${slug}` : '/armada';
+  if (page === 'paket') return '/paket-rental';
+  if (page === 'layanan-tambahan') return '/dokumentasi';
+  if (page === 'konten') {
+    const low = slug.toLowerCase();
+    if (!low) return '/';
+    if (low.startsWith('galeri-')) return '/galeri';
+    if (low === 'faq' || low.startsWith('faq-')) return '/faq';
+    if (low.startsWith('testimoni-')) return '/#testimoni';
+    if (low.startsWith('mitra-')) return '/#mitra';
+    return `/${slug}`;
+  }
+  return null;
 }
 
 function getContentCategory(slug: string) {
@@ -326,7 +356,7 @@ export default function AdminCrudManager({
                 {hasKind && <th>Peran / Tugas</th>}
                 {(isKonten || isAddons) && <th>Ringkasan</th>}
                 <th>Status</th>
-                <th style={{ width: 155, textAlign: 'right' }}>Aksi</th>
+                <th style={{ width: 192, textAlign: 'right' }}>Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -344,6 +374,7 @@ export default function AdminCrudManager({
                       : 'Draf'
                     : 'Aktif';
                 const cmsCat = isKonten ? getContentCategory(x.slug) : null;
+                const publicUrl = getPublicUrlForItem(page, x);
                 const rowThumb = isAddons ? getAddonThumb(x) : x.image_url;
                 const cleanWa = String(x.phone || '').replace(/\D/g, '');
                 const waNumber = cleanWa.startsWith('0') ? '62' + cleanWa.slice(1) : cleanWa;
@@ -375,7 +406,19 @@ export default function AdminCrudManager({
                             {cmsCat.label}
                           </span>
                         )}
-                        {x.slug && <span className="crud-row-sub">/{x.slug}</span>}
+                        {publicUrl ? (
+                          <a
+                            href={publicUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="crud-row-url-link"
+                            title={`Buka halaman ${publicUrl}`}
+                          >
+                            {publicUrl} ↗
+                          </a>
+                        ) : (
+                          x.slug && <span className="crud-row-sub">/{x.slug}</span>
+                        )}
                         {isCrew && x.phone && (
                           <a
                             href={`https://wa.me/${waNumber}`}
@@ -383,7 +426,8 @@ export default function AdminCrudManager({
                             rel="noreferrer"
                             className="crew-wa-link"
                           >
-                            WA: {x.phone}
+                            <WhatsAppIcon size={13} />
+                            <span>{x.phone}</span>
                           </a>
                         )}
                       </div>
@@ -413,6 +457,22 @@ export default function AdminCrudManager({
                     </td>
                     <td>
                       <div className="crud-row-actions">
+                        {publicUrl && (
+                          <a
+                            href={publicUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="crud-act-btn act-link"
+                            title={`Buka halaman langsung (${publicUrl})`}
+                            aria-label={`Buka halaman ${x.name || x.title}`}
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                              <polyline points="15 3 21 3 21 9" />
+                              <line x1="10" y1="14" x2="21" y2="3" />
+                            </svg>
+                          </a>
+                        )}
                         <button
                           type="button"
                           className="crud-act-btn act-view"
@@ -522,6 +582,16 @@ export default function AdminCrudManager({
                 })}
             </div>
             <div className="modal-actions modal-actions-row" style={{ marginTop: 20 }}>
+              {getPublicUrlForItem(page, previewItem) && (
+                <a
+                  href={getPublicUrlForItem(page, previewItem) || '/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn outline"
+                >
+                  Buka Halaman Publik ↗
+                </a>
+              )}
               <button
                 type="button"
                 className="btn gold"

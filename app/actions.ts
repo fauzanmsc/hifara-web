@@ -57,6 +57,7 @@ const PUBLIC_AFFECTING_PREFIXES = [
   '/admin/paket',
   '/admin/layanan-tambahan',
   '/admin/konten',
+  '/admin/faq',
   '/admin/pengaturan',
   '/admin/media',
 ];
@@ -1174,6 +1175,51 @@ export async function adminAction(f: FormData) {
     if (!customerId) done(back, 'ID data pelanggan tidak ditemukan.');
     await deleteCrmCustomer(customerId);
     done(back, 'Data pelanggan manual berhasil dihapus dari CRM.');
+  } else if (mode === 'save_faq') {
+    const question = str(f, 'question');
+    const answer = str(f, 'answer');
+    const category = str(f, 'category') || 'Umum';
+    const published = f.get('published') === 'on' || str(f, 'published') === 'true';
+    if (!question || !answer) {
+      done(back, 'Pertanyaan dan jawaban FAQ wajib diisi.');
+    }
+    const title = `${category} | ${question}`;
+    const faqId = str(f, 'faq_id');
+    if (faqId) {
+      ({ error } = await s
+        .from('content')
+        .update({ title, body: answer, published })
+        .eq('id', faqId));
+    } else {
+      const slug = `faq-${randomUUID().slice(0, 8)}`;
+      ({ error } = await s.from('content').insert({
+        slug,
+        title,
+        body: answer,
+        published,
+      }));
+    }
+    check(error, back);
+    revalidatePath('/faq');
+    revalidatePath('/');
+    done(back, faqId ? 'FAQ berhasil diperbarui.' : 'FAQ baru berhasil ditambahkan ke website.');
+  } else if (mode === 'toggle_faq_publish') {
+    const faqId = str(f, 'faq_id');
+    const nextPub = str(f, 'next_published') === 'true';
+    if (!faqId) done(back, 'ID FAQ tidak ditemukan.');
+    ({ error } = await s.from('content').update({ published: nextPub }).eq('id', faqId));
+    check(error, back);
+    revalidatePath('/faq');
+    revalidatePath('/');
+    done(back, nextPub ? 'FAQ dipublikasikan di website.' : 'FAQ disembunyikan (Draf).');
+  } else if (mode === 'delete_faq') {
+    const faqId = str(f, 'faq_id');
+    if (!faqId) done(back, 'ID FAQ tidak ditemukan.');
+    ({ error } = await s.from('content').delete().eq('id', faqId));
+    check(error, back);
+    revalidatePath('/faq');
+    revalidatePath('/');
+    done(back, 'FAQ berhasil dihapus.');
   } else if (mode === 'media') {
     const url = await uploadMediaFile(s, f.get('file'), back);
     if (url) done(back, 'Media berhasil diunggah: ' + url);

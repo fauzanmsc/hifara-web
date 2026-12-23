@@ -7,6 +7,7 @@ import type {
   ServiceDispatchUnit,
   ServiceMonitoringStatus,
 } from './ops-types';
+import { showcaseFaqs } from './showcase';
 import type { CrmCustomerRecord, CustomerCategory } from './customers-crm';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -770,4 +771,94 @@ export async function cleanupLegacyFleetRecords(): Promise<void> {
     }
     await s.from('fleet').delete().eq('id', legId);
   }
+}
+
+// =============================
+// 7. ONE-TIME CANONICAL 4 ADDONS SYNC
+// =============================
+const SEED_ADDONS_SENTINEL = 'ops-sync-addons-v1';
+
+const CANONICAL_ADDONS = [
+  {
+    id: '30000000-0000-4000-8000-000000000001',
+    name: 'Fotografi Profesional',
+    description:
+      'Fotografer profesional mendampingi perjalanan bisnis, gathering kantor, wedding convoy, maupun wisata Danau Toba & Berastagi.',
+    price: 1500000,
+    active: true,
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000002',
+    name: 'Videografi Cinematik & Reels',
+    description:
+      'Rekam momen terbaik rombongan atau acara korporat Anda menjadi film pendek berkelas sinematik dan konten Reels/TikTok siap tayang.',
+    price: 2000000,
+    active: true,
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000003',
+    name: 'Aerial Drone 4K',
+    description:
+      'Pengambilan sudut pandang udara yang dramatis untuk wisata alam Danau Toba, Berastagi, konvoi armada VIP, hingga dokumentasi proyek lapangan.',
+    price: 1750000,
+    active: true,
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000004',
+    name: 'All-In Dokumentasi (Foto + Video + Drone)',
+    description:
+      'Paket lengkap 1 tim kreatif (Fotografer + Videografer + Pilot Drone) untuk acara korporat, family trip VIP, atau dokumentasi wedding eksklusif.',
+    price: 4500000,
+    active: true,
+  },
+];
+
+export async function syncCanonicalAddons(): Promise<void> {
+  if (!configured()) return;
+  const s = await db();
+  const { data: sentinel } = await s
+    .from('content')
+    .select('id')
+    .eq('slug', SEED_ADDONS_SENTINEL)
+    .maybeSingle();
+  if (sentinel) return;
+
+  const { data: existing, error } = await s.from('addons').select('id, name');
+  if (error) return;
+
+  const canonicalIds = new Set(CANONICAL_ADDONS.map((a) => a.id));
+  await s.from('addons').upsert(CANONICAL_ADDONS, { onConflict: 'id' });
+
+  for (const row of (existing || []) as Row[]) {
+    const rid = String(row.id);
+    if (!canonicalIds.has(rid)) {
+      await s.from('addons').delete().eq('id', rid);
+    }
+  }
+
+  await upsertContentFallback(SEED_ADDONS_SENTINEL, 'Sync 4 Addons v1', { synced: true });
+}
+
+// =============================
+// 8. ONE-TIME INITIAL FAQ SEED INTO CONTENT TABLE
+// =============================
+const SEED_FAQS_SENTINEL = 'ops-seed-faqs-v1';
+
+export async function ensureInitialFaqsSeeded(): Promise<void> {
+  if (!configured()) return;
+  const s = await db();
+  const [{ data: sentinel }, { data: existingFaqs }] = await Promise.all([
+    s.from('content').select('id').eq('slug', SEED_FAQS_SENTINEL).maybeSingle(),
+    s.from('content').select('id').like('slug', 'faq-%').limit(1),
+  ]);
+  if (sentinel || (existingFaqs && existingFaqs.length > 0)) return;
+
+  const rows = showcaseFaqs.map((item, idx) => ({
+    slug: `faq-seed-${String(idx + 1).padStart(2, '0')}`,
+    title: `${item.category || 'Umum'} | ${item.q}`,
+    body: item.a,
+    published: true,
+  }));
+  await s.from('content').upsert(rows, { onConflict: 'slug' });
+  await upsertContentFallback(SEED_FAQS_SENTINEL, 'Seed FAQs v1', { seeded: true });
 }

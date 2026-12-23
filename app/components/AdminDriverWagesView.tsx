@@ -4,6 +4,7 @@ import { useFormStatus } from 'react-dom';
 import CurrencyInput from './CurrencyInput';
 import ModernDatePicker from './ModernDatePicker';
 import ModernFileUploadField from './ModernFileUploadField';
+import WhatsAppIcon from './WhatsAppIcon';
 import type { DriverRecord, DriverWageRecord } from '../../lib/ops-types';
 import {
   INVOICE_COMPANY,
@@ -722,8 +723,9 @@ export default function AdminDriverWagesView({
               </div>
 
               <div className="admin-form-actions no-print" style={{ marginTop: 14 }}>
-                <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn outline btn-sm">
-                  Share WA Driver
+                <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn wa-price-btn btn-sm">
+                  <WhatsAppIcon size={14} />
+                  <span>Share WA Driver</span>
                 </a>
                 <button type="button" className="btn gold btn-sm" onClick={() => window.print()}>
                   Cetak / Simpan PDF

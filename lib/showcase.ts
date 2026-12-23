@@ -350,8 +350,8 @@ export const showcasePackages: ShowcasePackage[] = [
 
 export const showcaseAddons: ShowcaseAddon[] = [
   {
-    id: 'fotografi-perjalanan',
-    name: 'Fotografi Perjalanan & Event',
+    id: 'fotografi-profesional',
+    name: 'Fotografi Profesional',
     category: 'Foto Profesional',
     description:
       'Fotografer profesional mendampingi perjalanan bisnis, gathering kantor, wedding convoy, maupun wisata Danau Toba & Berastagi.',
@@ -360,12 +360,12 @@ export const showcaseAddons: ShowcaseAddon[] = [
       'Galeri digital siap unduh & cetak berkualitas studio',
       'Pendampingan penuh sesuai jadwal perjalanan',
     ],
-    image: '/images/addon-photography.jpg',
+    image: '/images/addons/fotografi-profesional.jpg',
   },
   {
-    id: 'videografi-sinematik',
-    name: 'Videografi Sinematik & Reels',
-    category: 'Video Sinematik',
+    id: 'videografi-cinematik-reels',
+    name: 'Videografi Cinematik & Reels',
+    category: 'Video Cinematik',
     description:
       'Rekam momen terbaik rombongan atau acara korporat Anda menjadi film pendek berkelas sinematik dan konten Reels/TikTok siap tayang.',
     deliverables: [
@@ -373,12 +373,12 @@ export const showcaseAddons: ShowcaseAddon[] = [
       'Versi vertikal 9:16 siap unggah Instagram & TikTok',
       'Stabilizer gimbal, audio jernih & musik berlisensi',
     ],
-    image: '/images/addon-videography.jpg',
+    image: '/images/addons/videografi-cinematik-reels.jpg',
   },
   {
-    id: 'dokumentasi-drone-4k',
-    name: 'Aerial Drone 4K Cinematography',
-    category: 'Aerial Drone',
+    id: 'aerial-drone-4k',
+    name: 'Aerial Drone 4K',
+    category: 'Aerial Drone 4K',
     description:
       'Pengambilan sudut pandang udara yang dramatis untuk wisata alam Danau Toba, Berastagi, konvoi armada VIP, hingga dokumentasi proyek lapangan.',
     deliverables: [
@@ -386,20 +386,20 @@ export const showcaseAddons: ShowcaseAddon[] = [
       'Footage udara 4K ultra-stabil & sinematik',
       'File raw + klip highlight teredit (menyesuaikan cuaca & izin)',
     ],
-    image: '/images/addon-drone.svg',
+    image: '/images/addons/aerial-drone-4k.jpg',
   },
   {
-    id: 'paket-dokumentasi-lengkap',
+    id: 'all-in-dokumentasi',
     name: 'All-In Dokumentasi (Foto + Video + Drone)',
-    category: 'Bundling Kru',
+    category: 'All-In Kru',
     description:
       'Paket lengkap 1 tim kreatif (Fotografer + Videografer + Pilot Drone) untuk acara korporat, family trip VIP, atau dokumentasi wedding eksklusif.',
     deliverables: [
-      'Liputan penuh foto, video sinematik & aerial drone 4K',
+      'Liputan penuh foto, video cinematik & aerial drone 4K',
       'Same-day teaser 30 detik untuk media sosial',
       'Koordinasi langsung bersama tim operasional HIFARA',
     ],
-    image: '/images/addon-allin-crew.svg',
+    image: '/images/addons/all-in-dokumentasi.jpg',
   },
 ];
 

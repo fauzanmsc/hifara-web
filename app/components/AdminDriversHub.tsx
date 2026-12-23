@@ -7,8 +7,21 @@ import {
   type DriverWageRecord,
 } from '../../lib/ops-types';
 import { formatInvoiceDateShort, formatInvoiceRp } from '../../lib/invoice';
+import { normalizeIndonesianWa } from '../../lib/whatsapp';
 import ModernDatePicker from './ModernDatePicker';
 import ModernFileUploadField from './ModernFileUploadField';
+import WhatsAppIcon from './WhatsAppIcon';
+
+function buildDriverDirectWaUrl(driverName: string, phone: string) {
+  const wa = normalizeIndonesianWa(phone);
+  if (!wa) return '';
+  const text = [
+    `Halo Pak *${driverName}* 👋`,
+    '',
+    'Admin Operasional *HIFARA Car Rental & Travel* ingin berkoordinasi mengenai jadwal tugas. Mohon responnya ya Pak 🙏',
+  ].join('\n');
+  return `https://api.whatsapp.com/send?phone=${encodeURIComponent(wa)}&text=${encodeURIComponent(text)}`;
+}
 
 function SubmitBtn({ label, pendingLabel = 'Menyimpan…' }: { label: string; pendingLabel?: string }) {
   const { pending } = useFormStatus();
@@ -219,6 +232,7 @@ export default function AdminDriversHub({
             const driverTotalEarned = driverTrips
               .filter((w) => w.paymentStatus === 'sudah_dibayar')
               .reduce((s, w) => s + w.totalAmount, 0);
+            const waHref = d.phone ? buildDriverDirectWaUrl(d.fullName, d.phone) : '';
             return (
               <article key={d.id} className="ops-driver-card">
                 <div className="ops-driver-head">
@@ -227,7 +241,7 @@ export default function AdminDriversHub({
                   ) : (
                     <div className="ops-driver-avatar-fallback">{getInitials(d.fullName)}</div>
                   )}
-                  <div className="ops-driver-title">
+                  <div className="ops-driver-title" style={{ flex: 1, minWidth: 0 }}>
                     <h3>{d.fullName}</h3>
                     <small>{d.phone || 'No. WA belum diisi'}</small>
                     <span
@@ -243,12 +257,27 @@ export default function AdminDriversHub({
                       SIM: {sim.label}
                     </span>
                   </div>
+                  {waHref && (
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inv-ico-btn is-wa"
+                      aria-label={`Chat WhatsApp Driver ${d.fullName}`}
+                      data-tip="Chat WA"
+                      style={{ alignSelf: 'flex-start' }}
+                    >
+                      <WhatsAppIcon size={16} />
+                    </a>
+                  )}
                 </div>
 
                 <div className="ops-driver-meta">
                   <div>
                     <small>Alamat</small>
-                    <p>{d.address || '—'}</p>
+                    <p className="ops-driver-address" title={d.address || undefined}>
+                      {d.address || '—'}
+                    </p>
                   </div>
                   <div className="ops-driver-two-meta">
                     <div>
@@ -259,7 +288,7 @@ export default function AdminDriversHub({
                       <span className="ops-meta-hint">{sim.badgeText}</span>
                     </div>
                     <div>
-                      <small>Penugasan &amp; Total Upah</small>
+                      <small>Trip &amp; Upah</small>
                       <strong>{driverTrips.length} Trip</strong>
                       <span className="ops-meta-hint">{formatInvoiceRp(driverTotalEarned)}</span>
                     </div>

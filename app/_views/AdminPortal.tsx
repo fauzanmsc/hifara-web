@@ -24,6 +24,7 @@ import AdminFuelHub from "../components/AdminFuelHub";
 import AdminFinanceReport from "../components/AdminFinanceReport";
 import AdminMonitoringHub, { type MonitoringOrderItem } from "../components/AdminMonitoringHub";
 import AdminCustomersHub from "../components/AdminCustomersHub";
+import AdminFaqManager from "../components/AdminFaqManager";
 import { configured, db, label, requireAdmin, rupiah, waktu } from "../../lib/db";
 import {
   INVOICE_COMPANY,
@@ -38,11 +39,13 @@ import {
 import { listAllSavedInvoices, loadOrBuildInvoiceByCode } from "../../lib/invoice-store";
 import {
   cleanupLegacyFleetRecords,
+  ensureInitialFaqsSeeded,
   listCrmCustomers,
   listDriverWages,
   listDrivers,
   listFuelExpenses,
   listServiceDispatches,
+  syncCanonicalAddons,
 } from "../../lib/ops-store";
 import { buildUnifiedCustomerDatabase } from "../../lib/customers-crm";
 import {
@@ -69,6 +72,7 @@ import {
   list,
   listWhere,
   one,
+  parseFaqRow,
   safeBookingRequests,
   settings,
   type Row,
@@ -201,13 +205,20 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
     const m = modules[p];
     if (p === 'armada') {
       await cleanupLegacyFleetRecords();
+    } else if (p === 'layanan-tambahan') {
+      await syncCanonicalAddons();
     }
     const rawItems = await list(m.table);
     const items =
       p === 'konten'
         ? rawItems.filter((x) => {
             const sl = String(x.slug || '');
-            return sl !== 'site-config-ext' && !sl.startsWith('inv-') && !sl.startsWith('ops-');
+            return (
+              sl !== 'site-config-ext' &&
+              !sl.startsWith('inv-') &&
+              !sl.startsWith('ops-') &&
+              !sl.startsWith('faq-')
+            );
           })
         : rawItems;
     const mergedSettings = p === 'pengaturan' ? await settings() : null;
@@ -1515,20 +1526,36 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
       ])
     ).filter(Boolean);
 
+    const fleetCatalog = fleet
+      .filter((x) => x.active)
+      .map((x) => ({
+        name: String(x.name || ''),
+        image: String(x.image_url || ''),
+        capacity: Number(x.capacity || 0),
+      }))
+      .filter((x) => x.name);
+
     const monitoringOrders: MonitoringOrderItem[] = [];
     const seenCodes = new Set<string>();
 
+    const NON_VEHICLE_RE =
+      /fotografi|videografi|drone|dokumentasi|dekorasi|bunga|bbm|tol|parkir|overtime|makan|snack|hotel|tiket/i;
+
     const extractOrderedUnits = (savedInv: InvoiceRecord | undefined, fallbackVehicle: string): string[] => {
       if (savedInv && savedInv.items.length > 0) {
-        const picked = savedInv.items
-          .map((it) => {
-            const desc = String(it.description || '').trim();
-            const matchedOfficial = OFFICIAL_FLEET_NAMES.find((o) =>
-              desc.toLowerCase().includes(o.toLowerCase().split(' ')[0])
-            );
-            return matchedOfficial || desc.split('—')[0].trim();
-          })
-          .filter(Boolean);
+        const picked: string[] = [];
+        for (const it of savedInv.items) {
+          const desc = String(it.description || '').trim();
+          if (!desc || NON_VEHICLE_RE.test(desc)) continue;
+          const low = desc.toLowerCase();
+          const matchedOfficial = OFFICIAL_FLEET_NAMES.find((o) => {
+            const firstToken = o.toLowerCase().split(/[\s/]+/)[0];
+            return low.includes(firstToken) || (firstToken === 'alphard' && low.includes('vellfire')) || (firstToken === 'innova' && low.includes('zenix')) || (firstToken === 'mercedes-benz' && (low.includes('mercedes') || low.includes('mercy')));
+          });
+          const unitLabel = matchedOfficial || desc.split('—')[0].split('-')[0].trim();
+          const repeatCount = String(it.unit || '').toLowerCase() === 'unit' ? Math.max(1, Math.round(Number(it.qty) || 1)) : 1;
+          for (let k = 0; k < repeatCount; k++) picked.push(unitLabel);
+        }
         if (picked.length > 0) return picked;
       }
       const parsed = parseBookedUnits(fallbackVehicle || 'Hiace Premio');
@@ -1679,12 +1706,41 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
           wages={driverWages}
           fuelExpenses={fuelExpenses}
           fleetNames={fleetNames}
+          fleetCatalog={fleetCatalog}
           action={adminAction}
         />
       </>
     );
   } else if (p === 'perawatan' || p === 'kalender') {
     redirect('/admin/reservasi');
+  } else if (p === 'faq') {
+    await ensureInitialFaqsSeeded();
+    const allContent = await list('content');
+    const faqItems = allContent
+      .filter((x) => String(x.slug || '').startsWith('faq-'))
+      .map(parseFaqRow);
+
+    body = (
+      <>
+        <div className="dash-card-head" style={{ marginBottom: 14 }}>
+          <div>
+            <h1>Kelola FAQ Website</h1>
+            <p style={{ marginBottom: 0 }}>
+              Tambah, edit, sembunyikan, atau hapus daftar pertanyaan &amp; jawaban yang tampil dinamis di halaman publik /faq dan Beranda.
+            </p>
+          </div>
+          <div className="dash-head-actions">
+            <Btn href="/faq" kind="light btn-sm">
+              Lihat Halaman /faq ↗
+            </Btn>
+            <Btn href="/admin/konten" kind="light btn-sm">
+              Konten Website
+            </Btn>
+          </div>
+        </div>
+        <AdminFaqManager items={faqItems} action={adminAction} />
+      </>
+    );
   } else if (p === 'pelanggan') {
     const [manualCustomers, profiles, bookings, requests, savedInvoices] = await Promise.all([
       listCrmCustomers(),

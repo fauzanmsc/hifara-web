@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import WhatsAppIcon from './WhatsAppIcon';
 
 const DEFAULT_LAT = 3.50924;
 const DEFAULT_LNG = 98.67551;
@@ -90,7 +91,8 @@ export default function LocationMap({
           </a>
           {phone && /^62\d{7,14}$/.test(phone) && (
             <a href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer" className="btn light btn-sm">
-              Hubungi Admin WA
+              <WhatsAppIcon size={15} />
+              <span>Hubungi Admin WA</span>
             </a>
           )}
         </div>

@@ -66,6 +66,7 @@ export const adminNav = [
   ['pelanggan', 'Database Pelanggan'],
   ['analisis-pemesanan', 'Analisis Pemesanan'],
   ['konten', 'Konten Website'],
+  ['faq', 'FAQ'],
   ['media', 'Galeri & Media'],
   ['pengguna', 'Akses Pengguna'],
   ['pengaturan', 'Pengaturan Bisnis'],
@@ -458,7 +459,12 @@ export function buildAddons(dbAddons: Row[]) {
       fallback = showcaseAddons[3];
     } else if (hay.includes('drone') || hay.includes('aerial')) {
       fallback = showcaseAddons[2];
-    } else if (hay.includes('video') || hay.includes('reel') || hay.includes('sinematik')) {
+    } else if (
+      hay.includes('video') ||
+      hay.includes('reel') ||
+      hay.includes('sinematik') ||
+      hay.includes('cinematik')
+    ) {
       fallback = showcaseAddons[1];
     } else if (hay.includes('foto') || hay.includes('photo')) {
       fallback = showcaseAddons[0];
@@ -469,7 +475,7 @@ export function buildAddons(dbAddons: Row[]) {
       category: fallback.category,
       description: a.description || fallback.description,
       deliverables: fallback.deliverables,
-      image: fallback.image,
+      image: a.image_url || fallback.image,
     };
   });
 }
@@ -490,19 +496,43 @@ export function buildTestimonials(dbContent: Row[]): TestimonialItem[] {
   });
 }
 
+export function parseFaqRow(r: Row): {
+  id: string;
+  slug: string;
+  category: string;
+  question: string;
+  answer: string;
+  published: boolean;
+} {
+  const rawTitle = String(r.title || '').trim();
+  const pipeIdx = rawTitle.indexOf('|');
+  const category =
+    pipeIdx > 0 && pipeIdx < 32 ? rawTitle.slice(0, pipeIdx).trim() || 'Umum' : 'Umum';
+  const question = pipeIdx > 0 && pipeIdx < 32 ? rawTitle.slice(pipeIdx + 1).trim() : rawTitle;
+  return {
+    id: String(r.id || ''),
+    slug: String(r.slug || ''),
+    category,
+    question,
+    answer: String(r.body || '').trim(),
+    published: Boolean(r.published),
+  };
+}
+
 export function buildFaqs(dbContent: Row[]): FaqItem[] {
-  const rows = dbContent.filter((x) => x.published && String(x.slug || '').startsWith('faq-'));
-  const mapped: FaqItem[] = rows
-    .filter((r) => String(r.title || '').trim() && String(r.body || '').trim())
-    .map((r) => ({
-      category: 'Informasi',
-      q: String(r.title || '').trim(),
-      a: String(r.body || '').trim(),
+  const allFaqRows = dbContent.filter((x) => String(x.slug || '').startsWith('faq-'));
+  if (allFaqRows.length === 0) {
+    return showcaseFaqs;
+  }
+  return allFaqRows
+    .filter((x) => x.published)
+    .map(parseFaqRow)
+    .filter((item) => item.question && item.answer)
+    .map((item) => ({
+      category: item.category,
+      q: item.question,
+      a: item.answer,
     }));
-  if (mapped.length >= 5) return mapped;
-  const seen = new Set(mapped.map((x) => x.q.toLowerCase()));
-  const extras = showcaseFaqs.filter((item) => !seen.has(item.q.toLowerCase()));
-  return [...mapped, ...extras];
 }
 
 export function buildPartners(dbContent: Row[]): PartnerItem[] {

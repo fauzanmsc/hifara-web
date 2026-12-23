@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import PasswordInput from './PasswordInput';
+import WhatsAppIcon from './WhatsAppIcon';
 
 export type ManagedUser = {
   id: string;
@@ -199,7 +200,8 @@ export default function AdminUsersManager({
                           rel="noreferrer"
                           className="crew-wa-link"
                         >
-                          {u.phone}
+                          <WhatsAppIcon size={13} />
+                          <span>{u.phone}</span>
                         </a>
                       ) : (
                         <span className="crud-row-sub">—</span>

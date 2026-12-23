@@ -10,6 +10,7 @@ import TestimonialCarousel from "../components/TestimonialCarousel";
 import TripPlannerDock from "../components/TripPlannerDock";
 import UnitBookingClient, { type PublicAddonOption } from "../components/UnitBookingClient";
 import FleetCatalog from "../components/FleetCatalog";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import FaqAccordion from "../components/FaqAccordion";
 import GalleryGrid from "../components/GalleryGrid";
 import VehicleGallery from "../components/VehicleGallery";
@@ -100,9 +101,7 @@ export async function PublicLayout({
                   rel="noopener noreferrer"
                   className="footer-wa-link"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
+                  <WhatsAppIcon size={15} />
                   WhatsApp Admin · +{resolveAdminWa(s?.phone)}
                 </a>
                 {s?.email && (
@@ -255,7 +254,7 @@ export async function Home() {
         <TripPlannerDock waPhone={cleanWa} />
       </div>
 
-      <section className="section partners-strip">
+      <section id="mitra" className="section partners-strip">
         <div className="wrap">
           <div className="partners-head">
             <span className="eyebrow" style={{ marginBottom: 4 }}>
@@ -445,7 +444,8 @@ export async function Home() {
                       rel="noreferrer"
                       className="btn wa-price-btn btn-sm"
                     >
-                      Info Harga
+                      <WhatsAppIcon size={14} />
+                      <span>Info Harga</span>
                     </a>
                   </div>
                 </div>
@@ -512,12 +512,7 @@ export async function Home() {
                 tag: 'Langkah 03',
                 title: 'Konfirmasi via WhatsApp',
                 desc: 'Admin Medan kami cek ketersediaan unit secara langsung dan kirim penawaran terbaik.',
-                icon: (
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                ),
+                icon: <WhatsAppIcon size={25} />,
               },
               {
                 num: '04',
@@ -569,7 +564,7 @@ export async function Home() {
         </div>
       </section>
 
-      <section className="section section-dark">
+      <section id="testimoni" className="section section-dark">
         <div className="wrap">
           <div className="section-center">
             <span className="eyebrow">07 / Testimoni</span>
@@ -605,7 +600,8 @@ export async function Home() {
                 rel="noreferrer"
                 className="btn gold btn-sm"
               >
-                Chat WhatsApp
+                <WhatsAppIcon size={15} />
+                <span>Chat WhatsApp</span>
               </a>
             </div>
           </div>
@@ -656,7 +652,8 @@ export async function Home() {
                 rel="noreferrer"
                 className="btn outline"
               >
-                Chat WhatsApp Admin
+                <WhatsAppIcon size={15} />
+                <span>Chat WhatsApp Admin</span>
               </a>
             </div>
           </div>
@@ -944,7 +941,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                     rel="noreferrer"
                     className="btn gold"
                   >
-                    Hubungi Admin via WhatsApp
+                    <WhatsAppIcon size={15} />
+                    <span>Hubungi Admin via WhatsApp</span>
                   </a>
                 </div>
               </div>
@@ -978,7 +976,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                   Booking Unit
                 </Btn>
                 <a href={priceWaHref} target="_blank" rel="noreferrer" className="btn wa-price-btn">
-                  Chat untuk Info Harga
+                  <WhatsAppIcon size={15} />
+                  <span>Chat untuk Info Harga</span>
                 </a>
                 <Btn href="/armada" kind="outline">
                   ← Kembali ke Katalog
@@ -1022,7 +1021,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
 
                 <div className="fleet-foot fleet-foot-wa" style={{ marginTop: 18 }}>
                   <a href={priceWaHref} target="_blank" rel="noreferrer" className="btn wa-price-btn">
-                    Chat untuk Info Harga
+                    <WhatsAppIcon size={15} />
+                    <span>Chat untuk Info Harga</span>
                   </a>
                   <Btn href={bookingHref} kind="gold btn-shine">
                     Booking Unit
@@ -1186,7 +1186,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
           desc="Lengkapi perjalanan Anda dengan layanan tambahan seperti fotografi, videografi sinematik, dan aerial drone 4K sesuai kebutuhan."
         />
         <section className="section">
-          <div className="wrap grid-3">
+          <div className="wrap grid-4 docs-services-grid">
             {addons.map((a) => (
               <article className="pkg-card" key={a.id}>
                 <div className="pkg-media">
@@ -1208,7 +1208,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                       rel="noreferrer"
                       className="btn wa-price-btn pkg-cta-primary"
                     >
-                      Chat Info Harga
+                      <WhatsAppIcon size={15} />
+                      <span>Chat Info Harga</span>
                     </a>
                     <Btn href="/booking" kind="gold btn-shine pkg-cta-secondary">
                       Booking Unit
@@ -1371,7 +1372,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 rel="noopener noreferrer"
                 className="btn gold btn-shine"
               >
-                Konsultasi Korporat via WhatsApp
+                <WhatsAppIcon size={15} />
+                <span>Konsultasi Korporat via WhatsApp</span>
               </a>
               <Btn href="#penawaran-perusahaan" kind="outline">
                 Ajukan Penawaran Resmi
@@ -1571,7 +1573,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                   rel="noopener noreferrer"
                   className="btn gold btn-shine"
                 >
-                  Chat Tim Korporat via WhatsApp
+                  <WhatsAppIcon size={15} />
+                  <span>Chat Tim Korporat via WhatsApp</span>
                 </a>
                 <Btn href="/armada" kind="light">
                   Lihat Katalog Unit
@@ -1649,7 +1652,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                     rel="noopener noreferrer"
                     className="btn gold btn-shine"
                   >
-                    Hubungi WhatsApp Resmi
+                    <WhatsAppIcon size={15} />
+                    <span>Hubungi WhatsApp Resmi</span>
                   </a>
                 </div>
               </div>
@@ -1756,7 +1760,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 Lihat Katalog Armada
               </Btn>
               <a href={consultWaHref} target="_blank" rel="noreferrer" className="btn wa-price-btn">
-                Konsultasi via WhatsApp
+                <WhatsAppIcon size={15} />
+                <span>Konsultasi via WhatsApp</span>
               </a>
               <Btn href="/perusahaan" kind="outline">
                 Solusi Korporat
@@ -2126,7 +2131,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                   Booking Unit →
                 </Btn>
                 <a href={consultWaHref} target="_blank" rel="noreferrer" className="btn outline">
-                  Chat WhatsApp Admin
+                  <WhatsAppIcon size={15} />
+                  <span>Chat WhatsApp Admin</span>
                 </a>
               </div>
             </div>
