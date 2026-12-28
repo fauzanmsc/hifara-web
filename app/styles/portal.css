@@ -12304,3 +12304,302 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
     height: 44px !important;
   }
 }
+
+/* =========================================
+   ADMIN PROMO & CAMPAIGN MANAGER
+========================================= */
+.promo-hero-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(240, 207, 112, 0.28);
+  background: linear-gradient(135deg, rgba(240, 207, 112, 0.1), rgba(16, 28, 50, 0.72));
+}
+
+.promo-hero-status-bar strong {
+  display: block;
+  font-size: 14px;
+  color: #f8df87;
+  margin-bottom: 3px;
+}
+
+.promo-hero-status-bar small {
+  display: block;
+  font-size: 12.2px;
+  color: #a9bbd6;
+  line-height: 1.48;
+}
+
+.admin-promo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 18px;
+}
+
+.admin-promo-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(160deg, rgba(16, 28, 50, 0.92), rgba(9, 17, 32, 0.98));
+  box-shadow: 0 12px 30px rgba(2, 6, 16, 0.34);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-promo-card.is-hero-featured {
+  border-color: rgba(240, 207, 112, 0.55);
+  box-shadow:
+    0 16px 36px rgba(2, 6, 16, 0.42),
+    0 0 0 1px rgba(240, 207, 112, 0.2);
+}
+
+.admin-promo-card.is-draft {
+  opacity: 0.78;
+}
+
+.admin-promo-thumb {
+  position: relative;
+  height: 182px;
+  background: #071122;
+  overflow: hidden;
+}
+
+.admin-promo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-promo-thumb-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-promo-hero-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f8df87, #d4a644);
+  color: #0b162c;
+  font-size: 10.8px;
+  font-weight: 800;
+}
+
+.admin-promo-discount-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(8, 16, 32, 0.84);
+  border: 1px solid rgba(240, 207, 112, 0.4);
+  color: #f8df87;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.admin-promo-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.admin-promo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-promo-meta small {
+  font-size: 11.5px;
+  color: #8ea4c4;
+}
+
+.admin-promo-body h3 {
+  margin: 0;
+  font-size: 15.5px;
+  color: #f8fafc;
+  line-height: 1.3;
+}
+
+.admin-promo-body p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #9cb0cc;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.admin-promo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.promo-hero-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 11.8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.promo-hero-toggle-btn:hover {
+  border-color: rgba(240, 207, 112, 0.5);
+  color: #f8df87;
+}
+
+.promo-hero-toggle-btn.is-on {
+  background: rgba(240, 207, 112, 0.16);
+  border-color: rgba(240, 207, 112, 0.58);
+  color: #f8df87;
+}
+
+.promo-hero-toggle-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #64748b;
+}
+
+.promo-hero-toggle-btn.is-on .promo-hero-toggle-dot {
+  background: #f8df87;
+  box-shadow: 0 0 8px rgba(248, 223, 135, 0.85);
+}
+
+.admin-promo-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.promo-preset-row {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.promo-preset-row small {
+  font-size: 11.8px;
+  color: #93a7c4;
+}
+
+.promo-preset-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.promo-preset-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 11.2px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+
+.promo-preset-chip img {
+  width: 40px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex: none;
+}
+
+.promo-preset-chip.active {
+  border-color: rgba(240, 207, 112, 0.72);
+  background: rgba(240, 207, 112, 0.14);
+  color: #f8df87;
+}
+
+/* Light theme overrides for Admin Promo Manager */
+.dash-shell.is-admin-theme.is-admin-light .promo-hero-status-bar {
+  background: linear-gradient(135deg, #fffbeb, #f8fafc);
+  border-color: #fde68a;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .promo-hero-status-bar strong {
+  color: #92400e;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .promo-hero-status-bar small {
+  color: #475569;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .admin-promo-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.dash-shell.is-admin-theme.is-admin-light .admin-promo-card.is-hero-featured {
+  border-color: #d4a644;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .admin-promo-body h3 {
+  color: #0f172a;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .admin-promo-body p {
+  color: #475569;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .admin-promo-controls {
+  border-top-color: #e2e8f0;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .promo-hero-toggle-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .promo-hero-toggle-btn.is-on {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+@media (max-width: 640px) {
+  .admin-promo-grid,
+  .promo-preset-chips {
+    grid-template-columns: 1fr;
+  }
+}

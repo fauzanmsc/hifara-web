@@ -425,7 +425,7 @@ export default function UnitBookingClient({
             <div className="ub-specs-grid">
               <div className="spec-box">
                 <small>Kapasitas Penumpang</small>
-                <strong>{vehicle.capacity} Penumpang</strong>
+                <strong>{vehicle.capacityLabel || `${vehicle.capacity} Penumpang`}</strong>
               </div>
               <div className="spec-box">
                 <small>Kapasitas Bagasi</small>
@@ -855,7 +855,7 @@ export default function UnitBookingClient({
                     <div className="ub-multi-unit-info">
                       <strong>{u.name}</strong>
                       <small>
-                        {u.categoryLabel} · {u.capacity} Seat
+                        {u.categoryLabel} · {u.capacityLabel || `${u.capacity} Seat`}
                       </small>
                     </div>
                     <div className="ub-multi-unit-qty">

@@ -60,7 +60,7 @@ function FleetCard({
         ))}
         <div className="fleet-media-overlay" />
         <span className="glass-badge badge-gold">{v.badge}</span>
-        <span className="glass-badge badge-seat">{v.capacity} Seat</span>
+        <span className="glass-badge badge-seat">{v.capacityLabel || `${v.capacity} Seat`}</span>
 
         {photos.length > 1 && (
           <>
@@ -128,7 +128,7 @@ function FleetCard({
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
             </svg>
-            {v.capacity} Seat
+            {v.capacityLabel || `${v.capacity} Seat`}
           </span>
           <span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -412,7 +412,7 @@ export default function FleetCatalog({
               <div className="quickview-info">
                 <div className="qv-head">
                   <span className="eyebrow">
-                    {selected.categoryLabel} · Medan &amp; Kualanamu
+                    {selected.categoryLabel} · {selected.badge}
                   </span>
                   <h2 id="quickview-title">{selected.name}</h2>
                   <p className="quickview-sub">{selected.subtitle}</p>
@@ -431,7 +431,7 @@ export default function FleetCatalog({
                 <div className="qv-specs">
                   <div>
                     <small>Kapasitas</small>
-                    <strong>{selected.capacity} Penumpang</strong>
+                    <strong>{selected.capacityLabel || `${selected.capacity} Penumpang`}</strong>
                   </div>
                   <div>
                     <small>Bagasi</small>

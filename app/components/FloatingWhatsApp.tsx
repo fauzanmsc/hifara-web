@@ -10,7 +10,7 @@ export default function FloatingWhatsApp({
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
-  const [unit, setUnit] = useState('Toyota Alphard HEV Executive Lounge');
+  const [unit, setUnit] = useState('Alphard / Vellfire');
   const [msg, setMsg] = useState('');
 
   const cleanPhone = phone && /^62\d{7,14}$/.test(phone) ? phone : '6281242099798';
@@ -27,7 +27,7 @@ export default function FloatingWhatsApp({
   function handleSend(e: React.FormEvent) {
     e.preventDefault();
     const lines = [
-      `Halo Admin HIFARA Medan,`,
+      `Halo Admin HIFARA,`,
       name ? `Nama saya *${name.trim()}*.` : '',
       `Saya tertarik dengan armada: *${unit}*.`,
       msg.trim() ? `Pesan: ${msg.trim()}` : 'Mohon informasi ketersediaan dan tarif terbaiknya.',
@@ -44,13 +44,13 @@ export default function FloatingWhatsApp({
           <div className="wa-chat-head">
             <div className="wa-admin-id">
               <div className="wa-avatar-wrap">
-                <img src={adminAvatar} alt="Admin HIFARA Medan" />
+                <img src={adminAvatar} alt="Admin HIFARA" />
                 <span className="wa-online-dot" aria-hidden="true" />
               </div>
               <div>
-                <strong>Admin HIFARA Medan</strong>
+                <strong>Admin HIFARA</strong>
                 <small>
-                  <span className="wa-status-pulse" /> Online · Medan &amp; Kualanamu
+                  <span className="wa-status-pulse" /> Online · Respon Cepat 24/7
                 </small>
               </div>
             </div>
@@ -70,9 +70,9 @@ export default function FloatingWhatsApp({
           <div className="wa-chat-body">
             <div className="wa-bubble">
               <p>
-                Halo! Selamat datang di <strong>HIFARA Medan</strong>. Ada yang bisa kami bantu
-                untuk sewa <strong>Alphard</strong>, <strong>Hiace Premio</strong>, atau transfer
-                Bandara Kualanamu?
+                Halo! Selamat datang di <strong>HIFARA</strong>. Ada yang bisa kami bantu
+                untuk sewa <strong>Alphard / Vellfire</strong>, <strong>Hiace Premio</strong>,{' '}
+                <strong>Mercedes-Benz</strong>, atau kebutuhan perjalanan lainnya?
               </p>
               <span>Admin Online · Balas cepat</span>
             </div>
@@ -86,17 +86,17 @@ export default function FloatingWhatsApp({
                 required
               />
               <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Pilih armada">
-                <option value="Toyota Alphard HEV Executive Lounge">Toyota Alphard HEV Executive</option>
-                <option value="Toyota Alphard 2.5 G Pearl Edition">Toyota Alphard 2.5 G Pearl</option>
-                <option value="Toyota Hiace Premio Luxury VIP (9 Seat)">Hiace Premio Luxury VIP (9 Seat)</option>
-                <option value="Toyota Hiace Premio Executive (12 Seat)">Hiace Premio Executive (12 Seat)</option>
-                <option value="Paket Korporat / Wedding / Danau Toba">Paket Korporat / Wedding / Toba</option>
+                <option value="Alphard / Vellfire">Alphard / Vellfire</option>
+                <option value="Hiace Premio (9 & 14 Seat)">Hiace Premio (9 &amp; 14 Seat)</option>
+                <option value="Innova Reborn / Zenix">Innova Reborn / Zenix</option>
+                <option value="Mercedes-Benz">Mercedes-Benz</option>
+                <option value="Luxury Wedding Car / Bandara / Paket Wisata">Luxury Wedding / Bandara / Wisata</option>
               </select>
               <textarea
                 rows={2}
                 value={msg}
                 onChange={(e) => setMsg(e.target.value)}
-                placeholder="Tanggal, rute (mis. Kualanamu / Berastagi / Danau Toba)..."
+                placeholder="Tanggal, rute, atau kebutuhan perjalanan Anda..."
               />
               <button type="submit" className="wa-send-btn">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -121,7 +121,7 @@ export default function FloatingWhatsApp({
           <span className="wa-online-dot" />
         </span>
         <span className="wa-fab-text">
-          <small>Online · Medan</small>
+          <small>Online</small>
           <strong>Chat Admin WA</strong>
         </span>
         <span className="wa-fab-icon" aria-hidden="true">

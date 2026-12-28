@@ -33,6 +33,10 @@ import {
   type CustomerCategory,
 } from '../lib/customers-crm';
 import {
+  parsePromoRow,
+  serializePromoBody,
+} from '../lib/promos';
+import {
   serviceStatusLabel,
   type DriverRecord,
   type DriverWageRecord,
@@ -58,6 +62,7 @@ const PUBLIC_AFFECTING_PREFIXES = [
   '/admin/layanan-tambahan',
   '/admin/konten',
   '/admin/faq',
+  '/admin/promo',
   '/admin/pengaturan',
   '/admin/media',
 ];
@@ -1220,6 +1225,132 @@ export async function adminAction(f: FormData) {
     revalidatePath('/faq');
     revalidatePath('/');
     done(back, 'FAQ berhasil dihapus.');
+  } else if (mode === 'save_promo') {
+    const title = str(f, 'title');
+    if (!title) done(back, 'Judul promo wajib diisi.');
+    const badge = str(f, 'badge') || 'PROMO SPESIAL';
+    const discountLabel = str(f, 'discount_label') || 'Penawaran Terbatas';
+    const promoCode = str(f, 'promo_code').toUpperCase();
+    const validUntil = str(f, 'valid_until');
+    const subtitle = str(f, 'subtitle');
+    const description = str(f, 'description');
+    const ctaLabel = str(f, 'cta_label') || 'Klaim Promo via WA';
+    const waMessage =
+      str(f, 'wa_message') ||
+      `Halo Admin HIFARA, saya ingin menanyakan promo *${title}*. Mohon informasinya.`;
+    const terms = str(f, 'terms')
+      .split('\n')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    const active = str(f, 'active') !== 'false';
+    const showInHero = str(f, 'show_in_hero') === 'true';
+
+    let imageUrl = str(f, 'existing_image_url') || '/images/promo/promo-vip-campaign.jpg';
+    const bannerFile = f.get('banner_file');
+    if (bannerFile instanceof File && bannerFile.size > 0) {
+      const uploaded = await uploadMediaFile(s, bannerFile, back);
+      if (uploaded) imageUrl = uploaded;
+    }
+
+    const promoId = str(f, 'promo_id');
+    const existingSlug = str(f, 'promo_slug');
+    const body = serializePromoBody({
+      badge,
+      discountLabel,
+      subtitle,
+      description,
+      promoCode,
+      validUntil,
+      ctaLabel,
+      waMessage,
+      terms,
+      showInHero,
+      sortOrder: showInHero ? 1 : 10,
+    });
+
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(promoId);
+    if (isUuid) {
+      ({ error } = await s
+        .from('content')
+        .update({ title, image_url: imageUrl, body, published: active })
+        .eq('id', promoId));
+    } else if (existingSlug && existingSlug.startsWith('promo-')) {
+      ({ error } = await s
+        .from('content')
+        .upsert(
+          { slug: existingSlug, title, image_url: imageUrl, body, published: active },
+          { onConflict: 'slug' }
+        ));
+    } else {
+      const slugBase = title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 32);
+      const slug = `promo-${slugBase || 'campaign'}-${randomUUID().slice(0, 6)}`;
+      ({ error } = await s.from('content').insert({
+        slug,
+        title,
+        image_url: imageUrl,
+        body,
+        published: active,
+      }));
+    }
+    check(error, back);
+    revalidatePath('/');
+    revalidatePath('/promo');
+    done(back, promoId ? 'Campaign promo berhasil diperbarui.' : 'Campaign promo baru berhasil ditambahkan.');
+  } else if (mode === 'toggle_promo_hero') {
+    const promoId = str(f, 'promo_id');
+    const promoSlug = str(f, 'promo_slug');
+    const nextHero = str(f, 'next_hero') === 'true';
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(promoId);
+    const { data: row } = isUuid
+      ? await s.from('content').select('*').eq('id', promoId).maybeSingle()
+      : await s.from('content').select('*').eq('slug', promoSlug).maybeSingle();
+    if (!row) done(back, 'Data promo tidak ditemukan.');
+    const parsed = parsePromoRow(row);
+    const body = serializePromoBody({
+      ...parsed,
+      showInHero: nextHero,
+    });
+    const nextPublished = nextHero ? true : parsed.active;
+    ({ error } = await s
+      .from('content')
+      .update({ body, published: nextPublished })
+      .eq('id', row.id));
+    check(error, back);
+    revalidatePath('/');
+    revalidatePath('/promo');
+    done(
+      back,
+      nextHero
+        ? `Promo "${parsed.title}" dipasang sebagai Banner Utama Hero Beranda.`
+        : `Promo "${parsed.title}" dicopot dari Hero Utama (tetap tersedia di /promo).`
+    );
+  } else if (mode === 'toggle_promo_active') {
+    const promoId = str(f, 'promo_id');
+    const promoSlug = str(f, 'promo_slug');
+    const nextActive = str(f, 'next_active') === 'true';
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(promoId);
+    ({ error } = isUuid
+      ? await s.from('content').update({ published: nextActive }).eq('id', promoId)
+      : await s.from('content').update({ published: nextActive }).eq('slug', promoSlug));
+    check(error, back);
+    revalidatePath('/');
+    revalidatePath('/promo');
+    done(back, nextActive ? 'Promo diaktifkan dan tampil di /promo.' : 'Promo dinonaktifkan (Draf).');
+  } else if (mode === 'delete_promo') {
+    const promoId = str(f, 'promo_id');
+    const promoSlug = str(f, 'promo_slug');
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(promoId);
+    ({ error } = isUuid
+      ? await s.from('content').delete().eq('id', promoId)
+      : await s.from('content').delete().eq('slug', promoSlug));
+    check(error, back);
+    revalidatePath('/');
+    revalidatePath('/promo');
+    done(back, 'Campaign promo berhasil dihapus.');
   } else if (mode === 'media') {
     const url = await uploadMediaFile(s, f.get('file'), back);
     if (url) done(back, 'Media berhasil diunggah: ' + url);

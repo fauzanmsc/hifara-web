@@ -116,7 +116,7 @@ function resolveVehicleThumb(
     return '/images/innova-reborn-zenix.jpg';
   }
   if (clean.includes('mercedes') || clean.includes('marcedes') || clean.includes('benz') || clean.includes('mercy')) {
-    return '/images/mercedes-benz-vip.jpg';
+    return '/images/mercedes-benz-sclass.jpg';
   }
   return '/images/alphard-executive.jpg';
 }

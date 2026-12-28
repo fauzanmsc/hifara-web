@@ -10,6 +10,7 @@ import TestimonialCarousel from "../components/TestimonialCarousel";
 import TripPlannerDock from "../components/TripPlannerDock";
 import UnitBookingClient, { type PublicAddonOption } from "../components/UnitBookingClient";
 import FleetCatalog from "../components/FleetCatalog";
+import ExclusivePackageCard from "../components/ExclusivePackageCard";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import FaqAccordion from "../components/FaqAccordion";
 import GalleryGrid from "../components/GalleryGrid";
@@ -19,6 +20,11 @@ import { configured, db, identity, rupiah, waktu } from "../../lib/db";
 import { buildPriceInquiryUrl, resolveAdminWa } from "../../lib/whatsapp";
 import { buildFaqJsonLd, buildLocalBusinessJsonLd } from "../../lib/structured-data";
 import { showcaseAddons, showcaseGallery } from "../../lib/showcase";
+import {
+  extractPromosFromContent,
+  formatPromoValidDate,
+} from "../../lib/promos";
+import { ensureInitialPromosSeeded, syncOfficialMercedesVisual } from "../../lib/ops-store";
 import { customerAction } from "../actions";
 import {
   BookingForm,
@@ -123,7 +129,8 @@ export async function PublicLayout({
               <Link href="/armada/alphard-vellfire">Alphard / Vellfire</Link>
               <Link href="/armada/hiace-premio">Hiace Premio</Link>
               <Link href="/paket-rental">Layanan Perjalanan</Link>
-              <Link href="/dokumentasi">Dokumentasi Foto &amp; Drone</Link>
+              <Link href="/promo">Promo &amp; Campaign</Link>
+              <Link href="/dokumentasi">Foto, Video, dan Drone</Link>
               <Link href="/perusahaan">Layanan Perusahaan</Link>
             </div>
 
@@ -166,6 +173,7 @@ export async function PublicLayout({
 
 
 export async function Home() {
+  await Promise.all([ensureInitialPromosSeeded(), syncOfficialMercedesVisual()]);
   const [dbFleet, dbPackages, dbAddons, dbContent, s] = await Promise.all([
     list('fleet'),
     publicPackagesList(),
@@ -179,16 +187,7 @@ export async function Home() {
   const itemsTesti = buildTestimonials(dbContent);
   const itemsFaq = buildFaqs(dbContent);
   const itemsPartner = buildPartners(dbContent);
-  const dbGallery = dbContent
-    .filter((x) => x.published && String(x.slug || '').startsWith('galeri-') && x.image_url)
-    .map((x) => ({
-      slug: String(x.slug),
-      title: String(x.title),
-      category: 'Dokumentasi HIFARA',
-      body: String(x.body || ''),
-      image_url: String(x.image_url),
-    }));
-  const galleryPreview = (dbGallery.length ? dbGallery : showcaseGallery).slice(0, 3);
+  const promos = extractPromosFromContent(dbContent);
   const cleanWa = resolveAdminWa(s?.phone);
   const localBusinessJsonLd = buildLocalBusinessJsonLd({
     phone: cleanWa,
@@ -207,21 +206,17 @@ export async function Home() {
           <div>
             <div className="hero-pill">
               <span className="hero-pill-dot" />
-              PT. Hilya Fatiyah Rachmat · Medan, Sumatera Utara
+              PT. Hilya Fatiyah Rachmat · Car Rental &amp; Travel
             </div>
             <h1>
-              {s?.hero_title ? (
-                s.hero_title
-              ) : (
-                <>
-                  Sewa Alphard &amp; Hiace. <span className="gold-text">Nyaman Sampai Tujuan.</span>
-                </>
-              )}
+              Lengkapi Perjalanan Anda{' '}
+              <span className="gold-text">Dengan Fasilitas &amp; Layanan Terbaik Kami</span>
             </h1>
-            <p className="hero-lead">
-              {s?.hero_subtitle ||
-                'Mobil bersih terawat dan supir ramah berpengalaman di Medan. Siap antar ke Bandara Kualanamu, kantor, acara pernikahan, hingga wisata Danau Toba.'}
-            </p>
+            <div className="hero-lead-stack">
+              <p className="hero-lead">
+                Mobil bersih terawat dan driver ramah berpengalaman, Siap mengantar anda dengan aman dan nyaman sampai di Tujuan.
+              </p>
+            </div>
             <div className="actions">
               <Btn href="/armada" kind="gold btn-shine">
                 Lihat Pilihan Mobil
@@ -237,16 +232,19 @@ export async function Home() {
               </div>
               <div className="hero-metric">
                 <strong>12 Jam/Hari</strong>
-                <span>Standar Sewa + Supir</span>
+                <span>Standar Sewa + Driver</span>
               </div>
               <div className="hero-metric">
-                <strong>Medan &amp; Sumut</strong>
-                <span>KNO · Berastagi · Toba</span>
+                <strong>All-Purpose</strong>
+                <span>Tour · Bisnis · Wedding</span>
               </div>
             </div>
+            <p className="hero-metrics-note">
+              Melayani kebutuhan Tour, Mobilitas bisnis, wedding, dan layanan lainnya.
+            </p>
           </div>
 
-          <HeroSlider />
+          <HeroSlider heroPromos={promos} waPhone={cleanWa} />
         </div>
       </section>
 
@@ -273,7 +271,7 @@ export async function Home() {
               <span className="eyebrow">01 / Pilihan Mobil</span>
               <h2>Pilihan Mobil Siap Jalan</h2>
               <p>
-                Lihat foto kabin, tanya harga lewat WhatsApp, atau langsung booking unit yang cocok.
+                Pilih unit armada terbaik sesuai kapasitas penumpang, tanya harga lewat WhatsApp, atau langsung booking unit yang cocok.
               </p>
             </div>
             <Btn href="/armada" kind="light">
@@ -284,7 +282,8 @@ export async function Home() {
         </div>
       </section>
 
-      <section className="section section-dark">
+      <section className="section section-dark section-keunggulan-bg">
+        <div className="section-bg-multiply" aria-hidden="true" />
         <div className="wrap">
           <div className="section-center">
             <span className="eyebrow">02 / Keunggulan Kami</span>
@@ -362,7 +361,7 @@ export async function Home() {
               <span className="eyebrow">03 / Layanan Perjalanan</span>
               <h2>Layanan Eksklusif Sesuai Agenda Anda</h2>
               <p>
-                Dari antar-jemput Bandara Kualanamu, mobil pengantin, hingga dinas kantor dan wisata Danau Toba.
+                Mulai dari Luxury Wedding Car, VIP Antar Jemput Bandara, hingga Paket Wisata Eksklusif untuk berbagai kebutuhan perjalanan Anda.
               </p>
             </div>
             <Btn href="/paket-rental" kind="light">
@@ -370,43 +369,9 @@ export async function Home() {
             </Btn>
           </div>
 
-          <div className="pkg-exclusive-grid">
-            {pkgs.slice(0, 4).map((p, idx) => (
-              <article className="pkg-card pkg-exclusive" key={p.slug}>
-                <div className="pkg-media">
-                  <img src={p.image} alt={p.name} loading="lazy" />
-                  <div className="pkg-media-vignette" aria-hidden="true" />
-                  <span className="pkg-index-tag">0{idx + 1}</span>
-                  <span className="glass-badge badge-gold">{p.badge}</span>
-                </div>
-                <div className="pkg-body">
-                  <span className="pkg-scope-pill">{p.scopeTag}</span>
-                  <h3>{p.name}</h3>
-                  <p>{p.description}</p>
-                  <ul className="pkg-highlights">
-                    {p.features.slice(0, 2).map((feat) => (
-                      <li key={feat}>{feat}</li>
-                    ))}
-                  </ul>
-                  <div className="pkg-exclusive-foot">
-                    <a
-                      href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(p.ctaWaPrompt)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn gold btn-shine pkg-exclusive-cta"
-                    >
-                      <span>{p.ctaLabel}</span>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </a>
-                    <Link href={p.secondaryHref} className="pkg-secondary-link">
-                      {p.secondaryLabel} →
-                    </Link>
-                  </div>
-                </div>
-              </article>
+          <div className="pkg-exclusive-grid is-three-col">
+            {pkgs.slice(0, 3).map((p, idx) => (
+              <ExclusivePackageCard key={p.slug} pkg={p} index={idx} waPhone={cleanWa} />
             ))}
           </div>
         </div>
@@ -416,65 +381,55 @@ export async function Home() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <span className="eyebrow">04 / Dokumentasi Perjalanan</span>
-              <h2>Butuh Foto, Video, atau Drone?</h2>
+              <span className="eyebrow">04 / Layanan Tambahan</span>
+              <h2>Foto, Video, dan Drone dalam 1 Layanan</h2>
               <p>
-                Sekalian abadikan momen liburan atau acara Anda bersama tim foto, video, dan drone kami.
+                Abadikan setiap momen perjalanan, acara bisnis, maupun wedding Anda secara lengkap dalam satu paket dokumentasi terpadu.
               </p>
             </div>
             <Btn href="/dokumentasi" kind="light">
-              Lihat Dokumentasi
+              Detail Dokumentasi
             </Btn>
           </div>
-          <div className="grid-4">
-            {addons.slice(0, 4).map((a) => (
-              <article className="addon-neo-card" key={a.id}>
-                <div className="addon-neo-media">
-                  <img src={a.image} alt={a.name} loading="lazy" />
-                  <span className="glass-badge badge-gold">{a.category}</span>
+          {addons.slice(0, 1).map((a) => (
+            <article className="addon-single-showcase" key={a.id}>
+              <div className="addon-single-media">
+                <img src={a.image} alt={a.name} loading="lazy" />
+                <span className="glass-badge badge-gold">{a.category}</span>
+              </div>
+              <div className="addon-single-body">
+                <span className="addon-avail-pill">1 Layanan Terpadu · Foto + Video + Drone</span>
+                <h3>{a.name}</h3>
+                <p>{a.description}</p>
+                <ul className="check-list addon-single-list">
+                  {a.deliverables.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+                <div className="addon-single-actions">
+                  <a
+                    href={buildPriceInquiryUrl(cleanWa, a.name)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn wa-price-btn"
+                  >
+                    <WhatsAppIcon size={16} />
+                    <span>Konsultasi &amp; Info Harga</span>
+                  </a>
+                  <Btn href="/booking" kind="gold btn-shine">
+                    Booking Unit + Dokumentasi
+                  </Btn>
                 </div>
-                <div className="addon-neo-body">
-                  <h3>{a.name}</h3>
-                  <p>{a.description}</p>
-                  <div className="addon-neo-foot">
-                    <span className="addon-avail-pill">Tersedia sesuai kebutuhan</span>
-                    <a
-                      href={buildPriceInquiryUrl(cleanWa, a.name)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn wa-price-btn btn-sm"
-                    >
-                      <WhatsAppIcon size={14} />
-                      <span>Info Harga</span>
-                    </a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
       <section className="section section-warm">
         <div className="wrap">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">05 / Galeri Asli</span>
-              <h2>Intip Kondisi Kabin Kami</h2>
-              <p>Klik foto untuk melihat tampilan penuh interior dan eksterior mobil.</p>
-            </div>
-            <Btn href="/galeri" kind="light">
-              Buka Galeri
-            </Btn>
-          </div>
-          <GalleryGrid items={galleryPreview} />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap">
           <div className="section-center">
-            <span className="eyebrow">06 / Cara Pesan</span>
+            <span className="eyebrow">05 / Cara Pesan</span>
             <h2>Pesan Mudah, Cukup 4 Langkah</h2>
             <p>Pilih mobil, isi rute dan tanggal, lalu tim admin kami langsung konfirmasi lewat WhatsApp.</p>
           </div>
@@ -567,7 +522,7 @@ export async function Home() {
       <section id="testimoni" className="section section-dark">
         <div className="wrap">
           <div className="section-center">
-            <span className="eyebrow">07 / Testimoni</span>
+            <span className="eyebrow">06 / Testimoni</span>
             <h2>Kata Mereka yang Sudah Jalan Bareng HIFARA</h2>
             <p>Cerita nyata dari keluarga, perusahaan, dan tamu yang menggunakan layanan kami di Sumut.</p>
           </div>
@@ -578,7 +533,7 @@ export async function Home() {
       <section className="section section-warm">
         <div className="wrap faq-layout">
           <div className="faq-intro">
-            <span className="eyebrow">08 / Tanya Jawab</span>
+            <span className="eyebrow">07 / Tanya Jawab</span>
             <h2>Yang Sering Ditanyakan</h2>
             <p>
               Info singkat seputar durasi sewa 12 jam, jemput Bandara Kualanamu, rute luar kota, dan dokumentasi.
@@ -614,7 +569,7 @@ export async function Home() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <span className="eyebrow">09 / Lokasi Kami</span>
+              <span className="eyebrow">08 / Lokasi Kami</span>
               <h2>Kantor &amp; Garasi Medan</h2>
               <p>Melayani Medan Kota, Bandara Kualanamu (KNO), Berastagi &amp; Danau Toba.</p>
             </div>
@@ -633,7 +588,7 @@ export async function Home() {
           <div className="cta-banner cta-concierge">
             <div className="cta-concierge-copy">
               <span className="cta-live-pill">
-                <span className="wa-status-pulse" /> Admin HIFARA Medan · Online 24/7
+                <span className="wa-status-pulse" /> Admin HIFARA · Online 24/7
               </span>
               <h2>Mau Jalan ke Mana Hari Ini?</h2>
               <p>
@@ -952,6 +907,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       </>
     );
   } else if (p === 'armada') {
+    await syncOfficialMercedesVisual();
     const [dbFleet, s] = await Promise.all([list('fleet'), settings()]);
     const vehicles = buildCatalogVehicles(dbFleet.filter((x) => x.active));
     const cleanWa = resolveAdminWa(s?.phone);
@@ -997,7 +953,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 <div className="spec-grid-4">
                   <div className="spec-box">
                     <small>Kapasitas</small>
-                    <strong>{vehicle.capacity} Penumpang</strong>
+                    <strong>{vehicle.capacityLabel || `${vehicle.capacity} Penumpang`}</strong>
                   </div>
                   <div className="spec-box">
                     <small>Bagasi</small>
@@ -1128,47 +1084,161 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         <PageHero
           eyebrow="Layanan Perjalanan HIFARA"
           title={id ? filtered[0].name : 'Layanan Eksklusif Sesuai Agenda Anda'}
-          desc="Setiap perjalanan disiapkan khusus dengan unit bersih dan supir berpengalaman. Hubungi tim admin kami untuk penawaran sesuai rute Anda."
+          desc="Setiap perjalanan disiapkan khusus dengan armada bersih terawat dan driver profesional. Konsultasikan kebutuhan perjalanan Anda bersama tim kami."
         />
         <section className="section">
-          <div className="wrap pkg-exclusive-grid">
+          <div className="wrap pkg-exclusive-grid is-three-col">
             {filtered.map((pkg, idx) => (
-              <article className="pkg-card pkg-exclusive" key={pkg.slug}>
-                <div className="pkg-media">
-                  <img src={pkg.image} alt={pkg.name} />
-                  <div className="pkg-media-vignette" aria-hidden="true" />
-                  <span className="pkg-index-tag">0{idx + 1}</span>
-                  <span className="glass-badge badge-gold">{pkg.badge}</span>
-                </div>
-                <div className="pkg-body">
-                  <span className="pkg-scope-pill">{pkg.scopeTag}</span>
-                  <h3>{pkg.name}</h3>
-                  <p>{pkg.description}</p>
-                  <ul className="check-list" style={{ marginBottom: 16 }}>
-                    {pkg.features.map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                  <div className="pkg-exclusive-foot">
-                    <a
-                      href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(pkg.ctaWaPrompt)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn gold btn-shine pkg-exclusive-cta"
-                    >
-                      <span>{pkg.ctaLabel}</span>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </a>
-                    <Link href={pkg.secondaryHref} className="pkg-secondary-link">
-                      {pkg.secondaryLabel} →
-                    </Link>
-                  </div>
-                </div>
-              </article>
+              <ExclusivePackageCard
+                key={pkg.slug}
+                pkg={pkg}
+                index={idx}
+                waPhone={cleanWa}
+                fullFeatures
+              />
             ))}
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'promo') {
+    await ensureInitialPromosSeeded();
+    const [dbContent, s] = await Promise.all([list('content'), settings()]);
+    const cleanWa = resolveAdminWa(s?.phone);
+    const activePromos = extractPromosFromContent(dbContent).filter((item) => item.active);
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Campaign & Penawaran Spesial"
+          title="Promo Eksklusif HIFARA"
+          desc="Temukan berbagai penawaran spesial perjalanan VIP, Luxury Wedding Car, hingga Paket Wisata Eksklusif yang sedang berlaku."
+          bgImage={activePromos[0]?.imageUrl || '/images/promo/promo-vip-campaign.jpg'}
+          actions={
+            <>
+              <Btn href="/armada" kind="gold btn-shine">
+                Lihat Pilihan Armada
+              </Btn>
+              <a
+                href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
+                  'Halo Admin HIFARA, saya ingin menanyakan promo aktif yang tersedia saat ini.'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn wa-price-btn"
+              >
+                <WhatsAppIcon size={15} />
+                <span>Tanya Promo via WA</span>
+              </a>
+            </>
+          }
+        />
+        <section className="section">
+          <div className="wrap">
+            {activePromos.length > 0 ? (
+              <div className="promo-page-list">
+                {activePromos.map((pr) => {
+                  const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(pr.waMessage)}`;
+                  return (
+                    <article
+                      key={pr.id || pr.slug}
+                      id={pr.slug}
+                      className={`promo-public-card ${pr.showInHero ? 'is-featured-hero' : ''}`}
+                    >
+                      <div className="promo-public-media is-viet-media">
+                        <div className="viet-sunburst" aria-hidden="true" />
+                        <div className="viet-halftone" aria-hidden="true" />
+                        <span className="viet-sparkle sp-1" aria-hidden="true">✦</span>
+                        <span className="viet-sparkle sp-2" aria-hidden="true">★</span>
+                        <div className="viet-public-photo-frame">
+                          <img src={pr.imageUrl} alt={pr.title} loading="lazy" />
+                        </div>
+                        <div className="promo-public-badges">
+                          <span className="viet-ribbon-tag">
+                            <span className="hero-promo-live-dot" aria-hidden="true" />
+                            {pr.badge || 'PROMO TERSEDIA'}
+                          </span>
+                          {pr.showInHero && (
+                            <span className="promo-highlight-chip">★ Highlight Utama</span>
+                          )}
+                        </div>
+                        <div className="promo-card-3d-badge">
+                          <span className="promo-3d-shine" aria-hidden="true" />
+                          <span className="promo-3d-kicker">✦ HOT DEAL</span>
+                          <strong className="promo-3d-value">
+                            {pr.discountLabel || 'Penawaran Spesial'}
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="promo-public-body">
+                        <div className="promo-public-meta">
+                          {pr.promoCode && (
+                            <span className="promo-code-box">
+                              <span>Kode Promo:</span>
+                              <strong>{pr.promoCode}</strong>
+                              <CopyTextButton value={pr.promoCode} label="Salin" className="btn light btn-xs" />
+                            </span>
+                          )}
+                          <span className="promo-valid-chip">
+                            Berlaku s/d {formatPromoValidDate(pr.validUntil)}
+                          </span>
+                        </div>
+
+                        <h2>{pr.title}</h2>
+                        <p className="promo-public-sub">{pr.subtitle}</p>
+                        {pr.description && <p className="promo-public-desc">{pr.description}</p>}
+
+                        {pr.terms.length > 0 && (
+                          <div className="promo-terms-box">
+                            <small>Syarat &amp; Ketentuan</small>
+                            <ul className="check-list">
+                              {pr.terms.map((t) => (
+                                <li key={t}>{t}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        <div className="promo-public-actions">
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn gold btn-shine"
+                          >
+                            <WhatsAppIcon size={16} />
+                            <span>{pr.ctaLabel || 'Klaim Promo via WA'}</span>
+                          </a>
+                          <Btn href="/booking" kind="light">
+                            Booking Unit Sekarang
+                          </Btn>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="card" style={{ textAlign: 'center', padding: '44px 24px' }}>
+                <span className="eyebrow">Informasi Promo</span>
+                <h3>Belum Ada Campaign Promo Aktif Saat Ini</h3>
+                <p style={{ maxWidth: 520, margin: '8px auto 20px' }}>
+                  Hubungi admin HIFARA untuk mendapatkan penawaran tarif terbaik sesuai rute, durasi, dan armada pilihan Anda.
+                </p>
+                <a
+                  href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
+                    'Halo Admin HIFARA, saya ingin menanyakan tarif terbaik untuk sewa armada.'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn gold btn-shine"
+                >
+                  <WhatsAppIcon size={16} />
+                  <span>Konsultasi via WhatsApp</span>
+                </a>
+              </div>
+            )}
           </div>
         </section>
       </>
@@ -1182,37 +1252,38 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       <>
         <PageHero
           eyebrow="Layanan Tambahan"
-          title="Dokumentasi Perjalanan Sinematik"
-          desc="Lengkapi perjalanan Anda dengan layanan tambahan seperti fotografi, videografi sinematik, dan aerial drone 4K sesuai kebutuhan."
+          title="Foto, Video, dan Drone"
+          desc="Satu layanan dokumentasi profesional lengkap untuk mengabadikan perjalanan wisata, mobilitas bisnis, hingga acara wedding Anda."
         />
         <section className="section">
-          <div className="wrap grid-4 docs-services-grid">
-            {addons.map((a) => (
-              <article className="pkg-card" key={a.id}>
-                <div className="pkg-media">
+          <div className="wrap">
+            {addons.slice(0, 1).map((a) => (
+              <article className="addon-single-showcase" key={a.id}>
+                <div className="addon-single-media">
                   <img src={a.image} alt={a.name} />
                   <span className="glass-badge badge-gold">{a.category}</span>
                 </div>
-                <div className="pkg-body">
+                <div className="addon-single-body">
+                  <span className="addon-avail-pill">1 Layanan Langsung · All-In Dokumentasi</span>
                   <h3>{a.name}</h3>
                   <p>{a.description}</p>
-                  <ul className="check-list" style={{ marginBottom: 16 }}>
+                  <ul className="check-list addon-single-list">
                     {a.deliverables.map((d) => (
                       <li key={d}>{d}</li>
                     ))}
                   </ul>
-                  <div className="pkg-cta-row" style={{ marginTop: 'auto' }}>
+                  <div className="addon-single-actions">
                     <a
                       href={buildPriceInquiryUrl(cleanWa, a.name)}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn wa-price-btn pkg-cta-primary"
+                      className="btn wa-price-btn"
                     >
-                      <WhatsAppIcon size={15} />
-                      <span>Chat Info Harga</span>
+                      <WhatsAppIcon size={16} />
+                      <span>Konsultasi &amp; Info Harga</span>
                     </a>
-                    <Btn href="/booking" kind="gold btn-shine pkg-cta-secondary">
-                      Booking Unit
+                    <Btn href="/booking" kind="gold btn-shine">
+                      Booking Unit + Dokumentasi
                     </Btn>
                   </div>
                 </div>

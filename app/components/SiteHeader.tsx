@@ -6,16 +6,16 @@ import { useEffect, useState } from 'react';
 type NavEntry = {
   href: string;
   label: string;
-  icon: 'home' | 'car' | 'package' | 'camera' | 'briefcase' | 'gallery' | 'info' | 'phone' | 'faq';
+  icon: 'home' | 'car' | 'package' | 'promo' | 'camera' | 'briefcase' | 'gallery' | 'info' | 'phone' | 'faq';
 };
 
 const navEntries: NavEntry[] = [
   { href: '/', label: 'Beranda', icon: 'home' },
   { href: '/armada', label: 'Armada', icon: 'car' },
   { href: '/paket-rental', label: 'Paket', icon: 'package' },
+  { href: '/promo', label: 'Promo', icon: 'promo' },
   { href: '/dokumentasi', label: 'Layanan', icon: 'camera' },
   { href: '/perusahaan', label: 'Korporat', icon: 'briefcase' },
-  { href: '/galeri', label: 'Galeri', icon: 'gallery' },
   { href: '/tentang-kami', label: 'Tentang', icon: 'info' },
   { href: '/kontak', label: 'Kontak', icon: 'phone' },
 ];
@@ -46,6 +46,13 @@ function NavTileIcon({ name }: { name: NavEntry['icon'] }) {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
           <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" />
+        </svg>
+      );
+    case 'promo':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" />
+          <line x1="7" y1="7" x2="7.01" y2="7" />
         </svg>
       );
     case 'camera':

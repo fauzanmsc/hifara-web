@@ -374,12 +374,18 @@ export function buildCatalogVehicles(dbFleet: Row[]): CatalogVehicle[] {
   const official: CatalogVehicle[] = showcaseVehicles.map((sv) => {
     const matchedDb = dbByCanonical.get(sv.slug);
     if (!matchedDb) return { ...sv, id: sv.slug, isFromDb: false };
+    const isInteriorUrl = (url: string) => /interior|kabin/i.test(url);
+    const rawDbImg = String(matchedDb.image_url || '');
+    const isStaleMercedes = sv.slug === 'mercedes-benz' && rawDbImg.includes('mercedes-benz-vip');
     const customImg =
-      matchedDb.image_url &&
-      !String(matchedDb.image_url).includes('alphard-pearl') &&
-      !String(matchedDb.image_url).includes('hiace-executive')
-        ? String(matchedDb.image_url)
+      rawDbImg &&
+      !isInteriorUrl(rawDbImg) &&
+      !isStaleMercedes &&
+      !rawDbImg.includes('alphard-pearl') &&
+      !rawDbImg.includes('hiace-executive')
+        ? rawDbImg
         : sv.image;
+    const exteriorGallery = sv.gallery.filter((g) => !isInteriorUrl(g.src));
     return {
       ...sv,
       id: String(matchedDb.id || sv.slug),
@@ -387,8 +393,8 @@ export function buildCatalogVehicles(dbFleet: Row[]): CatalogVehicle[] {
       image: customImg,
       gallery:
         customImg !== sv.image
-          ? [{ src: customImg, caption: sv.name }, ...sv.gallery.slice(1)]
-          : sv.gallery,
+          ? [{ src: customImg, caption: sv.name }, ...exteriorGallery.slice(1)]
+          : exteriorGallery,
       isFromDb: true,
     };
   });
@@ -401,83 +407,43 @@ export function buildCatalogVehicles(dbFleet: Row[]): CatalogVehicle[] {
 }
 
 export function buildPackages(dbPackages: Row[]) {
-  if (!dbPackages.length) return showcasePackages.map((p) => ({ ...p, dbId: undefined as string | undefined }));
-  const imgs = [
-    '/images/chauffeur-corporate.jpg',
-    '/images/hero-alphard.jpg',
-    '/images/alphard-pearl.jpg',
-    '/images/hiace-premio-vip.jpg',
-  ];
-  const matchFallback = (p: Row, i: number) => {
-    const exact = showcasePackages.find((s) => s.slug === p.slug);
-    if (exact) return exact;
-    const hay = `${p.slug || ''} ${p.name || ''} ${p.description || ''}`.toLowerCase();
-    if (hay.includes('bandara') || hay.includes('airport') || hay.includes('kno') || hay.includes('kualanamu')) {
-      return showcasePackages[1];
-    }
-    if (hay.includes('wedding') || hay.includes('pengantin') || hay.includes('nikah')) {
-      return showcasePackages[2];
-    }
-    if (hay.includes('toba') || hay.includes('wisata') || hay.includes('dinas') || hay.includes('korporat') || hay.includes('overland')) {
-      return showcasePackages[3];
-    }
-    return showcasePackages[i % showcasePackages.length];
-  };
-  const mapped = dbPackages.map((p, i) => {
-    const fallback = matchFallback(p, i);
+  // Always present the 3 canonical exclusive services cleanly without regional lock
+  return showcasePackages.map((sp) => {
+    const matchedDb = dbPackages.find((p) => {
+      const hay = `${p.slug || ''} ${p.name || ''}`.toLowerCase();
+      if (sp.slug === 'luxury-wedding-car') {
+        return hay.includes('wedding') || hay.includes('pengantin') || hay.includes('nikah');
+      }
+      if (sp.slug === 'vip-antar-jemput-bandara') {
+        return hay.includes('bandara') || hay.includes('airport') || hay.includes('kno');
+      }
+      return hay.includes('wisata') || hay.includes('tour') || hay.includes('toba') || hay.includes('overland');
+    });
     return {
-      slug: String(p.slug),
-      name: String(p.name),
-      badge: p.quote_only ? 'Layanan Khusus' : fallback.badge,
-      scopeTag: fallback.scopeTag,
-      duration: fallback.duration,
-      quote_only: !!p.quote_only,
-      description: p.description || fallback.description,
-      features: fallback.features,
-      image: imgs[i % imgs.length],
-      ctaLabel: fallback.ctaLabel,
-      ctaWaPrompt: fallback.ctaWaPrompt,
-      secondaryLabel: fallback.secondaryLabel,
-      secondaryHref: fallback.secondaryHref,
-      dbId: String(p.id),
+      ...sp,
+      dbId: matchedDb ? String(matchedDb.id) : undefined,
     };
   });
-  const used = new Set(mapped.map((m) => m.slug));
-  const extra = showcasePackages
-    .filter((s) => !used.has(s.slug) && mapped.length < 4)
-    .slice(0, Math.max(0, 4 - mapped.length))
-    .map((s) => ({ ...s, dbId: undefined as string | undefined }));
-  return [...mapped, ...extra];
 }
 
 export function buildAddons(dbAddons: Row[]) {
-  if (!dbAddons.length) return showcaseAddons;
-  return dbAddons.map((a, i) => {
-    const hay = `${a.name || ''} ${a.description || ''}`.toLowerCase();
-    let fallback = showcaseAddons[i % showcaseAddons.length];
-    if (hay.includes('all') || hay.includes('lengkap') || hay.includes('bundl')) {
-      fallback = showcaseAddons[3];
-    } else if (hay.includes('drone') || hay.includes('aerial')) {
-      fallback = showcaseAddons[2];
-    } else if (
-      hay.includes('video') ||
-      hay.includes('reel') ||
-      hay.includes('sinematik') ||
-      hay.includes('cinematik')
-    ) {
-      fallback = showcaseAddons[1];
-    } else if (hay.includes('foto') || hay.includes('photo')) {
-      fallback = showcaseAddons[0];
-    }
-    return {
-      id: String(a.id),
-      name: String(a.name),
-      category: fallback.category,
-      description: a.description || fallback.description,
-      deliverables: fallback.deliverables,
-      image: a.image_url || fallback.image,
-    };
-  });
+  const unified = showcaseAddons[0];
+  if (!dbAddons.length) return [unified];
+  const matched =
+    dbAddons.find((a) => {
+      const hay = `${a.name || ''} ${a.description || ''}`.toLowerCase();
+      return (hay.includes('foto') && hay.includes('video') && hay.includes('drone')) || hay.includes('all');
+    }) || dbAddons[0];
+  return [
+    {
+      id: String(matched.id || unified.id),
+      name: unified.name,
+      category: unified.category,
+      description: unified.description,
+      deliverables: unified.deliverables,
+      image: matched.image_url || unified.image,
+    },
+  ];
 }
 
 export function buildTestimonials(dbContent: Row[]): TestimonialItem[] {
@@ -1048,6 +1014,13 @@ export const PAGE_META: Record<
     desc: 'Konsultasikan jadwal dan rute perjalanan atau pilih Toyota Alphard & Hiace Premio VIP via WhatsApp.',
     tag: 'RESERVASI',
     img: 'hiace',
+  },
+  promo: {
+    title: 'Promo & Campaign Spesial',
+    ogTitle: 'Promo Eksklusif HIFARA',
+    desc: 'Temukan promo spesial sewa Alphard, Hiace Premio, Mercedes-Benz, Luxury Wedding Car, dan paket wisata eksklusif HIFARA.',
+    tag: 'PROMO SPESIAL',
+    img: 'hero',
   },
   booking: {
     title: 'Booking Unit Armada',

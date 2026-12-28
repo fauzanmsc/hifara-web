@@ -6,6 +6,7 @@ export type VehicleSpec = {
   categoryLabel: string;
   badge: string;
   capacity: number;
+  capacityLabel?: string;
   luggage: string;
   transmission: string;
   fuel: string;
@@ -30,6 +31,7 @@ export type ShowcasePackage = {
   description: string;
   features: string[];
   image: string;
+  slides?: { src: string; label?: string }[];
   ctaLabel: string;
   ctaWaPrompt: string;
   secondaryLabel: string;
@@ -78,36 +80,36 @@ export const showcaseVehicles: VehicleSpec[] = [
   {
     slug: 'hiace-premio',
     name: 'Hiace Premio',
-    subtitle: 'VIP Van & Touring Rombongan + Supir Profesional · Medan & Sumut',
+    subtitle: 'VIP Van & Touring Rombongan · Pilihan 9 Seat & 14 Seat + Driver Profesional',
     category: 'vip-van',
     categoryLabel: 'VIP Van',
     badge: 'Best Seller',
-    capacity: 12,
+    capacity: 14,
+    capacityLabel: '9 & 14 Seat',
     luggage: '8–10 Koper Besar',
     transmission: 'Manual 6-Speed Smooth',
     fuel: 'Diesel Euro 4',
     year: '2025 / 2026',
     image: '/images/hiace-premio-vip.jpg',
     gallery: [
-      { src: '/images/hiace-premio-vip.jpg', caption: 'Eksterior Toyota Hiace Premio Luxury' },
-      { src: '/images/hiace-interior.jpg', caption: 'Kabin Luas Captain Seat & Wood Flooring' },
-      { src: '/images/hiace-executive.jpg', caption: 'Siap Perjalanan Medan, Berastagi & Danau Toba' },
+      { src: '/images/hiace-premio-vip.jpg', caption: 'Tampak Luar Toyota Hiace Premio VIP' },
+      { src: '/images/hiace-executive.jpg', caption: 'Tampak Depan Samping Hiace Premio 9 & 14 Seat' },
     ],
     shortDesc:
-      'Toyota Hiace Premio dengan kabin semi-bonnet lega dan nyaman (tersedia konfigurasi VIP 9 Seat hingga Executive 12 Seat) untuk rombongan eksekutif dan wisata Danau Toba.',
+      'Toyota Hiace Premio dengan pilihan konfigurasi 9 Seat VIP dan 14 Seat yang lega, senyap, dan nyaman untuk rombongan bisnis, keluarga, maupun perjalanan wisata.',
     description:
-      'Toyota Hiace Premio adalah pilihan utama HIFARA untuk rombongan perusahaan, kunjungan dinas, family vacation, hingga wisata Danau Toba & Berastagi. Kabin semi-bonnet senyap, ruang kaki lega, AC ducting merata, serta hiburan multimedia membuat perjalanan jarak jauh terasa santai.',
+      'Toyota Hiace Premio adalah pilihan utama HIFARA dengan opsi 9 Seat VIP (Captain Seat) maupun 14 Seat Executive untuk rombongan perusahaan, kunjungan dinas, family vacation, hingga perjalanan wisata multi-hari. Desain semi-bonnet senyap, AC ducting merata, serta suspensi empuk membuat perjalanan jarak jauh tetap rileks.',
     highlights: [
-      'Tersedia Pilihan Kabin Luxury VIP & Executive 12 Seat',
+      'Tersedia Pilihan Konfigurasi 9 Seat VIP & 14 Seat',
       'Desain Semi-Bonnet Lebih Senyap & Stabil di Perjalanan Jauh',
       'AC Individual Ducting Merata & Port Charger USB',
       'Hiburan Audio Multimedia & Smart TV Kabin',
-      'Bagasi Luas untuk Koper Rombongan & Peralatan Golf',
-      'Suspensi Nyaman untuk Rute Kota & Pegunungan Sumut',
+      'Bagasi Luas untuk Koper Rombongan & Peralatan Acara',
+      'Suspensi Nyaman untuk Perjalanan Dalam Kota maupun Luar Kota',
     ],
     included: [
       'Durasi sewa standar 12 jam per hari',
-      'Supir senior berpengalaman rute Medan, Kualanamu, Berastagi & Danau Toba',
+      'Driver senior berpengalaman & ramah',
       'Unit terawat bengkel resmi, bersih & steril sebelum keberangkatan',
       'Air mineral & perlengkapan kenyamanan kabin',
       'Dukungan operasional siaga dari tim HIFARA',
@@ -115,15 +117,15 @@ export const showcaseVehicles: VehicleSpec[] = [
     excluded: [
       'BBM sesuai pemakaian perjalanan',
       'Biaya tol, parkir, dan retribusi area/wisata',
-      'Biaya penyeberangan kapal/ferry (mis. Samosir)',
+      'Biaya penyeberangan kapal/ferry bila melintasi perairan',
       'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
-    idealFor: ['Wisata Danau Toba & Berastagi', 'Rombongan Korporat', 'Family Vacation', 'Event & Gathering'],
+    idealFor: ['Paket Wisata Eksklusif', 'Rombongan Korporat', 'Family Vacation', 'Event & Gathering'],
   },
   {
     slug: 'alphard-vellfire',
     name: 'Alphard / Vellfire',
-    subtitle: 'Flagship Luxury MPV + Supir Profesional · VVIP & Wedding',
+    subtitle: 'Flagship Luxury MPV + Driver Profesional · VVIP & Wedding',
     category: 'luxury-mpv',
     categoryLabel: 'Luxury MPV',
     badge: 'Flagship VIP',
@@ -134,14 +136,14 @@ export const showcaseVehicles: VehicleSpec[] = [
     year: '2025 / 2026',
     image: '/images/alphard-executive.jpg',
     gallery: [
-      { src: '/images/alphard-executive.jpg', caption: 'Eksterior Black Obsidian Executive' },
-      { src: '/images/alphard-interior.jpg', caption: 'Kabin Captain Seat Ottoman & Ambient Gold' },
-      { src: '/images/alphard-pearl.jpg', caption: 'Tersedia Varian Pearl White untuk Wedding & VIP' },
+      { src: '/images/alphard-executive.jpg', caption: 'Tampak Depan Samping Alphard / Vellfire Black Obsidian' },
+      { src: '/images/alphard-pearl.jpg', caption: 'Tampak Depan Samping Alphard Pearl White' },
+      { src: '/images/hero-alphard.jpg', caption: 'Tampak Eksterior Alphard Executive Class' },
     ],
     shortDesc:
       'Toyota Alphard & Vellfire kelas satu dengan kursi Ottoman kulit premium, kabin ultra-senyap, dan privasi penuh untuk tamu VVIP, direksi, serta mobil pengantin.',
     description:
-      'Toyota Alphard / Vellfire adalah armada flagship HIFARA untuk direksi, tamu kenegaraan, delegasi korporat, dan pernikahan mewah. Dilengkapi kursi Captain Seat elektrik dengan legrest Ottoman, dual power sliding door, tirai privasi, dan peredaman kabin terbaik untuk rute Medan, Bandara Kualanamu (KNO), hingga luar kota.',
+      'Toyota Alphard / Vellfire adalah armada flagship HIFARA untuk direksi, tamu kenegaraan, delegasi korporat, dan pernikahan mewah. Dilengkapi kursi Captain Seat elektrik dengan legrest Ottoman, dual power sliding door, tirai privasi, dan peredaman kabin terbaik untuk berbagai agenda perjalanan Anda.',
     highlights: [
       'Captain Seat Elektrik dengan Sandaran Kaki Ottoman',
       'Kabin Ultra-Senyap dengan Tirai Privasi Samping & Belakang',
@@ -152,18 +154,18 @@ export const showcaseVehicles: VehicleSpec[] = [
     ],
     included: [
       'Durasi sewa standar 12 jam per hari',
-      'Supir profesional berseragam & berpengalaman tamu VVIP',
+      'Driver profesional berseragam & berpengalaman tamu VVIP',
       'Unit steril, wangi, dan terawat bengkel resmi',
       'Air mineral premium, tisu & payung eksklusif di kabin',
-      'Pemantauan jadwal penerbangan Bandara Kualanamu (KNO)',
+      'Pemantauan jadwal penerbangan untuk layanan antar-jemput bandara',
     ],
     excluded: [
       'BBM sesuai pemakaian perjalanan',
       'Biaya tol, parkir bandara/hotel, dan retribusi area',
-      'Dekorasi bunga wedding (tersedia sebagai layanan tambahan)',
+      'Dekorasi bunga wedding (tersedia sesuai permintaan)',
       'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
-    idealFor: ['Tamu VVIP & Direksi', 'Transfer Kualanamu (KNO)', 'Wedding Car Medan', 'Kunjungan Bisnis'],
+    idealFor: ['Tamu VVIP & Direksi', 'VIP Antar Jemput Bandara', 'Luxury Wedding Car', 'Kunjungan Bisnis'],
   },
   {
     slug: 'innova-reborn-zenix',
@@ -179,25 +181,23 @@ export const showcaseVehicles: VehicleSpec[] = [
     year: '2024 / 2026',
     image: '/images/innova-reborn-zenix.jpg',
     gallery: [
-      { src: '/images/innova-reborn-zenix.jpg', caption: 'Eksterior Toyota Kijang Innova Zenix & Reborn' },
-      { src: '/images/chauffeur-corporate.jpg', caption: 'Layanan Supir Profesional untuk Dinas & Keluarga' },
-      { src: '/images/hero-alphard.jpg', caption: 'Standar Penjemputan Hotel & Bandara Kualanamu' },
+      { src: '/images/innova-reborn-zenix.jpg', caption: 'Tampak Depan Samping Toyota Innova Reborn / Zenix' },
     ],
     shortDesc:
       'Toyota Kijang Innova Reborn & Innova Zenix Hybrid yang tangguh, hemat, dan lapang—pilihan paling fleksibel untuk perjalanan dinas, antar-jemput bandara, hingga wisata keluarga.',
     description:
-      'Innova Reborn / Zenix menghadirkan keseimbangan ideal antara kenyamanan kabin keluarga, ketangguhan mesin untuk rute dalam maupun luar kota Sumatera Utara, dan efisiensi biaya operasional. Sangat cocok untuk kunjungan kerja instansi/korporat, antar-jemput Bandara Kualanamu, hingga perjalanan keluarga.',
+      'Innova Reborn / Zenix menghadirkan keseimbangan ideal antara kenyamanan kabin keluarga, ketangguhan mesin untuk rute dalam maupun luar kota, dan efisiensi biaya operasional. Sangat cocok untuk kunjungan kerja instansi/korporat, antar-jemput bandara, hingga perjalanan keluarga.',
     highlights: [
       'Tersedia Pilihan Innova Zenix Hybrid & Innova Reborn Diesel',
       'Kabin Lapang 7 Penumpang dengan Opsi Captain Seat',
       'AC Double Blower Sejuk Merata & Suspensi Nyaman',
-      'Tangguh untuk Rute Perkotaan Medan hingga Luar Kota Sumut',
+      'Tangguh untuk Rute Perkotaan hingga Perjalanan Luar Kota',
       'Head Unit Multimedia & Port Pengisian Daya',
       'Kabin Bersih, Bebas Asap Rokok & Perawatan Berkala',
     ],
     included: [
       'Durasi sewa standar 12 jam per hari',
-      'Supir profesional, ramah & tepat waktu',
+      'Driver profesional, ramah & tepat waktu',
       'Unit terawat resmi, bersih & siap perjalanan jauh',
       'Air mineral & perlengkapan standar kabin',
       'Koordinasi penjemputan fleksibel 24 jam',
@@ -208,12 +208,12 @@ export const showcaseVehicles: VehicleSpec[] = [
       'Tiket masuk wisata atau penyeberangan',
       'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
-    idealFor: ['Perjalanan Dinas & Instansi', 'Airport Transfer KNO', 'Liburan Keluarga', 'Kunjungan Proyek Sumut'],
+    idealFor: ['Perjalanan Dinas & Instansi', 'Airport Transfer', 'Liburan Keluarga', 'Mobilitas Bisnis'],
   },
   {
     slug: 'mercedes-benz',
     name: 'Mercedes-Benz',
-    subtitle: 'Executive Luxury Sedan · Prestise Tertinggi VVIP & Protokoler',
+    subtitle: 'Executive Luxury Sedan · Prestise Tertinggi VVIP & Wedding',
     category: 'luxury-sedan',
     categoryLabel: 'Luxury Sedan',
     badge: 'Executive Class',
@@ -222,16 +222,14 @@ export const showcaseVehicles: VehicleSpec[] = [
     transmission: 'Automatic 9G-TRONIC',
     fuel: 'Bensin Premium',
     year: '2024 / 2026',
-    image: '/images/mercedes-benz-vip.jpg',
+    image: '/images/mercedes-benz-sclass.jpg',
     gallery: [
-      { src: '/images/mercedes-benz-vip.jpg', caption: 'Eksterior Mercedes-Benz Black Obsidian Executive' },
-      { src: '/images/mercedes-benz-interior.jpg', caption: 'Kabin Kulit Mewah & Kokpit Digital Mercedes-Benz' },
-      { src: '/images/chauffeur-corporate.jpg', caption: 'Standar Chauffeur Formal & Protokoler' },
+      { src: '/images/mercedes-benz-sclass.jpg', caption: 'Tampak Depan Samping Mercedes-Benz S-Class Black Obsidian' },
     ],
     shortDesc:
       'Sedan mewah Mercedes-Benz dengan siluet elegan, interior kulit prestisius, dan kenyamanan berkendara khas Jerman untuk tamu VVIP, pimpinan perusahaan, dan mobil pengantin.',
     description:
-      'Mercedes-Benz Executive Class dari HIFARA dirancang bagi Anda yang mengutamakan prestise, ketenangan kabin, dan kesan berkelas pada setiap kedatangan. Ideal untuk tamu VVIP, acara kenegaraan/protokoler, pertemuan bisnis tingkat tinggi, hingga wedding car eksklusif di Medan.',
+      'Mercedes-Benz Executive Class dari HIFARA dirancang bagi Anda yang mengutamakan prestise, ketenangan kabin, dan kesan berkelas pada setiap kedatangan. Ideal untuk tamu VVIP, acara kenegaraan/protokoler, pertemuan bisnis tingkat tinggi, hingga luxury wedding car eksklusif.',
     highlights: [
       'Eksterior Black Obsidian Elegan dengan Siluet Ikonik Mercedes-Benz',
       'Interior Kulit Mewah dengan Ambient Lighting Multi-Warna',
@@ -253,151 +251,95 @@ export const showcaseVehicles: VehicleSpec[] = [
       'Dekorasi bunga pengantin (tersedia by request)',
       'Akomodasi & makan pengemudi untuk perjalanan menginap luar kota',
     ],
-    idealFor: ['Tamu VVIP & Protokoler', 'Wedding Car Eksklusif', 'CEO & Direksi', 'Acara Kenegaraan & Gala'],
+    idealFor: ['Tamu VVIP & Protokoler', 'Luxury Wedding Car', 'CEO & Direksi', 'Acara Kenegaraan & Gala'],
   },
 ];
 
 export const showcasePackages: ShowcasePackage[] = [
   {
-    slug: 'executive-full-day-chauffeur',
-    name: 'Layanan Harian Dalam Kota',
-    badge: 'Paling Diminati',
-    scopeTag: 'Medan · Binjai · Deli Serdang',
-    duration: 'Dalam Kota Medan',
-    quote_only: false,
-    description:
-      'Mobilitas nyaman untuk rapat lintas lokasi, kunjungan bisnis, hingga agenda keluarga bersama supir rapi dan berpengalaman.',
-    features: [
-      'Pilihan Alphard atau Hiace Premio terbaru',
-      'Supir rapi, ramah & paham rute Medan',
-      'Bebas atur titik jemput dan beberapa tujuan',
-      'Kabin dingin, harum & siap berangkat tepat waktu',
-    ],
-    image: '/images/chauffeur-corporate.jpg',
-    ctaLabel: 'Pesan Layanan Harian',
-    ctaWaPrompt:
-      'Halo Admin HIFARA, saya ingin memesan Layanan Harian Dalam Kota Medan. Mohon info ketersediaan unit dan penawarannya.',
-    secondaryLabel: 'Pilih Armada',
-    secondaryHref: '/armada',
-  },
-  {
-    slug: 'vip-airport-transfer',
-    name: 'Antar-Jemput Bandara Kualanamu',
-    badge: 'Prioritas KNO',
-    scopeTag: 'Bandara Kualanamu (KNO) ⇄ Hotel & Kantor',
-    duration: 'Bandara Kualanamu (KNO)',
-    quote_only: false,
-    description:
-      'Penjemputan langsung di Bandara Kualanamu tanpa antre. Jadwal pesawat dipantau otomatis dan supir sudah siaga sebelum Anda mendarat.',
-    features: [
-      'Pantauan jadwal penerbangan KNO secara langsung',
-      'Bantuan koper & bagasi penuh oleh supir',
-      'Tunggu fleksibel jika jadwal pesawat berubah',
-      'Cocok untuk direksi, tamu VIP & keluarga',
-    ],
-    image: '/images/hero-alphard.jpg',
-    ctaLabel: 'Jadwalkan Jemput KNO',
-    ctaWaPrompt:
-      'Halo Admin HIFARA, saya ingin menjadwalkan Antar-Jemput Bandara Kualanamu (KNO). Mohon info unit Alphard/Hiace yang tersedia.',
-    secondaryLabel: 'Booking Unit',
-    secondaryHref: '/booking',
-  },
-  {
-    slug: 'luxury-wedding-event',
-    name: 'Mobil Pengantin & Acara Spesial',
+    slug: 'luxury-wedding-car',
+    name: 'Luxury Wedding Car',
     badge: 'Edisi Spesial',
-    scopeTag: 'Wedding · Akad · Resepsi Medan',
+    scopeTag: 'Wedding · Akad · Resepsi Eksklusif',
     duration: 'Acara Pernikahan & VIP',
     quote_only: false,
     description:
-      'Tampil elegan di hari bahagia dengan Toyota Alphard bersih mengilap, supir berjas formal, serta opsi Hiace pendamping keluarga.',
+      'Tampil elegan dan berkesan di hari bahagia dengan pilihan Mercedes-Benz atau Alphard / Vellfire berhiasan dekorasi wedding car mewah serta chauffeur berseragam formal.',
     features: [
-      'Pilihan Alphard Hitam Elegan atau Putih Mutiara',
-      'Supir formal siaga mengikuti susunan acara',
-      'Koordinasi langsung bersama tim Wedding Organizer',
-      'Bisa tambah tim foto, video & drone dokumentasi',
+      'Pilihan unit Mercedes-Benz atau Alphard / Vellfire berhiasan wedding',
+      'Chauffeur formal berjas rapi & siaga mengikuti susunan acara',
+      'Koordinasi penuh bersama tim Wedding Organizer & keluarga',
+      'Tersedia opsi paket dokumentasi Foto, Video, dan Drone',
     ],
-    image: '/images/alphard-pearl.jpg',
-    ctaLabel: 'Konsultasi Mobil Pengantin',
+    image: '/images/wedding-mercedes.jpg',
+    slides: [
+      { src: '/images/wedding-mercedes.jpg', label: 'Mercedes-Benz · Wedding Decor' },
+      { src: '/images/wedding-alphard.jpg', label: 'Alphard / Vellfire · Wedding Decor' },
+    ],
+    ctaLabel: 'Konsultasi Lebih Lanjut',
     ctaWaPrompt:
-      'Halo Admin HIFARA, saya ingin konsultasi paket Mobil Pengantin (Wedding Car) Medan. Mohon informasi unit dan jadwal yang tersedia.',
-    secondaryLabel: 'Lihat Alphard',
-    secondaryHref: '/armada/toyota-alphard-25-g-pearl',
+      'Halo Admin HIFARA, saya ingin berkonsultasi mengenai layanan *Luxury Wedding Car* (Mercedes-Benz / Alphard / Vellfire dengan dekorasi wedding). Mohon informasi ketersediaan jadwal dan penawarannya.',
+    secondaryLabel: '',
+    secondaryHref: '',
   },
   {
-    slug: 'corporate-overland-charter',
-    name: 'Wisata Danau Toba & Dinas Luar Kota',
-    badge: 'Layanan Khusus',
-    scopeTag: 'Berastagi · Danau Toba · Samosir · Sumut',
-    duration: 'Luar Kota & Korporat',
+    slug: 'vip-antar-jemput-bandara',
+    name: 'VIP Antar Jemput Bandara',
+    badge: 'Prioritas VIP',
+    scopeTag: 'Airport Transfer · Bisnis & Protokoler',
+    duration: 'Penjemputan & Pengantaran Bandara',
+    quote_only: false,
+    description:
+      'Penjemputan dan pengantaran bandara kelas eksekutif tanpa antre. Jadwal penerbangan dipantau secara berkala dan driver profesional sudah siaga menyambut kedatangan Anda.',
+    features: [
+      'Pemantauan jadwal penerbangan secara real-time & tunggu fleksibel',
+      'Bantuan penuh bagasi & penjemputan langsung di pintu kedatangan',
+      'Pilihan armada Alphard / Vellfire, Mercedes-Benz, Innova & Hiace',
+      'Ideal untuk direksi, tamu VIP, korporat, maupun keluarga',
+    ],
+    image: '/images/service-airport-kno.jpg',
+    ctaLabel: 'Konsultasi Lebih Lanjut',
+    ctaWaPrompt:
+      'Halo Admin HIFARA, saya ingin berkonsultasi mengenai layanan *VIP Antar Jemput Bandara*. Mohon informasi pilihan armada dan tarif layanannya.',
+    secondaryLabel: '',
+    secondaryHref: '',
+  },
+  {
+    slug: 'paket-wisata-eksklusif',
+    name: 'Paket Wisata Eksklusif',
+    badge: 'Rekomendasi Tour',
+    scopeTag: 'Private Tour · Family & Group Charter',
+    duration: 'Wisata Harian & Multi-Hari',
     quote_only: true,
     description:
-      'Perjalanan nyaman lintas Sumatera Utara untuk liburan keluarga besar, outing kantor, maupun kunjungan dinas dengan tagihan resmi PT.',
+      'Nikmati perjalanan wisata yang santai dan terorganisir bersama keluarga besar, rombongan perusahaan, maupun private tour dengan rute fleksibel dan armada kelas atas.',
     features: [
-      'Rute fleksibel Berastagi, Parapat, Samosir & Sumut',
-      'Bisa pesan multi-hari atau beberapa unit sekaligus',
-      'Tersedia invoice resmi PT. Hilya Fatiyah Rachmat',
-      'Opsi dokumentasi foto, video & drone sepanjang trip',
+      'Rute & durasi perjalanan fleksibel sesuai rencana wisata Anda',
+      'Armada Hiace Premio (9 & 14 Seat), Alphard, dan Innova terawat',
+      'Driver ramah, berpengalaman wisata, serta siap bantu itinerary',
+      'Bisa sekalian tambah layanan Foto, Video, dan Drone untuk dokumentasi',
     ],
-    image: '/images/hiace-premio-vip.jpg',
-    ctaLabel: 'Rencanakan Rute & Penawaran',
+    image: '/images/service-wisata-view.jpg',
+    ctaLabel: 'Konsultasi Lebih Lanjut',
     ctaWaPrompt:
-      'Halo Admin HIFARA, saya ingin merencanakan perjalanan Wisata Danau Toba / Dinas Luar Kota. Mohon dibantu rekomendasi unit dan penawarannya.',
-    secondaryLabel: 'Layanan Perusahaan',
-    secondaryHref: '/perusahaan',
+      'Halo Admin HIFARA, saya ingin berkonsultasi mengenai *Paket Wisata Eksklusif*. Mohon dibantu rekomendasi armada dan penawaran perjalanan sesuai rencana kami.',
+    secondaryLabel: '',
+    secondaryHref: '',
   },
 ];
 
 export const showcaseAddons: ShowcaseAddon[] = [
   {
-    id: 'fotografi-profesional',
-    name: 'Fotografi Profesional',
-    category: 'Foto Profesional',
+    id: 'foto-video-drone',
+    name: 'Foto, Video, dan Drone',
+    category: 'Layanan Dokumentasi Lengkap',
     description:
-      'Fotografer profesional mendampingi perjalanan bisnis, gathering kantor, wedding convoy, maupun wisata Danau Toba & Berastagi.',
+      'Satu layanan dokumentasi terintegrasi bersama tim kreatif profesional (Fotografer, Videografer Cinematik & Pilot Aerial Drone 4K) untuk mengabadikan perjalanan wisata, mobilitas bisnis, hingga acara wedding Anda dalam kualitas sinematik.',
     deliverables: [
-      '80–150 foto resolusi tinggi hasil color-grading',
-      'Galeri digital siap unduh & cetak berkualitas studio',
-      'Pendampingan penuh sesuai jadwal perjalanan',
-    ],
-    image: '/images/addons/fotografi-profesional.jpg',
-  },
-  {
-    id: 'videografi-cinematik-reels',
-    name: 'Videografi Cinematik & Reels',
-    category: 'Video Cinematik',
-    description:
-      'Rekam momen terbaik rombongan atau acara korporat Anda menjadi film pendek berkelas sinematik dan konten Reels/TikTok siap tayang.',
-    deliverables: [
-      'Video highlight 1–3 menit kualitas Full HD / 4K',
-      'Versi vertikal 9:16 siap unggah Instagram & TikTok',
-      'Stabilizer gimbal, audio jernih & musik berlisensi',
-    ],
-    image: '/images/addons/videografi-cinematik-reels.jpg',
-  },
-  {
-    id: 'aerial-drone-4k',
-    name: 'Aerial Drone 4K',
-    category: 'Aerial Drone 4K',
-    description:
-      'Pengambilan sudut pandang udara yang dramatis untuk wisata alam Danau Toba, Berastagi, konvoi armada VIP, hingga dokumentasi proyek lapangan.',
-    deliverables: [
-      'Pilot drone berpengalaman & mematuhi zona terbang aman',
-      'Footage udara 4K ultra-stabil & sinematik',
-      'File raw + klip highlight teredit (menyesuaikan cuaca & izin)',
-    ],
-    image: '/images/addons/aerial-drone-4k.jpg',
-  },
-  {
-    id: 'all-in-dokumentasi',
-    name: 'All-In Dokumentasi (Foto + Video + Drone)',
-    category: 'All-In Kru',
-    description:
-      'Paket lengkap 1 tim kreatif (Fotografer + Videografer + Pilot Drone) untuk acara korporat, family trip VIP, atau dokumentasi wedding eksklusif.',
-    deliverables: [
-      'Liputan penuh foto, video cinematik & aerial drone 4K',
-      'Same-day teaser 30 detik untuk media sosial',
-      'Koordinasi langsung bersama tim operasional HIFARA',
+      'Fotografi profesional resolusi tinggi hasil color-grading siap unduh & cetak',
+      'Videografi cinematik highlight 4K/Full HD & format vertikal Reels / TikTok',
+      'Pengambilan sudut pandang udara Aerial Drone 4K ultra-stabil oleh pilot berpengalaman',
+      'Satu tim kru kreatif terkoordinasi langsung bersama jadwal perjalanan armada HIFARA',
     ],
     image: '/images/addons/all-in-dokumentasi.jpg',
   },

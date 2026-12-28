@@ -25,6 +25,8 @@ import AdminFinanceReport from "../components/AdminFinanceReport";
 import AdminMonitoringHub, { type MonitoringOrderItem } from "../components/AdminMonitoringHub";
 import AdminCustomersHub from "../components/AdminCustomersHub";
 import AdminFaqManager from "../components/AdminFaqManager";
+import AdminPromoManager from "../components/AdminPromoManager";
+import { extractPromosFromContent } from "../../lib/promos";
 import { configured, db, label, requireAdmin, rupiah, waktu } from "../../lib/db";
 import {
   INVOICE_COMPANY,
@@ -40,12 +42,14 @@ import { listAllSavedInvoices, loadOrBuildInvoiceByCode } from "../../lib/invoic
 import {
   cleanupLegacyFleetRecords,
   ensureInitialFaqsSeeded,
+  ensureInitialPromosSeeded,
   listCrmCustomers,
   listDriverWages,
   listDrivers,
   listFuelExpenses,
   listServiceDispatches,
   syncCanonicalAddons,
+  syncOfficialMercedesVisual,
 } from "../../lib/ops-store";
 import { buildUnifiedCustomerDatabase } from "../../lib/customers-crm";
 import {
@@ -204,7 +208,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
   if (modules[p]) {
     const m = modules[p];
     if (p === 'armada') {
-      await cleanupLegacyFleetRecords();
+      await Promise.all([cleanupLegacyFleetRecords(), syncOfficialMercedesVisual()]);
     } else if (p === 'layanan-tambahan') {
       await syncCanonicalAddons();
     }
@@ -217,7 +221,8 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
               sl !== 'site-config-ext' &&
               !sl.startsWith('inv-') &&
               !sl.startsWith('ops-') &&
-              !sl.startsWith('faq-')
+              !sl.startsWith('faq-') &&
+              !sl.startsWith('promo-')
             );
           })
         : rawItems;
@@ -1713,6 +1718,32 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
     );
   } else if (p === 'perawatan' || p === 'kalender') {
     redirect('/admin/reservasi');
+  } else if (p === 'promo') {
+    await ensureInitialPromosSeeded();
+    const allContent = await list('content');
+    const promoItems = extractPromosFromContent(allContent);
+
+    body = (
+      <>
+        <div className="dash-card-head" style={{ marginBottom: 14 }}>
+          <div>
+            <h1>Promo &amp; Campaign Website</h1>
+            <p style={{ marginBottom: 0 }}>
+              Atur campaign promo aktif untuk halaman /promo sekaligus pilih promo mana yang ingin dipasang sebagai Banner Utama di Hero Beranda.
+            </p>
+          </div>
+          <div className="dash-head-actions">
+            <Btn href="/promo" kind="light btn-sm">
+              Lihat Halaman /promo ↗
+            </Btn>
+            <Btn href="/" kind="light btn-sm">
+              Lihat Hero Beranda ↗
+            </Btn>
+          </div>
+        </div>
+        <AdminPromoManager items={promoItems} action={adminAction} />
+      </>
+    );
   } else if (p === 'faq') {
     await ensureInitialFaqsSeeded();
     const allContent = await list('content');

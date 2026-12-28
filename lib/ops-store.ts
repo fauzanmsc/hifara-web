@@ -8,6 +8,7 @@ import type {
   ServiceMonitoringStatus,
 } from './ops-types';
 import { showcaseFaqs } from './showcase';
+import { DEFAULT_PROMOS, serializePromoBody } from './promos';
 import type { CrmCustomerRecord, CustomerCategory } from './customers-crm';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -699,10 +700,10 @@ const OFFICIAL_FLEET_ROWS = [
   {
     slug: 'hiace-premio',
     name: 'Hiace Premio',
-    capacity: 12,
+    capacity: 14,
     active: true,
     description:
-      'Toyota Hiace Premio dengan kabin semi-bonnet lega dan nyaman untuk rombongan eksekutif dan wisata Danau Toba.',
+      'Toyota Hiace Premio dengan pilihan konfigurasi 9 Seat VIP & 14 Seat yang lega dan nyaman untuk rombongan eksekutif, keluarga, maupun perjalanan wisata.',
     image_url: '/images/hiace-premio-vip.jpg',
   },
   {
@@ -730,15 +731,22 @@ const OFFICIAL_FLEET_ROWS = [
     active: true,
     description:
       'Sedan mewah Mercedes-Benz Executive Class untuk tamu VVIP, pimpinan perusahaan, protokoler, dan wedding car.',
-    image_url: '/images/mercedes-benz-vip.jpg',
+    image_url: '/images/mercedes-benz-sclass.jpg',
   },
 ];
 
 export async function cleanupLegacyFleetRecords(): Promise<void> {
   if (!configured()) return;
   const s = await db();
-  const { data: allFleet, error } = await s.from('fleet').select('id, slug, name');
+  const { data: allFleet, error } = await s.from('fleet').select('id, slug, name, capacity');
   if (error || !Array.isArray(allFleet)) return;
+
+  // Ensure Hiace Premio capacity reflects 14 (supports 9 & 14 Seat)
+  for (const row of allFleet as Row[]) {
+    if (String(row.slug || '').toLowerCase() === 'hiace-premio' && Number(row.capacity) === 12) {
+      await s.from('fleet').update({ capacity: 14 }).eq('id', String(row.id));
+    }
+  }
 
   const legacyRows = (allFleet as Row[]).filter((f) =>
     LEGACY_FLEET_SLUGS.includes(String(f.slug || '').trim().toLowerCase())
@@ -774,40 +782,16 @@ export async function cleanupLegacyFleetRecords(): Promise<void> {
 }
 
 // =============================
-// 7. ONE-TIME CANONICAL 4 ADDONS SYNC
+// 7. ONE-TIME CANONICAL SINGLE ADDON SYNC
 // =============================
-const SEED_ADDONS_SENTINEL = 'ops-sync-addons-v1';
+const SEED_ADDONS_SENTINEL = 'ops-sync-addons-single-v2';
 
 const CANONICAL_ADDONS = [
   {
     id: '30000000-0000-4000-8000-000000000001',
-    name: 'Fotografi Profesional',
+    name: 'Foto, Video, dan Drone',
     description:
-      'Fotografer profesional mendampingi perjalanan bisnis, gathering kantor, wedding convoy, maupun wisata Danau Toba & Berastagi.',
-    price: 1500000,
-    active: true,
-  },
-  {
-    id: '30000000-0000-4000-8000-000000000002',
-    name: 'Videografi Cinematik & Reels',
-    description:
-      'Rekam momen terbaik rombongan atau acara korporat Anda menjadi film pendek berkelas sinematik dan konten Reels/TikTok siap tayang.',
-    price: 2000000,
-    active: true,
-  },
-  {
-    id: '30000000-0000-4000-8000-000000000003',
-    name: 'Aerial Drone 4K',
-    description:
-      'Pengambilan sudut pandang udara yang dramatis untuk wisata alam Danau Toba, Berastagi, konvoi armada VIP, hingga dokumentasi proyek lapangan.',
-    price: 1750000,
-    active: true,
-  },
-  {
-    id: '30000000-0000-4000-8000-000000000004',
-    name: 'All-In Dokumentasi (Foto + Video + Drone)',
-    description:
-      'Paket lengkap 1 tim kreatif (Fotografer + Videografer + Pilot Drone) untuk acara korporat, family trip VIP, atau dokumentasi wedding eksklusif.',
+      'Satu layanan dokumentasi lengkap bersama tim kreatif profesional (Fotografer, Videografer Cinematik & Pilot Aerial Drone 4K) untuk mengabadikan perjalanan, acara bisnis, maupun wedding Anda.',
     price: 4500000,
     active: true,
   },
@@ -836,7 +820,7 @@ export async function syncCanonicalAddons(): Promise<void> {
     }
   }
 
-  await upsertContentFallback(SEED_ADDONS_SENTINEL, 'Sync 4 Addons v1', { synced: true });
+  await upsertContentFallback(SEED_ADDONS_SENTINEL, 'Sync Single Addon v2', { synced: true });
 }
 
 // =============================
@@ -861,4 +845,67 @@ export async function ensureInitialFaqsSeeded(): Promise<void> {
   }));
   await s.from('content').upsert(rows, { onConflict: 'slug' });
   await upsertContentFallback(SEED_FAQS_SENTINEL, 'Seed FAQs v1', { seeded: true });
+}
+
+// =============================
+// 9. ONE-TIME INITIAL PROMOS SEED INTO CONTENT TABLE
+// =============================
+const SEED_PROMOS_SENTINEL = 'ops-seed-promos-v1';
+
+export async function ensureInitialPromosSeeded(): Promise<void> {
+  if (!configured()) return;
+  try {
+    const s = await db();
+    const [{ data: sentinel }, { data: existing }] = await Promise.all([
+      s.from('content').select('id').eq('slug', SEED_PROMOS_SENTINEL).maybeSingle(),
+      s.from('content').select('id').like('slug', 'promo-%').limit(1),
+    ]);
+    if (sentinel || (existing && existing.length > 0)) return;
+
+    const rows = DEFAULT_PROMOS.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      image_url: p.imageUrl,
+      published: p.active,
+      body: serializePromoBody(p),
+    }));
+    await s.from('content').upsert(rows, { onConflict: 'slug' });
+    await upsertContentFallback(SEED_PROMOS_SENTINEL, 'Seed Promos v1', { seeded: true });
+  } catch {
+    // non-fatal on read-only / preview environments
+  }
+}
+
+// =============================
+// 10. ONE-TIME OFFICIAL FLEET VISUAL SYNC (MERCEDES S-CLASS BEST ANGLE)
+// =============================
+const SEED_MERCEDES_VISUAL_SENTINEL = 'ops-sync-mercedes-sclass-v1';
+
+export async function syncOfficialMercedesVisual(): Promise<void> {
+  if (!configured()) return;
+  try {
+    const s = await db();
+    const { data: sentinel } = await s
+      .from('content')
+      .select('id')
+      .eq('slug', SEED_MERCEDES_VISUAL_SENTINEL)
+      .maybeSingle();
+    if (sentinel) return;
+
+    const { data: rows } = await s.from('fleet').select('id, slug, name');
+    for (const r of (rows || []) as Row[]) {
+      const hay = `${r.slug || ''} ${r.name || ''}`.toLowerCase();
+      if (hay.includes('mercedes') || hay.includes('marcedes') || hay.includes('benz') || hay.includes('mercy')) {
+        await s
+          .from('fleet')
+          .update({ image_url: '/images/mercedes-benz-sclass.jpg' })
+          .eq('id', String(r.id));
+      }
+    }
+    await upsertContentFallback(SEED_MERCEDES_VISUAL_SENTINEL, 'Sync Mercedes S-Class Visual v1', {
+      synced: true,
+    });
+  } catch {
+    // non-fatal
+  }
 }

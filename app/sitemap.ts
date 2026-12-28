@@ -10,6 +10,7 @@ const STATIC_PATHS: Array<{
   { path: '', changeFrequency: 'weekly', priority: 1.0 },
   { path: '/armada', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/paket-rental', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/promo', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/reservasi', changeFrequency: 'weekly', priority: 0.85 },
   { path: '/dokumentasi', changeFrequency: 'monthly', priority: 0.75 },
   { path: '/perusahaan', changeFrequency: 'monthly', priority: 0.75 },

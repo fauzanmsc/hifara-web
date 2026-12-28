@@ -132,6 +132,7 @@ const adminGroups: NavGroup[] = [
     label: 'Konten & CMS',
     icon: 'cms',
     items: [
+      { slug: 'promo', label: 'Promo & Campaign', href: '/admin/promo' },
       { slug: 'konten', label: 'Konten Website', href: '/admin/konten' },
       { slug: 'faq', label: 'FAQ', href: '/admin/faq' },
       { slug: 'media', label: 'Galeri & Media', href: '/admin/media' },
