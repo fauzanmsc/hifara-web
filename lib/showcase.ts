@@ -362,32 +362,32 @@ export const showcaseGallery: GalleryItem[] = [
     image_url: '/images/hero-alphard.jpg',
   },
   {
-    slug: 'galeri-kabin-alphard-ottoman',
-    title: 'Kabin Ottoman Executive Lounge',
-    category: 'Interior VIP',
-    body: 'Kabin senyap berlapis kulit premium dan pencahayaan ambient champagne untuk kenyamanan istirahat atau rapat di perjalanan.',
-    image_url: '/images/alphard-interior.jpg',
+    slug: 'galeri-mercedes-executive',
+    title: 'Mercedes-Benz S-Class Executive',
+    category: 'Executive Sedan',
+    body: 'Sedan mewah Mercedes-Benz Black Obsidian siap menghadirkan kesan berkelas untuk tamu VVIP, pimpinan perusahaan, maupun acara resmi.',
+    image_url: '/images/mercedes-benz-sclass.jpg',
   },
   {
     slug: 'galeri-hiace-premio-vip',
-    title: 'Hiace Premio Luxury 9 Captain Seat',
+    title: 'Hiace Premio 9 & 14 Seat Touring',
     category: 'VIP Van',
-    body: 'Kabin custom 9 kursi captain seat dengan lantai kayu mewah dan Smart TV untuk rombongan wisata Danau Toba & korporat.',
-    image_url: '/images/hiace-interior.jpg',
+    body: 'Armada Hiace Premio pilihan 9 Seat VIP maupun 14 Seat untuk kenyamanan perjalanan rombongan wisata, keluarga besar, dan korporat.',
+    image_url: '/images/service-wisata-view.jpg',
   },
   {
     slug: 'galeri-chauffeur-hospitality',
     title: 'Standar Pelayanan Driver HIFARA',
     category: 'Layanan',
-    body: 'Setiap pengemudi HIFARA Medan melewati kurasi etika layanan, pemahaman rute Sumut, serta standar seragam formal rapi.',
+    body: 'Setiap pengemudi HIFARA melewati kurasi etika layanan, penguasaan rute perjalanan, serta standar seragam formal rapi.',
     image_url: '/images/chauffeur-corporate.jpg',
   },
   {
     slug: 'galeri-alphard-pearl-wedding',
-    title: 'Toyota Alphard Pearl White Wedding',
+    title: 'Luxury Wedding Car Decoration',
     category: 'Wedding & Event',
-    body: 'Pilihan utama untuk hari spesial di Medan—unit bersih mengilap dengan koordinasi langsung bersama Wedding Organizer.',
-    image_url: '/images/alphard-pearl.jpg',
+    body: 'Pilihan utama untuk hari spesial — unit Mercedes-Benz & Alphard / Vellfire berhiasan wedding elegan dengan koordinasi bersama Wedding Organizer.',
+    image_url: '/images/wedding-alphard.jpg',
   },
   {
     slug: 'galeri-hiace-touring-overland',
@@ -402,7 +402,7 @@ export const showcaseFaqs: FaqItem[] = [
   {
     category: 'Cara Pesan',
     q: 'Bagaimana cara memesan Alphard atau Hiace Premio di HIFARA?',
-    a: 'Cukup pilih mobil di halaman Armada lalu klik Booking Unit, atau isi tujuan dan tanggal pada formulir Rencanakan Perjalanan di beranda. Setelah itu Anda langsung terhubung ke WhatsApp Admin Medan kami untuk cek ketersediaan dan info harga.',
+    a: 'Cukup pilih mobil di halaman Armada lalu klik Booking Unit, atau isi tujuan dan tanggal pada formulir Rencanakan Perjalanan di beranda. Setelah itu Anda langsung terhubung ke WhatsApp Admin HIFARA untuk cek ketersediaan dan info harga.',
   },
   {
     category: 'Driver & Layanan',
@@ -455,7 +455,7 @@ export const testimonials: TestimonialItem[] = [
   },
   {
     quote:
-      'Tim kami memesan 2 unit Alphard dan 1 Hiace lengkap dengan dokumentasi drone untuk acara corporate gathering. Koordinasi admin Medan sangat responsif dan dokumen tagihannya rapi.',
+      'Tim kami memesan 2 unit Alphard dan 1 Hiace lengkap dengan dokumentasi drone untuk acara corporate gathering. Koordinasi admin HIFARA sangat responsif dan dokumen tagihannya rapi.',
     author: 'Rizky Pratama',
     role: 'Corporate Event Lead · Sumatera Utara',
     avatar: '/images/avatar-client-3.jpg',

@@ -102,9 +102,9 @@ export default function TripPlannerDock({ waPhone }: { waPhone: string }) {
   return (
     <form className="booking-dock trip-planner-dock" onSubmit={handleSubmit} noValidate>
       <div className="booking-dock-head">
-        <div>
-          <span className="eyebrow" style={{ marginBottom: 4 }}>
-            Konsultasi Cepat · Medan &amp; Sumatera Utara
+        <div className="trip-planner-head-copy">
+          <span className="eyebrow trip-planner-eyebrow">
+            Konsultasi Cepat · Reservasi Online
           </span>
           <h3>Rencanakan Perjalanan Anda</h3>
           <p className="trip-planner-sub">

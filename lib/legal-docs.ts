@@ -66,7 +66,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         title: 'Ketentuan Umum & Ruang Lingkup Layanan',
         paragraphs: [
           'Dengan melakukan pemesanan melalui situs web resmi, Portal Pelanggan, maupun kanal WhatsApp resmi HIFARA Car Rental & Travel (dikelola oleh PT. Hilya Fatiyah Rachmat), Anda menyatakan telah membaca, memahami, dan menyetujui seluruh Syarat & Ketentuan ini.',
-          'HIFARA menyediakan layanan transportasi kelas eksekutif dengan pilihan armada resmi (Hiace Premio 9 & 14 Seat, Alphard / Vellfire, Innova Reborn / Zenix, dan Mercedes-Benz) beserta layanan tambahan terpadu Foto, Video, dan Drone.',
+          'HIFARA menyediakan layanan transportasi kelas eksekutif dengan pilihan armada resmi (Hiace Premio 9 & 14 Seat, Alphard / Vellfire, Innova Reborn / Zenix, dan Mercedes-Benz) beserta layanan tambahan Foto, Video, dan Drone.',
         ],
         bullets: [
           'Seluruh unit kendaraan disewakan lengkap bersama driver resmi HIFARA (chauffeur-driven) dan tidak melayani sistem lepas kunci.',

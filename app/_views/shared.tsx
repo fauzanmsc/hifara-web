@@ -185,7 +185,7 @@ export function resolvePageHeroImage(eyebrow: string, title: string, explicit?: 
   const hay = `${eyebrow} ${title}`.toLowerCase();
   if (hay.includes('hiace')) return '/images/hiace-premio-vip.jpg';
   if (hay.includes('pearl') || hay.includes('wedding')) return '/images/alphard-pearl.jpg';
-  if (hay.includes('galeri') || hay.includes('kabin')) return '/images/alphard-interior.jpg';
+  if (hay.includes('galeri') || hay.includes('kabin')) return '/images/mercedes-benz-sclass.jpg';
   if (hay.includes('dokumentasi') || hay.includes('layanan tambahan')) return '/images/addon-photography.jpg';
   if (hay.includes('korporat') || hay.includes('kontak') || hay.includes('concierge') || hay.includes('company') || hay.includes('profil')) {
     return '/images/chauffeur-corporate.jpg';
@@ -983,8 +983,8 @@ export const PAGE_META: Record<
     img: 'corporate',
   },
   galeri: {
-    title: 'Galeri Kabin & Armada',
-    ogTitle: 'Galeri Kabin First-Class',
+    title: 'Galeri Armada & Perjalanan',
+    ogTitle: 'Galeri Armada First-Class',
     desc: 'Lihat detail interior Toyota Alphard & Hiace Premio VIP serta momen perjalanan klien HIFARA.',
     tag: 'GALERI',
     img: 'interior',
@@ -997,8 +997,8 @@ export const PAGE_META: Record<
     img: 'pearl',
   },
   kontak: {
-    title: 'Kontak & Admin Medan',
-    ogTitle: 'Hubungi Admin HIFARA Medan',
+    title: 'Kontak & Admin HIFARA',
+    ogTitle: 'Hubungi Admin HIFARA',
     desc: 'Konsultasi cepat sewa Alphard & Hiace Premio Medan via WhatsApp atau formulir kontak kami.',
     tag: 'KONTAK MEDAN',
     img: 'corporate',
@@ -1050,7 +1050,7 @@ export const PAGE_META: Record<
   akun: {
     title: 'Dashboard Pelanggan',
     ogTitle: 'Portal Pelanggan HIFARA',
-    desc: 'Kelola reservasi, pembayaran DP, dan riwayat perjalanan Anda bersama HIFARA Medan.',
+    desc: 'Kelola reservasi, pembayaran DP, dan riwayat perjalanan Anda bersama HIFARA.',
     tag: 'DASHBOARD USER',
     img: 'hero',
     noindex: true,
@@ -1088,7 +1088,7 @@ export async function buildRouteMetadata({
     ogTitle = p === 'booking' ? `Booking ${niceName}` : niceName;
     desc = match
       ? `${match.categoryLabel} · ${match.capacity} Seat · Standar 12 Jam/Hari — ${match.shortDesc}`
-      : 'Detail spesifikasi kabin dan pengajuan booking unit VIP HIFARA Medan.';
+      : 'Detail spesifikasi armada dan pengajuan booking unit VIP HIFARA.';
     tag = p === 'booking' ? 'BOOKING UNIT' : 'DETAIL ARMADA';
     img = slug.includes('hiace') ? 'hiace' : slug.includes('pearl') ? 'pearl' : 'alphard';
   } else if (p === 'paket-rental' && slug) {

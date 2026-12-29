@@ -141,7 +141,7 @@ export default function AdminRequestsBoard({
                 {filtered.map((r) => {
                   const waNum = normalizeIndonesianWa(r.customer_phone);
                   const replyUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(
-                    `Halo ${r.customer_name}, kami dari tim HIFARA Medan menanggapi permintaan pengecekan unit *${r.vehicle_name}* (${r.code}) untuk tanggal ${formatDateIndo(
+                    `Halo ${r.customer_name}, kami dari tim HIFARA menanggapi permintaan pengecekan unit *${r.vehicle_name}* (${r.code}) untuk tanggal ${formatDateIndo(
                       r.start_date
                     )}.`
                   )}`;

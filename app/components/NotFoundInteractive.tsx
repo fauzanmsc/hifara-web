@@ -44,7 +44,7 @@ const QUICK_DESTS: QuickDest[] = [
   {
     href: '/dokumentasi',
     label: 'Foto, Video & Drone',
-    desc: 'Layanan dokumentasi perjalanan terpadu',
+    desc: 'Layanan dokumentasi foto, video & drone',
     keywords: 'foto video drone dokumentasi tambahan kamera',
     icon: 'camera',
   },

@@ -11,7 +11,7 @@ const SAFE_IMAGES: Record<string, string> = {
   hiace: 'images/hiace-premio-vip.jpg',
   innova: 'images/innova-reborn-zenix.jpg',
   mercedes: 'images/mercedes-benz-vip.jpg',
-  interior: 'images/alphard-interior.jpg',
+  interior: 'images/mercedes-benz-sclass.jpg',
   corporate: 'images/chauffeur-corporate.jpg',
   photo: 'images/addon-photography.jpg',
   video: 'images/addon-videography.jpg',

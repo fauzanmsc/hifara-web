@@ -140,7 +140,7 @@ export async function PublicLayout({
             <div className="footer-col">
               <h3>Jelajahi &amp; Bantuan</h3>
               <Link href="/tentang-kami">Tentang HIFARA</Link>
-              <Link href="/galeri">Galeri Kabin &amp; Trip</Link>
+              <Link href="/galeri">Galeri Armada &amp; Trip</Link>
               <Link href="/booking">Booking Unit</Link>
               <Link href="/faq">Tanya Jawab (FAQ)</Link>
               <Link href="/kontak">Kontak &amp; Peta Medan</Link>
@@ -228,18 +228,46 @@ export async function Home() {
                 Rencanakan Perjalanan
               </Btn>
             </div>
-            <div className="hero-metrics">
-              <div className="hero-metric">
-                <strong>2024–2026</strong>
-                <span>Unit Terbaru &amp; Bersih</span>
+            <div className="hero-metrics hero-metrics-modern">
+              <div className="hero-metric hero-metric-card">
+                <div className="hero-metric-ico" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision">
+                    <path d="M19 17h2a1 1 0 0 0 1-1v-3a2 2 0 0 0-1.4-1.9L18 10l-2.4-3.6A2 2 0 0 0 14 5.5H8.5a2 2 0 0 0-1.7 1L4.6 10l-1.9.9A2 2 0 0 0 2 12.7V16a1 1 0 0 0 1 1h2" />
+                    <circle cx="7.5" cy="17" r="2" />
+                    <circle cx="16.5" cy="17" r="2" />
+                    <path d="M9.5 17h5" />
+                  </svg>
+                </div>
+                <div className="hero-metric-copy">
+                  <strong className="hero-metric-val">2024–2026</strong>
+                  <p className="hero-metric-sub">Unit Terbaru &amp; Bersih</p>
+                </div>
               </div>
-              <div className="hero-metric">
-                <strong>12 Jam/Hari</strong>
-                <span>Standar Sewa + Driver</span>
+              <div className="hero-metric hero-metric-card">
+                <div className="hero-metric-ico" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision">
+                    <circle cx="12" cy="12" r="9" />
+                    <polyline points="12 7 12 12 15.5 14" />
+                    <path d="M12 3v1" />
+                  </svg>
+                </div>
+                <div className="hero-metric-copy">
+                  <strong className="hero-metric-val">12 Jam/Hari</strong>
+                  <p className="hero-metric-sub">Standar Sewa + Driver</p>
+                </div>
               </div>
-              <div className="hero-metric">
-                <strong>All-Purpose</strong>
-                <span>Tour · Bisnis · Wedding</span>
+              <div className="hero-metric hero-metric-card is-accent">
+                <div className="hero-metric-ico is-live" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  <i className="hero-metric-live-dot" />
+                </div>
+                <div className="hero-metric-copy">
+                  <strong className="hero-metric-val">Siaga 24/7</strong>
+                  <p className="hero-metric-sub">Respon Cepat &amp; Fleksibel</p>
+                </div>
               </div>
             </div>
             <p className="hero-metrics-note">
@@ -387,7 +415,7 @@ export async function Home() {
               <span className="eyebrow">04 / Layanan Tambahan</span>
               <h2>Foto, Video, dan Drone dalam 1 Layanan</h2>
               <p>
-                Abadikan setiap momen perjalanan, acara bisnis, maupun wedding Anda secara lengkap dalam satu paket dokumentasi terpadu.
+                Abadikan setiap momen perjalanan, acara bisnis, maupun wedding Anda secara lengkap dalam satu paket dokumentasi profesional.
               </p>
             </div>
             <Btn href="/dokumentasi" kind="light">
@@ -435,7 +463,7 @@ export async function Home() {
                 </div>
               </div>
               <div className="addon-single-body">
-                <span className="addon-avail-pill">1 Layanan Terpadu · Foto + Video + Drone</span>
+                <span className="addon-avail-pill">All-In Dokumentasi · Foto + Video + Drone</span>
                 <h3>{a.name}</h3>
                 <p>{a.description}</p>
                 <ul className="check-list addon-single-list">
@@ -503,7 +531,7 @@ export async function Home() {
                 num: '03',
                 tag: 'Langkah 03',
                 title: 'Konfirmasi via WhatsApp',
-                desc: 'Admin Medan kami cek ketersediaan unit secara langsung dan kirim penawaran terbaik.',
+                desc: 'Tim Admin HIFARA cek ketersediaan unit secara langsung dan kirim penawaran terbaik.',
                 icon: <WhatsAppIcon size={25} />,
               },
               {
@@ -638,7 +666,7 @@ export async function Home() {
               </Btn>
               <a
                 href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
-                  'Halo Admin HIFARA Medan, saya ingin konsultasi sewa mobil.'
+                  'Halo Admin HIFARA, saya ingin konsultasi sewa mobil.'
                 )}`}
                 target="_blank"
                 rel="noreferrer"
@@ -675,7 +703,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
     const status = val(q, 'status') || 'menunggu_dp';
     const adminWa = s?.phone && /^62\d{7,14}$/.test(s.phone) ? s.phone : '6281242099798';
     const confirmWaUrl = `https://wa.me/${adminWa}?text=${encodeURIComponent(
-      `Halo Admin HIFARA Medan, saya *${nama || 'Pemesan'}* baru saja membuat pesanan tanpa login.\nKode Booking: *${kode}*\nArmada: ${armada}\nPaket: ${paket}\nEstimasi Total: ${rupiah(total)} (DP: ${rupiah(dp)})\nMohon diproses dan konfirmasi pembayaran.`
+      `Halo Admin HIFARA, saya *${nama || 'Pemesan'}* baru saja membuat pesanan tanpa login.\nKode Booking: *${kode}*\nArmada: ${armada}\nPaket: ${paket}\nEstimasi Total: ${rupiah(total)} (DP: ${rupiah(dp)})\nMohon diproses dan konfirmasi pembayaran.`
     )}`;
 
     body = (
@@ -683,7 +711,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         <PageHero
           eyebrow="Pesanan Berhasil Diterima"
           title={`Kode Booking: ${kode || 'HIFARA'}`}
-          desc="Pesanan Anda sudah tercatat di sistem HIFARA Medan. Simpan kode booking Anda untuk pelacakan & konfirmasi pembayaran."
+          desc="Pesanan Anda sudah tercatat di sistem HIFARA. Simpan kode booking Anda untuk pelacakan & konfirmasi pembayaran."
         />
         <section className="section">
           <div className="wrap">
@@ -927,7 +955,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 <div className="actions">
                   <a
                     href={`https://wa.me/${adminWa}?text=${encodeURIComponent(
-                      `Halo Admin HIFARA Medan, saya ingin menanyakan pesanan *${receipt.code}* atas nama *${receipt.guest_name}*.`
+                      `Halo Admin HIFARA, saya ingin menanyakan pesanan *${receipt.code}* atas nama *${receipt.guest_name}*.`
                     )}`}
                     target="_blank"
                     rel="noreferrer"
@@ -1143,14 +1171,18 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
     const [dbContent, s] = await Promise.all([list('content'), settings()]);
     const cleanWa = resolveAdminWa(s?.phone);
     const activePromos = extractPromosFromContent(dbContent).filter((item) => item.active);
+    const spotlightPromo = activePromos.find((item) => item.showInHero) || activePromos[0] || null;
+    const otherPromos = spotlightPromo
+      ? activePromos.filter((item) => (item.id || item.slug) !== (spotlightPromo.id || spotlightPromo.slug))
+      : [];
 
     body = (
       <>
         <PageHero
           eyebrow="Campaign & Penawaran Spesial"
           title="Promo Eksklusif HIFARA"
-          desc="Temukan berbagai penawaran spesial perjalanan VIP, Luxury Wedding Car, hingga Paket Wisata Eksklusif yang sedang berlaku."
-          bgImage={activePromos[0]?.imageUrl || '/images/promo/promo-vip-campaign.jpg'}
+          desc="Temukan penawaran spesial perjalanan VIP, Luxury Wedding Car, hingga Paket Wisata Eksklusif — salin kode voucher dan klaim langsung via WhatsApp."
+          bgImage={spotlightPromo?.imageUrl || '/images/promo/promo-vip-campaign.jpg'}
           actions={
             <>
               <Btn href="/armada" kind="gold btn-shine">
@@ -1170,67 +1202,111 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
             </>
           }
         />
-        <section className="section">
+
+        <section className="section promo-hub-section">
           <div className="wrap">
-            {activePromos.length > 0 ? (
-              <div className="promo-page-list">
-                {activePromos.map((pr) => {
-                  const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(pr.waMessage)}`;
+            {/* Top Quick-Stat Strip */}
+            <div className="promo-hub-strip">
+              <div className="promo-hub-stat">
+                <span className="promo-hub-dot" aria-hidden="true" />
+                <div>
+                  <strong>{activePromos.length} Promo Aktif</strong>
+                  <small>Berlaku untuk reservasi langsung &amp; resmi</small>
+                </div>
+              </div>
+              <div className="promo-hub-stat">
+                <span className="promo-hub-ico" aria-hidden="true">✦</span>
+                <div>
+                  <strong>Klaim Instan via Voucher</strong>
+                  <small>Salin kode promo &amp; kirim ke WhatsApp Admin</small>
+                </div>
+              </div>
+              <div className="promo-hub-stat">
+                <span className="promo-hub-ico" aria-hidden="true">24</span>
+                <div>
+                  <strong>Layanan Konfirmasi 24/7</strong>
+                  <small>Tim admin siap bantu hitung estimasi terbaik</small>
+                </div>
+              </div>
+            </div>
+
+            {activePromos.length > 0 && spotlightPromo ? (
+              <>
+                {/* Featured Spotlight Campaign */}
+                <div className="promo-block-head">
+                  <span className="eyebrow">★ Penawaran Unggulan</span>
+                  <h2>Highlight Promo Bulan Ini</h2>
+                </div>
+
+                {(() => {
+                  const spWaHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(spotlightPromo.waMessage)}`;
                   return (
                     <article
-                      key={pr.id || pr.slug}
-                      id={pr.slug}
-                      className={`promo-public-card ${pr.showInHero ? 'is-featured-hero' : ''}`}
+                      id={spotlightPromo.slug}
+                      className="promo-spotlight-card"
                     >
-                      <div className="promo-public-media is-viet-media">
-                        <div className="viet-sunburst" aria-hidden="true" />
-                        <div className="viet-halftone" aria-hidden="true" />
-                        <span className="viet-sparkle sp-1" aria-hidden="true">✦</span>
-                        <span className="viet-sparkle sp-2" aria-hidden="true">★</span>
-                        <div className="viet-public-photo-frame">
-                          <img src={pr.imageUrl} alt={pr.title} loading="lazy" />
-                        </div>
-                        <div className="promo-public-badges">
+                      <div className="promo-spotlight-visual">
+                        <img
+                          src={spotlightPromo.imageUrl}
+                          alt={spotlightPromo.title}
+                          className="promo-fullbleed-img"
+                          loading="eager"
+                        />
+                        <div className="promo-visual-scrim" aria-hidden="true" />
+                        <div className="promo-visual-top">
                           <span className="viet-ribbon-tag">
                             <span className="hero-promo-live-dot" aria-hidden="true" />
-                            {pr.badge || 'PROMO TERSEDIA'}
+                            {spotlightPromo.badge || 'PROMO TERSEDIA'}
                           </span>
-                          {pr.showInHero && (
-                            <span className="promo-highlight-chip">★ Highlight Utama</span>
-                          )}
+                          <span className="promo-highlight-chip">★ Highlight Utama</span>
                         </div>
-                        <div className="promo-card-3d-badge">
-                          <span className="promo-3d-shine" aria-hidden="true" />
-                          <span className="promo-3d-kicker">✦ HOT DEAL</span>
-                          <strong className="promo-3d-value">
-                            {pr.discountLabel || 'Penawaran Spesial'}
-                          </strong>
+                        <div className="promo-visual-bottom">
+                          <div className="promo-card-3d-badge is-inline-dock">
+                            <span className="promo-3d-shine" aria-hidden="true" />
+                            <span className="promo-3d-kicker">✦ HOT DEAL</span>
+                            <strong className="promo-3d-value">
+                              {spotlightPromo.discountLabel || 'Penawaran Spesial'}
+                            </strong>
+                          </div>
                         </div>
                       </div>
 
-                      <div className="promo-public-body">
+                      <div className="promo-spotlight-body">
                         <div className="promo-public-meta">
-                          {pr.promoCode && (
-                            <span className="promo-code-box">
-                              <span>Kode Promo:</span>
-                              <strong>{pr.promoCode}</strong>
-                              <CopyTextButton value={pr.promoCode} label="Salin" className="btn light btn-xs" />
-                            </span>
-                          )}
-                          <span className="promo-valid-chip">
-                            Berlaku s/d {formatPromoValidDate(pr.validUntil)}
+                          <span className="promo-valid-pill">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <rect x="3" y="4" width="18" height="18" rx="2" />
+                              <path d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
+                            <span>Berlaku s/d {formatPromoValidDate(spotlightPromo.validUntil)}</span>
                           </span>
                         </div>
 
-                        <h2>{pr.title}</h2>
-                        <p className="promo-public-sub">{pr.subtitle}</p>
-                        {pr.description && <p className="promo-public-desc">{pr.description}</p>}
+                        <h3>{spotlightPromo.title}</h3>
+                        <p className="promo-public-sub">{spotlightPromo.subtitle}</p>
+                        {spotlightPromo.description && (
+                          <p className="promo-public-desc">{spotlightPromo.description}</p>
+                        )}
 
-                        {pr.terms.length > 0 && (
+                        {spotlightPromo.promoCode && (
+                          <div className="promo-voucher-ticket">
+                            <div className="promo-voucher-left">
+                              <small>KODE VOUCHER PROMO</small>
+                              <strong>{spotlightPromo.promoCode}</strong>
+                            </div>
+                            <CopyTextButton
+                              value={spotlightPromo.promoCode}
+                              label="Salin Kode"
+                              className="btn gold btn-xs"
+                            />
+                          </div>
+                        )}
+
+                        {spotlightPromo.terms.length > 0 && (
                           <div className="promo-terms-box">
                             <small>Syarat &amp; Ketentuan</small>
                             <ul className="check-list">
-                              {pr.terms.map((t) => (
+                              {spotlightPromo.terms.map((t) => (
                                 <li key={t}>{t}</li>
                               ))}
                             </ul>
@@ -1239,13 +1315,13 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
 
                         <div className="promo-public-actions">
                           <a
-                            href={waHref}
+                            href={spWaHref}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="btn gold btn-shine"
                           >
                             <WhatsAppIcon size={16} />
-                            <span>{pr.ctaLabel || 'Klaim Promo via WA'}</span>
+                            <span>{spotlightPromo.ctaLabel || 'Klaim Promo via WA'}</span>
                           </a>
                           <Btn href="/booking" kind="light">
                             Booking Unit Sekarang
@@ -1254,8 +1330,140 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                       </div>
                     </article>
                   );
-                })}
-              </div>
+                })()}
+
+                {/* Secondary Active Promos in 2-Column Modern Grid */}
+                {otherPromos.length > 0 && (
+                  <div className="promo-more-wrap">
+                    <div className="promo-block-head">
+                      <span className="eyebrow">Pilihan Lainnya</span>
+                      <h2>Campaign Promo Aktif Lainnya</h2>
+                    </div>
+
+                    <div className="promo-modern-grid">
+                      {otherPromos.map((pr) => {
+                        const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(pr.waMessage)}`;
+                        return (
+                          <article
+                            key={pr.id || pr.slug}
+                            id={pr.slug}
+                            className="promo-modern-card"
+                          >
+                            <div className="promo-modern-media">
+                              <img
+                                src={pr.imageUrl}
+                                alt={pr.title}
+                                className="promo-fullbleed-img"
+                                loading="lazy"
+                              />
+                              <div className="promo-visual-scrim" aria-hidden="true" />
+                              <div className="promo-visual-top">
+                                <span className="viet-ribbon-tag">
+                                  <span className="hero-promo-live-dot" aria-hidden="true" />
+                                  {pr.badge || 'PROMO TERSEDIA'}
+                                </span>
+                              </div>
+                              <div className="promo-visual-bottom">
+                                <div className="promo-card-3d-badge is-inline-dock is-compact-badge">
+                                  <span className="promo-3d-shine" aria-hidden="true" />
+                                  <span className="promo-3d-kicker">✦ HOT DEAL</span>
+                                  <strong className="promo-3d-value">
+                                    {pr.discountLabel || 'Penawaran Spesial'}
+                                  </strong>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="promo-modern-body">
+                              <div className="promo-public-meta">
+                                <span className="promo-valid-pill">
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <path d="M16 2v4M8 2v4M3 10h18" />
+                                  </svg>
+                                  <span>Berlaku s/d {formatPromoValidDate(pr.validUntil)}</span>
+                                </span>
+                              </div>
+
+                              <h3>{pr.title}</h3>
+                              <p className="promo-public-sub">{pr.subtitle}</p>
+                              {pr.description && <p className="promo-public-desc">{pr.description}</p>}
+
+                              {pr.promoCode && (
+                                <div className="promo-voucher-ticket is-compact">
+                                  <div className="promo-voucher-left">
+                                    <small>KODE PROMO</small>
+                                    <strong>{pr.promoCode}</strong>
+                                  </div>
+                                  <CopyTextButton
+                                    value={pr.promoCode}
+                                    label="Salin"
+                                    className="btn gold btn-xs"
+                                  />
+                                </div>
+                              )}
+
+                              {pr.terms.length > 0 && (
+                                <ul className="promo-mini-terms">
+                                  {pr.terms.slice(0, 3).map((t) => (
+                                    <li key={t}>{t}</li>
+                                  ))}
+                                </ul>
+                              )}
+
+                              <div className="promo-public-actions" style={{ marginTop: 'auto' }}>
+                                <a
+                                  href={waHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn gold btn-shine btn-sm"
+                                >
+                                  <WhatsAppIcon size={15} />
+                                  <span>{pr.ctaLabel || 'Klaim via WA'}</span>
+                                </a>
+                                <Btn href="/booking" kind="light btn-sm">
+                                  Booking Unit
+                                </Btn>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3-Step Promo Claim Guide */}
+                <div className="promo-how-box">
+                  <div className="promo-how-head">
+                    <span className="eyebrow">Panduan Singkat</span>
+                    <h3>Cara Mudah Klaim Promo HIFARA</h3>
+                  </div>
+                  <div className="promo-how-grid">
+                    <div className="promo-how-step">
+                      <span className="promo-how-num">01</span>
+                      <div>
+                        <strong>Pilih Promo &amp; Salin Kode</strong>
+                        <p>Tentukan penawaran yang sesuai agenda perjalanan Anda lalu klik tombol Salin pada tiket voucher.</p>
+                      </div>
+                    </div>
+                    <div className="promo-how-step">
+                      <span className="promo-how-num">02</span>
+                      <div>
+                        <strong>Konfirmasi Jadwal via WA</strong>
+                        <p>Klik tombol klaim WhatsApp atau sertakan kode promo saat mengisi formulir booking unit online.</p>
+                      </div>
+                    </div>
+                    <div className="promo-how-step">
+                      <span className="promo-how-num">03</span>
+                      <div>
+                        <strong>Nikmati Potongan Resmi</strong>
+                        <p>Tim admin langsung memverifikasi ketersediaan unit dan menerbitkan invoice resmi dengan harga promo.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
             ) : (
               <div className="card" style={{ textAlign: 'center', padding: '44px 24px' }}>
                 <span className="eyebrow">Informasi Promo</span>
@@ -1472,7 +1680,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         title: 'Kontrak Bulanan & Layanan Prioritas',
         desc: 'Solusi hemat waktu untuk perusahaan yang rutin membutuhkan kendaraan operasional direksi atau tamu berkala setiap bulan tanpa pusing perawatan mobil.',
         points: ['Prioritas ketersediaan unit kapan pun dibutuhkan', 'Perawatan, servis & kesiapan unit kami tangani penuh', 'Skema tagihan resmi dan rekap pemakaian rutin'],
-        img: '/images/alphard-interior.jpg',
+        img: '/images/mercedes-benz-sclass.jpg',
       },
     ];
 
@@ -1581,7 +1789,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
           <div className="wrap">
             <div className="section-center">
               <span className="eyebrow">02 / Keunggulan Utama (USP)</span>
-              <h2>Mengapa Perusahaan Memilih HIFARA Medan?</h2>
+              <h2>Mengapa Perusahaan Memilih HIFARA?</h2>
               <p>
                 Enam keunggulan nyata yang membuat tim operasional, sekretaris direksi, dan panitia
                 acara jauh lebih tenang saat bekerja sama dengan kami.
@@ -1769,7 +1977,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       <>
         <PageHero
           eyebrow="Layanan Pelanggan & Kontak"
-          title="Hubungi Tim HIFARA Medan"
+          title="Hubungi Tim HIFARA"
           desc="Konsultasikan rencana perjalanan, penjemputan Bandara Kualanamu, atau kebutuhan armada rombongan Anda bersama tim kami."
         />
         <section className="section">
@@ -1778,7 +1986,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <div className="card">
                 <img
                   src="/images/chauffeur-corporate.jpg"
-                  alt="Tim operasional dan armada HIFARA Medan"
+                  alt="Tim operasional dan armada HIFARA"
                   style={{ marginBottom: 18 }}
                 />
                 <span className="eyebrow">PT. Hilya Fatiyah Rachmat</span>
@@ -1847,7 +2055,16 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
     );
   } else if (p === 'galeri') {
     const dbGallery = (await list('content'))
-      .filter((x) => x.published && x.slug.startsWith('galeri-') && x.image_url)
+      .filter((x) => {
+        if (!x.published || !x.slug.startsWith('galeri-') || !x.image_url) return false;
+        const slugLower = String(x.slug).toLowerCase();
+        const imgLower = String(x.image_url).toLowerCase();
+        return (
+          !slugLower.includes('interior') &&
+          !slugLower.includes('kabin') &&
+          !imgLower.includes('interior')
+        );
+      })
       .map((x) => ({
         slug: String(x.slug),
         title: String(x.title),
@@ -1861,8 +2078,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       <>
         <PageHero
           eyebrow="Galeri Visual"
-          title="Armada, Kabin & Pengalaman Perjalanan"
-          desc="Jelajahi tampilan nyata eksterior dan interior armada Toyota Alphard serta Hiace Premio HIFARA. Klik foto untuk tampilan layar penuh."
+          title="Armada & Pengalaman Perjalanan"
+          desc="Jelajahi tampilan nyata armada Toyota Alphard, Mercedes-Benz, Innova, serta Hiace Premio HIFARA dalam berbagai agenda perjalanan. Klik foto untuk tampilan layar penuh."
         />
         <section className="section">
           <div className="wrap">
@@ -1960,7 +2177,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                   Booking Unit Sekarang
                 </Btn>
                 <Btn href="/galeri" kind="light">
-                  Lihat Galeri Kabin
+                  Lihat Galeri Armada
                 </Btn>
               </div>
             </div>
@@ -1980,15 +2197,15 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <div className="about-collage-sub-grid">
                 <div className="about-collage-sub card">
                   <img
-                    src="/images/alphard-interior.jpg"
-                    alt="Kabin Executive Lounge Toyota Alphard HIFARA"
+                    src="/images/mercedes-benz-sclass.jpg"
+                    alt="Armada Mercedes-Benz Flagship HIFARA"
                     loading="lazy"
                   />
                 </div>
                 <div className="about-collage-sub card">
                   <img
-                    src="/images/hiace-interior.jpg"
-                    alt="Kabin VIP Captain Seat Hiace Premio HIFARA"
+                    src="/images/service-wisata-view.jpg"
+                    alt="Armada Hiace Premio Wisata HIFARA"
                     loading="lazy"
                   />
                 </div>
@@ -2296,7 +2513,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         <PageHero
           eyebrow="Pusat Bantuan"
           title="Pertanyaan yang Sering Diajukan"
-          desc="Temukan jawaban cepat mengenai proses reservasi, penjemputan Kualanamu, pembayaran DP, hingga layanan korporat HIFARA Medan."
+          desc="Temukan jawaban cepat mengenai proses reservasi, penjemputan Kualanamu, pembayaran DP, hingga layanan korporat HIFARA."
         />
         <section className="section">
           <div className="wrap">
