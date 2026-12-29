@@ -204,7 +204,7 @@ export default function AdminUsersManager({
                           <span>{u.phone}</span>
                         </a>
                       ) : (
-                        <span className="crud-row-sub">—</span>
+                        <span className="crud-row-sub">-</span>
                       )}
                     </td>
                     <td>
@@ -317,7 +317,7 @@ export default function AdminUsersManager({
             </button>
             <span className="eyebrow">Detail Akun Pengguna</span>
             <h3>{previewUser.name || 'Pengguna HIFARA'}</h3>
-            <p className="crud-modal-sub">{previewUser.email || '—'}</p>
+            <p className="crud-modal-sub">{previewUser.email || '-'}</p>
 
             <div className="crud-preview-grid">
               <div className="crud-preview-item">
@@ -332,7 +332,7 @@ export default function AdminUsersManager({
               </div>
               <div className="crud-preview-item">
                 <small>WhatsApp</small>
-                <div>{previewUser.phone || '—'}</div>
+                <div>{previewUser.phone || '-'}</div>
               </div>
               <div className="crud-preview-item">
                 <small>Status Email</small>
@@ -461,7 +461,7 @@ export default function AdminUsersManager({
             </button>
             <span className="eyebrow">Perbarui Akun</span>
             <h3>Edit Pengguna: {editUser.name}</h3>
-            <p className="crud-modal-sub">{editUser.email || '—'}</p>
+            <p className="crud-modal-sub">{editUser.email || '-'}</p>
 
             <form action={action} className="form">
               <input type="hidden" name="mode" value="user_update" />
@@ -506,7 +506,7 @@ export default function AdminUsersManager({
                 <div className="field-span-2">
                   <PasswordInput
                     name="password"
-                    label="Reset Kata Sandi Baru (Opsional — kosongkan jika tidak diubah)"
+                    label="Reset Kata Sandi Baru (Opsional - kosongkan jika tidak diubah)"
                     placeholder="Kosongkan jika tetap menggunakan sandi lama"
                   />
                 </div>

@@ -184,7 +184,7 @@ export const showcaseVehicles: VehicleSpec[] = [
       { src: '/images/innova-zenix-vip.jpg', caption: 'Tampak Depan Samping Toyota Innova Reborn / Zenix' },
     ],
     shortDesc:
-      'Toyota Kijang Innova Reborn & Innova Zenix Hybrid yang tangguh, hemat, dan lapang—pilihan paling fleksibel untuk perjalanan dinas, antar-jemput bandara, hingga wisata keluarga.',
+      'Toyota Kijang Innova Reborn & Innova Zenix Hybrid yang tangguh, hemat, dan lapang-pilihan paling fleksibel untuk perjalanan dinas, antar-jemput bandara, hingga wisata keluarga.',
     description:
       'Innova Reborn / Zenix menghadirkan keseimbangan ideal antara kenyamanan kabin keluarga, ketangguhan mesin untuk rute dalam maupun luar kota, dan efisiensi biaya operasional. Sangat cocok untuk kunjungan kerja instansi/korporat, antar-jemput bandara, hingga perjalanan keluarga.',
     highlights: [
@@ -386,7 +386,7 @@ export const showcaseGallery: GalleryItem[] = [
     slug: 'galeri-alphard-pearl-wedding',
     title: 'Luxury Wedding Car Decoration',
     category: 'Wedding & Event',
-    body: 'Pilihan utama untuk hari spesial — unit Mercedes-Benz & Alphard / Vellfire berhiasan wedding elegan dengan koordinasi bersama Wedding Organizer.',
+    body: 'Pilihan utama untuk hari spesial - unit Mercedes-Benz & Alphard / Vellfire berhiasan wedding elegan dengan koordinasi bersama Wedding Organizer.',
     image_url: '/images/wedding-alphard.jpg',
   },
   {
@@ -447,7 +447,7 @@ export const testimonials: TestimonialItem[] = [
   },
   {
     quote:
-      'Keluarga besar kami menyewa Hiace Premio Luxury 9 Seat untuk perjalanan ke Berastagi dan Parapat Danau Toba. Orang tua sangat nyaman dengan captain seat dan hiburannya—benar-benar serasa kelas bisnis.',
+      'Keluarga besar kami menyewa Hiace Premio Luxury 9 Seat untuk perjalanan ke Berastagi dan Parapat Danau Toba. Orang tua sangat nyaman dengan captain seat dan hiburannya-benar-benar serasa kelas bisnis.',
     author: 'dr. Nadia Kusuma, Sp.A',
     role: 'Dokter Spesialis · Medan Johor',
     avatar: '/images/avatar-client-2.jpg',

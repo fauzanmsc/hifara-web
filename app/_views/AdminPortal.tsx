@@ -600,7 +600,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
         ledgerIncomes.push({
           id: `inv-${code}`,
           date: payDate,
-          detail: `Pembayaran ${inv.invoiceNumber} — ${inv.items[0]?.description || 'Layanan Sewa'}`,
+          detail: `Pembayaran ${inv.invoiceNumber} - ${inv.items[0]?.description || 'Layanan Sewa'}`,
           recipient: inv.businessName
             ? `${inv.customerName} (${inv.businessName})`
             : inv.customerName || 'PT HIFARA GROUP',
@@ -618,7 +618,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
       ledgerIncomes.push({
         id: `pay-${pay.id}`,
         date: toJakartaYmd(pay.created_at),
-        detail: `Pembayaran Reservasi ${code} — ${bMatch?.snapshot?.fleet || 'Armada HIFARA'}`,
+        detail: `Pembayaran Reservasi ${code} - ${bMatch?.snapshot?.fleet || 'Armada HIFARA'}`,
         recipient: String(bMatch?.guest_name || bMatch?.snapshot?.guest_name || 'PT HIFARA GROUP'),
         amount: Number(pay.amount || 0),
         statusLabel: 'Diterima',
@@ -848,7 +848,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
         ? 'Laporan Keuangan'
         : isAnalyticsPage
         ? 'Analisis Pemesanan'
-        : 'Dashboard — Ringkasan Bisnis HIFARA';
+        : 'Dashboard - Ringkasan Bisnis HIFARA';
     const dashDesc =
       p === 'rekap-pemasukan'
         ? 'Pantau seluruh pemasukan sewa (DP & Pelunasan) secara terperinci, siap filter periode, cetak PDF, dan ekspor CSV.'
@@ -1052,8 +1052,8 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
           code: String(b.code || ''),
           fleet: String(b.snapshot?.fleet || 'Armada HIFARA'),
           packageName: String(b.snapshot?.package || 'Paket Rental'),
-          destination: String(b.destination || '—'),
-          pickup: String(b.pickup || '—'),
+          destination: String(b.destination || '-'),
+          pickup: String(b.pickup || '-'),
           startLabel: waktu(b.start_at),
           endLabel: waktu(b.end_at),
           status: st,
@@ -1557,7 +1557,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
             const firstToken = o.toLowerCase().split(/[\s/]+/)[0];
             return low.includes(firstToken) || (firstToken === 'alphard' && low.includes('vellfire')) || (firstToken === 'innova' && low.includes('zenix')) || (firstToken === 'mercedes-benz' && (low.includes('mercedes') || low.includes('mercy')));
           });
-          const unitLabel = matchedOfficial || desc.split('—')[0].split('-')[0].trim();
+          const unitLabel = matchedOfficial || desc.split('-')[0].split('-')[0].trim();
           const repeatCount = String(it.unit || '').toLowerCase() === 'unit' ? Math.max(1, Math.round(Number(it.qty) || 1)) : 1;
           for (let k = 0; k < repeatCount; k++) picked.push(unitLabel);
         }
@@ -1794,7 +1794,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
           <div>
             <h1>Database Pelanggan &amp; Mitra</h1>
             <p style={{ marginBottom: 0 }}>
-              Tercatat otomatis dari seluruh pemesanan (termasuk Non-User, Perusahaan/Company, dan Mitra R2R) — nama &amp; nomor HP yang sama otomatis digabungkan menjadi satu data.
+              Tercatat otomatis dari seluruh pemesanan (termasuk Non-User, Perusahaan/Company, dan Mitra R2R) - nama &amp; nomor HP yang sama otomatis digabungkan menjadi satu data.
             </p>
           </div>
           <Btn href="/admin/pengguna" kind="light btn-sm">

@@ -42,7 +42,7 @@ const QUICK_DESTS: QuickDest[] = [
     icon: 'calendar',
   },
   {
-    href: '/dokumentasi',
+    href: '/layanan-tambahan',
     label: 'Foto, Video & Drone',
     desc: 'Layanan dokumentasi foto, video & drone',
     keywords: 'foto video drone dokumentasi tambahan kamera',
@@ -194,7 +194,7 @@ export default function NotFoundInteractive({
             Ups! Sepertinya Kita <span className="gold-text">Keluar Jalur</span>
           </h1>
           <p className="nf-v2-desc">
-            Halaman yang Anda tuju mungkin sudah dipindahkan atau tautannya keliru. Tenang — cari
+            Halaman yang Anda tuju mungkin sudah dipindahkan atau tautannya keliru. Tenang - cari
             tujuan Anda di bawah atau biarkan tim kami mengantar kembali ke rute utama.
           </p>
 
@@ -225,7 +225,7 @@ export default function NotFoundInteractive({
 
           {noExactHit && (
             <small className="nf-v2-search-hint">
-              Tidak ditemukan rute tepat untuk &ldquo;{query}&rdquo; — pilih tujuan populer di bawah:
+              Tidak ditemukan rute tepat untuk &ldquo;{query}&rdquo; - pilih tujuan populer di bawah:
             </small>
           )}
 

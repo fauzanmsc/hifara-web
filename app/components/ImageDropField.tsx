@@ -47,7 +47,7 @@ export default function ImageDropField({
     }
     const objUrl = URL.createObjectURL(file);
     setPreview(objUrl);
-    setFileInfo(`${file.name} (${(file.size / 1024).toFixed(0)} KB) — siap unggah ke Supabase`);
+    setFileInfo(`${file.name} (${(file.size / 1024).toFixed(0)} KB) - siap unggah ke Supabase`);
   }
 
   function clearFile() {

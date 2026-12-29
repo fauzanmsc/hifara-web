@@ -38,7 +38,7 @@ function getPublicUrlForItem(page: string, row: Row): string | null {
   const slug = String(row.slug || '').trim().replace(/^\/+/, '');
   if (page === 'armada') return slug ? `/armada/${slug}` : '/armada';
   if (page === 'paket') return '/paket-rental';
-  if (page === 'layanan-tambahan') return '/dokumentasi';
+  if (page === 'layanan-tambahan') return '/layanan-tambahan';
   if (page === 'konten') {
     const low = slug.toLowerCase();
     if (!low) return '/';
@@ -386,7 +386,7 @@ export default function AdminCrudManager({
                         {rowThumb ? (
                           <img src={rowThumb} alt={x.name || x.title} className="crud-row-thumb" />
                         ) : (
-                          <span className="crud-no-thumb">—</span>
+                          <span className="crud-no-thumb">-</span>
                         )}
                       </td>
                     )}
@@ -447,7 +447,7 @@ export default function AdminCrudManager({
                     )}
                     {(isKonten || isAddons) && (
                       <td>
-                        <div className="crud-clamp-2">{x.body || x.description || '—'}</div>
+                        <div className="crud-clamp-2">{x.body || x.description || '-'}</div>
                       </td>
                     )}
                     <td>
@@ -569,7 +569,7 @@ export default function AdminCrudManager({
                         : 'Tidak / Nonaktif'
                       : f.name === 'price'
                       ? formatIDR(val)
-                      : String(val ?? '—') || '—';
+                      : String(val ?? '-') || '-';
                   return (
                     <div
                       key={f.name}

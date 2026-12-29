@@ -934,7 +934,7 @@ export async function adminAction(f: FormData) {
       back,
       isCompleted
         ? `Pengeluaran BBM Rp ${new Intl.NumberFormat('id-ID').format(amount)} (${driverName}) tercatat & status Selesai.`
-        : `Pengeluaran BBM Rp ${new Intl.NumberFormat('id-ID').format(amount)} (${driverName}) tercatat sebagai Terbayar (Belum Selesai — menunggu nota BBM).`
+        : `Pengeluaran BBM Rp ${new Intl.NumberFormat('id-ID').format(amount)} (${driverName}) tercatat sebagai Terbayar (Belum Selesai - menunggu nota BBM).`
     );
   } else if (mode === 'upload_fuel_receipt') {
     const fuelId = str(f, 'fuel_id');

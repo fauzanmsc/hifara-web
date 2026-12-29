@@ -304,7 +304,7 @@ export default function AdminCustomersHub({
 
                       <td className="dt-nowrap">
                         <strong style={{ fontVariantNumeric: 'tabular-nums' }}>
-                          {c.phone || '—'}
+                          {c.phone || '-'}
                         </strong>
                       </td>
 
@@ -318,7 +318,7 @@ export default function AdminCustomersHub({
                             maxWidth: 260,
                           }}
                         >
-                          {c.address || <span className="muted">—</span>}
+                          {c.address || <span className="muted">-</span>}
                         </div>
                       </td>
 
@@ -328,7 +328,7 @@ export default function AdminCustomersHub({
                             {c.email}
                           </a>
                         ) : (
-                          <span className="muted">—</span>
+                          <span className="muted">-</span>
                         )}
                       </td>
 

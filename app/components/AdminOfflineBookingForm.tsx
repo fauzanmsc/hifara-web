@@ -165,7 +165,7 @@ export default function AdminOfflineBookingForm({
           <label className="offline-field">
             <span>Akun Pelanggan</span>
             <select name="customer" required defaultValue="">
-              <option value="">— Pilih Pelanggan —</option>
+              <option value="">- Pilih Pelanggan -</option>
               {customers.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} {c.phone ? `· ${c.phone}` : ''}
@@ -184,7 +184,7 @@ export default function AdminOfflineBookingForm({
             >
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} — {p.quoteOnly ? 'Penawaran Khusus' : `${fmtRp(p.price)}/hr`}
+                  {p.name} - {p.quoteOnly ? 'Penawaran Khusus' : `${fmtRp(p.price)}/hr`}
                 </option>
               ))}
             </select>

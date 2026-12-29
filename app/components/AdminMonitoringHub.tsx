@@ -368,7 +368,7 @@ export default function AdminMonitoringHub({
     const assigned = order.dispatch?.units || [];
     const unitLines = assigned.map(
       (u, idx) =>
-        `${idx + 1}. *${u.vehicleName}*${u.plateNumber ? ` (Plat: ${u.plateNumber})` : ''} — Driver: *${
+        `${idx + 1}. *${u.vehicleName}*${u.plateNumber ? ` (Plat: ${u.plateNumber})` : ''} - Driver: *${
           u.driverName || 'Menyusul'
         }*${u.driverPhone ? ` (${u.driverPhone})` : ''}`
     );
@@ -666,7 +666,7 @@ export default function AdminMonitoringHub({
                       </span>
                       <span className="dt-route-line">
                         <i className="dt-route-dot is-to" aria-hidden="true" />
-                        <span>Tujuan: {order.destination || '—'}</span>
+                        <span>Tujuan: {order.destination || '-'}</span>
                       </span>
                     </div>
                     <div className="mon-ordered-tag">Armada dipesan: {order.unitSummary}</div>
@@ -1158,7 +1158,7 @@ export default function AdminMonitoringHub({
                                             )}
                                           </div>
                                           <small>
-                                            {d.phone || '—'}
+                                            {d.phone || '-'}
                                             {d.notes ? ` · ${d.notes}` : ''}
                                           </small>
                                         </div>

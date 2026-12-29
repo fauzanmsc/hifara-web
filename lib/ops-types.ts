@@ -155,7 +155,7 @@ export function buildFinancialLedger({
     entries.push({
       id: `wage-${w.id}`,
       date: payDate,
-      detail: `Upah Driver — ${w.vehicleName} (${w.days} hari)${w.bookingCode ? ` · ${w.bookingCode}` : ''}`,
+      detail: `Upah Driver - ${w.vehicleName} (${w.days} hari)${w.bookingCode ? ` · ${w.bookingCode}` : ''}`,
       recipient: w.driverName,
       expense: Math.round(w.totalAmount),
       income: 0,
@@ -170,7 +170,7 @@ export function buildFinancialLedger({
     entries.push({
       id: `fuel-${f.id}`,
       date: f.date,
-      detail: `Pengeluaran BBM — ${f.vehicleName}${f.notes ? ` (${f.notes})` : ''}`,
+      detail: `Pengeluaran BBM - ${f.vehicleName}${f.notes ? ` (${f.notes})` : ''}`,
       recipient: f.driverName,
       expense: Math.round(f.amount),
       income: 0,

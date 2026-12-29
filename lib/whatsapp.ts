@@ -54,7 +54,7 @@ const MONTHS_ID = [
 
 export function formatDateIndo(ymd: string): string {
   const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return ymd || '—';
+  if (!m) return ymd || '-';
   const y = Number(m[1]);
   const mo = Number(m[2]) - 1;
   const d = Number(m[3]);
@@ -70,7 +70,7 @@ export function buildWaUrl(phone: string, message: string): string {
   return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
 }
 
-// 01. Katalog unit kendaraan — Chat untuk Info Harga
+// 01. Katalog unit kendaraan - Chat untuk Info Harga
 export function buildPriceInquiryMessage(unitName: string): string {
   return [
     'Halo Admin HIFARA!',
@@ -89,7 +89,7 @@ export function buildPriceInquiryUrl(phone: string, unitName: string): string {
   return buildWaUrl(phone, buildPriceInquiryMessage(unitName));
 }
 
-// 02. Rencanakan Perjalanan Anda — Konsultasikan Perjalanan via WhatsApp
+// 02. Rencanakan Perjalanan Anda - Konsultasikan Perjalanan via WhatsApp
 export function buildTripConsultMessage(params: {
   pickup: string;
   destination: string;

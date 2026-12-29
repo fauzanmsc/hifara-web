@@ -124,7 +124,7 @@ export default function PartnerMarquee({ partners }: { partners: PartnerItem[] }
     <div
       ref={scrollerRef}
       className="marquee-wrap marquee-scrollable partner-logo-strip"
-      aria-label="Logo mitra HIFARA — geser kiri kanan dengan touchpad"
+      aria-label="Logo mitra HIFARA - geser kiri kanan dengan touchpad"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={pauseTemporarily}

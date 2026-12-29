@@ -60,7 +60,7 @@ export default function ExclusivePackageCard({
           <img
             key={`${s.src}-${i}`}
             src={s.src}
-            alt={s.label ? `${pkg.name} — ${s.label}` : pkg.name}
+            alt={s.label ? `${pkg.name} - ${s.label}` : pkg.name}
             loading="lazy"
             className={`pkg-slide-img ${i === activeSlide ? 'active' : ''}`}
           />

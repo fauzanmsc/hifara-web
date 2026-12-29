@@ -244,19 +244,25 @@ export default function LuxuryDatePicker({
         <div className="lux-cal-popover" role="dialog" aria-label={`Pilih ${label}`}>
           <div className="lux-cal-head">
             <button type="button" className="lux-cal-nav" onClick={prevMonth} aria-label="Bulan sebelumnya">
-              ‹
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
             </button>
             <strong>
               {MONTHS[viewMonth]} {viewYear}
             </strong>
             <button type="button" className="lux-cal-nav" onClick={nextMonth} aria-label="Bulan berikutnya">
-              ›
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
             </button>
           </div>
 
           <div className="lux-cal-weekdays">
-            {DAYS.map((d) => (
-              <span key={d}>{d}</span>
+            {DAYS.map((d, idx) => (
+              <span key={d} className={idx === 0 ? 'is-sunday' : undefined}>
+                {d}
+              </span>
             ))}
           </div>
 
@@ -264,6 +270,7 @@ export default function LuxuryDatePicker({
             {cells.map((d, i) => {
               if (!d) return <span key={`e-${i}`} className="lux-cal-empty" />;
               const disabled = isDisabledDay(viewYear, viewMonth, d);
+              const isSunday = i % 7 === 0;
               const isSelected =
                 parsed && parsed.year === viewYear && parsed.month === viewMonth && parsed.day === d;
               const isToday =
@@ -275,9 +282,9 @@ export default function LuxuryDatePicker({
                   key={d}
                   type="button"
                   disabled={disabled}
-                  className={`lux-cal-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''} ${
-                    disabled ? 'disabled' : ''
-                  }`}
+                  className={`lux-cal-day ${isSunday ? 'is-sunday' : ''} ${isSelected ? 'selected' : ''} ${
+                    isToday ? 'today' : ''
+                  } ${disabled ? 'disabled' : ''}`}
                   onClick={() => pickDay(d)}
                 >
                   {d}

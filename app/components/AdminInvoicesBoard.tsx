@@ -42,8 +42,8 @@ function ForwardedSwitch({
       className={`inv-switch-btn ${forwarded ? 'is-on' : ''} ${pending ? 'is-pending' : ''}`}
       title={
         forwarded
-          ? `Invoice ${invoiceNumber} sudah diteruskan — klik untuk ubah ke Belum`
-          : `Invoice ${invoiceNumber} belum diteruskan — klik untuk tandai Terkirim`
+          ? `Invoice ${invoiceNumber} sudah diteruskan - klik untuk ubah ke Belum`
+          : `Invoice ${invoiceNumber} belum diteruskan - klik untuk tandai Terkirim`
       }
       aria-label={`Status teruskan invoice ${invoiceNumber}: ${forwarded ? 'Terkirim' : 'Belum'}`}
     >
@@ -100,7 +100,7 @@ export default function AdminInvoicesBoard({
 
   return (
     <div className="crud-manager inv-board-root">
-      {/* 4 KPI CARDS — PROMINENT HERO ICON FIRST, THEN CARD DETAILS */}
+      {/* 4 KPI CARDS - PROMINENT HERO ICON FIRST, THEN CARD DETAILS */}
       <div className="inv-kpi-grid">
         <div className="inv-kpi-card is-gold">
           <div className="inv-kpi-ico is-gold" aria-hidden="true">

@@ -9034,7 +9034,7 @@
   box-shadow: 0 0 8px rgba(251, 113, 133, 0.65);
 }
 
-/* Light Mode — Analisis Pemesanan */
+/* Light Mode - Analisis Pemesanan */
 .dash-shell.is-admin-theme.is-admin-light .ba-dow-track {
   background: #f1f5f9;
   border-color: #e2e8f0;
@@ -9230,7 +9230,7 @@
   font-weight: 700;
 }
 
-/* Light Mode — Timeline */
+/* Light Mode - Timeline */
 .dash-shell.is-admin-theme.is-admin-light .drv-timeline-date-pill {
   background: #fef3c7;
   border-color: #fde68a;
@@ -9384,7 +9384,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Light Mode — Payroll Slip Cards */
+/* Light Mode - Payroll Slip Cards */
 .dash-shell.is-admin-theme.is-admin-light .wage-slip-card {
   background: #ffffff;
   border-color: #dbe3ef;
@@ -9800,6 +9800,10 @@
   text-transform: uppercase;
 }
 
+.hfr-date-weekdays span.is-sunday {
+  color: #f87171;
+}
+
 .hfr-date-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -9818,9 +9822,18 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
+.hfr-date-cell.is-sunday {
+  color: #f87171;
+}
+
 .hfr-date-cell:hover {
   background: rgba(240, 207, 112, 0.15);
   color: #f9e396;
+}
+
+.hfr-date-cell.is-sunday:hover {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
 }
 
 .hfr-date-cell.is-today {
@@ -10096,7 +10109,7 @@
 }
 
 /* =========================================
-   LIGHT MODE — LUXURY MODAL, DATE & UPLOAD
+   LIGHT MODE - LUXURY MODAL, DATE & UPLOAD
 ========================================= */
 .dash-shell.is-admin-theme.is-admin-light .modal-card.modal-crud-dark {
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
@@ -10189,13 +10202,26 @@
   color: #334155;
 }
 
+.dash-shell.is-admin-theme.is-admin-light .hfr-date-weekdays span.is-sunday {
+  color: #dc2626;
+}
+
 .dash-shell.is-admin-theme.is-admin-light .hfr-date-cell {
   color: #1e293b;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-date-cell.is-sunday {
+  color: #dc2626;
 }
 
 .dash-shell.is-admin-theme.is-admin-light .hfr-date-cell:hover {
   background: #fef3c7;
   color: #92400e;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-date-cell.is-sunday:hover {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .dash-shell.is-admin-theme.is-admin-light .hfr-date-footer {
@@ -10706,7 +10732,7 @@
   gap: 6px;
 }
 
-/* Light Mode — Scrollable Data Table + Sticky CTA */
+/* Light Mode - Scrollable Data Table + Sticky CTA */
 .dash-shell.is-admin-theme.is-admin-light .hfr-dt-shell {
   background: #ffffff;
   border-color: #dbe3ef;
@@ -11226,7 +11252,7 @@
   color: #f5d87e;
 }
 
-/* Light Mode — Monitoring Layanan */
+/* Light Mode - Monitoring Layanan */
 .dash-shell.is-admin-theme.is-admin-light .mon-alert-strip {
   background: #fffbeb;
   border-color: #fde68a;
@@ -11460,7 +11486,7 @@
   color: #fda4af;
 }
 
-/* Light Mode — Unified Nominal Input */
+/* Light Mode - Unified Nominal Input */
 .dash-shell.is-admin-theme.is-admin-light .rp-input-wrap,
 .dash-shell.is-admin-theme.is-admin-light .modal-card .rp-input-wrap {
   background: #ffffff !important;
@@ -11612,7 +11638,7 @@
   border-color: #f0cf70;
 }
 
-/* Light Mode — Payment Terms Builder */
+/* Light Mode - Payment Terms Builder */
 .dash-shell.is-admin-theme.is-admin-light .inv-term-row {
   background: #ffffff;
   border-color: #cbd5e1;
@@ -11769,7 +11795,7 @@
   cursor: pointer;
 }
 
-/* Light Mode — FAQ Manager */
+/* Light Mode - FAQ Manager */
 .dash-shell.is-admin-theme.is-admin-light .faq-admin-card {
   background: #ffffff;
   border-color: #dbe3ef;
@@ -12255,7 +12281,7 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   flex: none;
 }
 
-/* Light Mode — Visual Vehicle Banner & Driver Picker */
+/* Light Mode - Visual Vehicle Banner & Driver Picker */
 .dash-shell.is-admin-theme.is-admin-light .mon-veh-banner {
   background: linear-gradient(135deg, #fffbeb, #f8fafc);
   border-color: #fde68a;

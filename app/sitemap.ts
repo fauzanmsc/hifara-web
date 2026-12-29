@@ -12,7 +12,7 @@ const STATIC_PATHS: Array<{
   { path: '/paket-rental', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/promo', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/reservasi', changeFrequency: 'weekly', priority: 0.85 },
-  { path: '/dokumentasi', changeFrequency: 'monthly', priority: 0.75 },
+  { path: '/layanan-tambahan', changeFrequency: 'monthly', priority: 0.75 },
   { path: '/perusahaan', changeFrequency: 'monthly', priority: 0.75 },
   { path: '/galeri', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/tentang-kami', changeFrequency: 'monthly', priority: 0.7 },

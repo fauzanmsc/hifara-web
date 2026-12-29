@@ -392,7 +392,7 @@ export default function UnitBookingClient({
       }
     } catch {
       setSubmitError(
-        'Koneksi terganggu saat mengirim permintaan. Data formulir Anda tetap aman — silakan coba kembali.'
+        'Koneksi terganggu saat mengirim permintaan. Data formulir Anda tetap aman - silakan coba kembali.'
       );
     } finally {
       setSubmitting(false);
@@ -403,7 +403,7 @@ export default function UnitBookingClient({
 
   return (
     <div className="unit-booking-layout">
-      {/* LEFT COLUMN (40% Desktop, Sticky) — Section 03A & 04 */}
+      {/* LEFT COLUMN (40% Desktop, Sticky) - Section 03A & 04 */}
       <aside className="unit-booking-left">
         <div className="unit-booking-sticky">
           {/* 1. Foto & Galeri Kendaraan */}
@@ -504,7 +504,7 @@ export default function UnitBookingClient({
         </div>
       </aside>
 
-      {/* RIGHT COLUMN (60% Desktop) — Form Sections B, C, D, E, 05, 06 */}
+      {/* RIGHT COLUMN (60% Desktop) - Form Sections B, C, D, E, 05, 06 */}
       <form className="unit-booking-right" onSubmit={handleSubmit} noValidate>
         {/* 4. B. Data Customer */}
         <section className="card ub-form-card">
@@ -713,7 +713,7 @@ export default function UnitBookingClient({
           {exceedsTwelveHoursSameDay && (
             <div className="ub-overtime-notice" role="status">
               <strong>Pemberitahuan Durasi:</strong> Jadwal penyewaan dalam satu hari melebihi
-              standar 12 jam. Anda tetap dapat mengajukan permintaan ini — ketentuan tambahan waktu
+              standar 12 jam. Anda tetap dapat mengajukan permintaan ini - ketentuan tambahan waktu
               akan dikonfirmasi langsung oleh admin HIFARA.
             </div>
           )}
@@ -997,13 +997,13 @@ export default function UnitBookingClient({
             <div className="ub-summary-row">
               <dt>Jadwal Mulai</dt>
               <dd>
-                {startDate ? formatDateIndo(startDate) : '—'} · {startTime || '—'} {DEFAULT_TIMEZONE_LABEL}
+                {startDate ? formatDateIndo(startDate) : '-'} · {startTime || '-'} {DEFAULT_TIMEZONE_LABEL}
               </dd>
             </div>
             <div className="ub-summary-row">
               <dt>Jadwal Selesai</dt>
               <dd>
-                {endDate ? formatDateIndo(endDate) : '—'} · {endTime || '—'} {DEFAULT_TIMEZONE_LABEL}
+                {endDate ? formatDateIndo(endDate) : '-'} · {endTime || '-'} {DEFAULT_TIMEZONE_LABEL}
               </dd>
             </div>
             <div className="ub-summary-row">

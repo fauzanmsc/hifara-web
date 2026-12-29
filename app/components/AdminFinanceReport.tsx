@@ -170,10 +170,10 @@ export default function AdminFinanceReport({
 
   const printTitle =
     mode === 'income'
-      ? 'REKAP PEMASUKAN — HIFARA CAR RENTAL & TRAVEL'
+      ? 'REKAP PEMASUKAN - HIFARA CAR RENTAL & TRAVEL'
       : mode === 'expense'
-      ? 'REKAP PENGELUARAN — HIFARA CAR RENTAL & TRAVEL'
-      : 'LAPORAN KEUANGAN — HIFARA CAR RENTAL & TRAVEL';
+      ? 'REKAP PENGELUARAN - HIFARA CAR RENTAL & TRAVEL'
+      : 'LAPORAN KEUANGAN - HIFARA CAR RENTAL & TRAVEL';
 
   return (
     <div className="crud-manager inv-board-root finance-report-root">
@@ -599,14 +599,14 @@ export default function AdminFinanceReport({
                       {row.expense > 0 ? (
                         <strong style={{ color: '#fb7185' }}>{formatInvoiceRp(row.expense)}</strong>
                       ) : (
-                        <span className="muted">—</span>
+                        <span className="muted">-</span>
                       )}
                     </td>
                     <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                       {row.income > 0 ? (
                         <strong style={{ color: '#34d399' }}>{formatInvoiceRp(row.income)}</strong>
                       ) : (
-                        <span className="muted">—</span>
+                        <span className="muted">-</span>
                       )}
                     </td>
                   </tr>

@@ -192,7 +192,7 @@ export default function AdminBookingsBoard({
                       <div className="dt-route-box" title={b.destination}>
                         <span className="dt-route-line">
                           <i className="dt-route-dot is-to" aria-hidden="true" />
-                          <span>{b.destination || '—'}</span>
+                          <span>{b.destination || '-'}</span>
                         </span>
                       </div>
                     </td>

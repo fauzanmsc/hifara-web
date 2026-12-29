@@ -276,7 +276,7 @@ export default function AdminDriversHub({
                   <div>
                     <small>Alamat</small>
                     <p className="ops-driver-address" title={d.address || undefined}>
-                      {d.address || '—'}
+                      {d.address || '-'}
                     </p>
                   </div>
                   <div className="ops-driver-two-meta">
@@ -300,7 +300,7 @@ export default function AdminDriversHub({
                     <button
                       type="button"
                       className="ops-doc-chip is-ready"
-                      onClick={() => setDocPreview({ url: d.ktpUrl, title: `KTP — ${d.fullName}` })}
+                      onClick={() => setDocPreview({ url: d.ktpUrl, title: `KTP - ${d.fullName}` })}
                     >
                       ✓ Lihat KTP
                     </button>
@@ -311,7 +311,7 @@ export default function AdminDriversHub({
                     <button
                       type="button"
                       className="ops-doc-chip is-ready"
-                      onClick={() => setDocPreview({ url: d.simUrl, title: `SIM — ${d.fullName}` })}
+                      onClick={() => setDocPreview({ url: d.simUrl, title: `SIM - ${d.fullName}` })}
                     >
                       ✓ Lihat SIM
                     </button>

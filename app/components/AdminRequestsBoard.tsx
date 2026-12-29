@@ -168,7 +168,7 @@ export default function AdminRequestsBoard({
                           </span>
                           <div className="dt-user-copy">
                             <strong>{r.customer_name}</strong>
-                            <small>{r.customer_phone || '—'}</small>
+                            <small>{r.customer_phone || '-'}</small>
                           </div>
                         </div>
                       </td>
@@ -193,11 +193,11 @@ export default function AdminRequestsBoard({
                         <div className="dt-route-box" title={`${r.pickup_location} → ${r.destination}`}>
                           <span className="dt-route-line">
                             <i className="dt-route-dot is-from" aria-hidden="true" />
-                            <span>{r.pickup_location || '—'}</span>
+                            <span>{r.pickup_location || '-'}</span>
                           </span>
                           <span className="dt-route-line">
                             <i className="dt-route-dot is-to" aria-hidden="true" />
-                            <span>{r.destination || '—'}</span>
+                            <span>{r.destination || '-'}</span>
                           </span>
                         </div>
                       </td>
@@ -210,7 +210,7 @@ export default function AdminRequestsBoard({
                         </div>
                       </td>
 
-                      {/* 7. STATUS (Single Auto-Submit Pill Select — Clean & Compact) */}
+                      {/* 7. STATUS (Single Auto-Submit Pill Select - Clean & Compact) */}
                       <td className="dt-nowrap">
                         <form action={action} className="dt-status-form">
                           <input type="hidden" name="mode" value="request_status" />

@@ -179,8 +179,8 @@ export default function TripPlannerDock({ waPhone }: { waPhone: string }) {
 
       <div className="trip-planner-foot">
         <p className="trip-planner-note">
-          Durasi sewa standar adalah <strong>12 jam per hari</strong>. Untuk kebutuhan di luar
-          durasi tersebut, silakan konsultasikan dengan admin kami.
+          <strong>Gratis konsultasi &amp; cek ketersediaan unit langsung</strong> - respons cepat
+          dari tim admin HIFARA.
         </p>
 
         <button className="btn wa-cta-btn btn-shine" type="submit">

@@ -171,7 +171,7 @@ export default function InvoiceStudio({
 
   const applyUnitPreset = (idx: number, unitName: string) => {
     if (!unitName) return;
-    const dest = inv.rentalDestination ? ` — ${inv.rentalDestination}` : ' + Driver (12 Jam/Hari)';
+    const dest = inv.rentalDestination ? ` - ${inv.rentalDestination}` : ' + Driver (12 Jam/Hari)';
     updateItem(idx, {
       description: `Sewa ${unitName}${dest}`,
       unit: 'hari',
@@ -498,7 +498,7 @@ export default function InvoiceStudio({
             <div className="inv-editor-head">
               <div>
                 <h3>Pengaturan &amp; Isi Invoice</h3>
-                <small>Edit data di bawah — pratinjau &amp; kalkulasi langsung terupdate otomatis.</small>
+                <small>Edit data di bawah - pratinjau &amp; kalkulasi langsung terupdate otomatis.</small>
               </div>
               <div className="inv-live-pill">
                 <small>Total Tagihan</small>

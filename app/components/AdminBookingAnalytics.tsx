@@ -109,7 +109,7 @@ export default function AdminBookingAnalytics(props: BookingAnalyticsProps) {
         </div>
       </div>
 
-      {/* ROW 1: CUSTOMER BEHAVIOR — UNIT TERLARIS + POLA HARI PEMESANAN */}
+      {/* ROW 1: CUSTOMER BEHAVIOR - UNIT TERLARIS + POLA HARI PEMESANAN */}
       <div className="ba-grid-2">
         <section className="dash-card">
           <div className="dash-card-head">
@@ -218,7 +218,7 @@ export default function AdminBookingAnalytics(props: BookingAnalyticsProps) {
         </section>
       </div>
 
-      {/* ROW 2: BUSINESS BEHAVIOR — DRIVER LEADERBOARD + TOP CUSTOMERS + DESTINASI & REKOMENDASI */}
+      {/* ROW 2: BUSINESS BEHAVIOR - DRIVER LEADERBOARD + TOP CUSTOMERS + DESTINASI & REKOMENDASI */}
       <div className="analytics-decision-grid">
         {/* Driver Paling Sering Ditugaskan */}
         <section className="dash-card">
@@ -336,7 +336,7 @@ export default function AdminBookingAnalytics(props: BookingAnalyticsProps) {
                 {topUnit ? (
                   <>
                     <strong>{topUnit.name}</strong> memimpin permintaan sebesar{' '}
-                    <strong>{topUnit.sharePct}%</strong> ({topUnit.orders} order) — prioritaskan
+                    <strong>{topUnit.sharePct}%</strong> ({topUnit.orders} order) - prioritaskan
                     kesiapan unit &amp; stok cadangan.
                   </>
                 ) : (
@@ -350,7 +350,7 @@ export default function AdminBookingAnalytics(props: BookingAnalyticsProps) {
               <p>
                 {peakDay && peakDay.count > 0 ? (
                   <>
-                    Aktivitas pemesanan tertinggi terjadi pada hari <strong>{peakDay.day}</strong> —
+                    Aktivitas pemesanan tertinggi terjadi pada hari <strong>{peakDay.day}</strong> -
                     siapkan respons admin cepat &amp; penjadwalan driver pada hari puncak ini.
                   </>
                 ) : (
@@ -365,7 +365,7 @@ export default function AdminBookingAnalytics(props: BookingAnalyticsProps) {
                 {topDriver ? (
                   <>
                     Driver paling aktif: <strong>{topDriver.name}</strong> ({topDriver.trips} trip /{' '}
-                    {topDriver.totalDays} hari) — perhatikan pemerataan jadwal agar operasional tetap prima.
+                    {topDriver.totalDays} hari) - perhatikan pemerataan jadwal agar operasional tetap prima.
                   </>
                 ) : (
                   'Catat penugasan di menu Upah Driver untuk melihat distribusi beban kerja driver.'

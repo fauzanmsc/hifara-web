@@ -238,7 +238,7 @@ export default function AdminFuelHub({
                         onClick={() =>
                           setPreviewUrl({
                             url: item.receiptUrl,
-                            title: `Nota BBM — ${item.driverName} (${formatInvoiceDateShort(item.date)})`,
+                            title: `Nota BBM - ${item.driverName} (${formatInvoiceDateShort(item.date)})`,
                           })
                         }
                       >

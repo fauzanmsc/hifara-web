@@ -220,7 +220,7 @@ export default function AvatarCropField({
           <div className="avatar-crop-meta">
             <strong>{croppedReady ? 'Foto baru telah dipotong rasio 1:1' : 'Rasio Foto Profil 1:1 (Square)'}</strong>
             <small>
-              Unggah foto vertikal maupun horizontal — sesuaikan zoom dan geser posisi sebelum disimpan.
+              Unggah foto vertikal maupun horizontal - sesuaikan zoom dan geser posisi sebelum disimpan.
             </small>
             <div className="avatar-crop-btns">
               <button

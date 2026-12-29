@@ -380,7 +380,7 @@ export default function AdminAnalytics(props: AnalyticsProps) {
         </section>
       </div>
 
-      {/* Row 3: Decision Analytics — Unit Terlaris, Driver Teraktif & Insight Operasional */}
+      {/* Row 3: Decision Analytics - Unit Terlaris, Driver Teraktif & Insight Operasional */}
       {(props.topVehicles || props.topDrivers || props.financialPulse) && (
         <div className="analytics-decision-grid">
           {/* Unit Kendaraan Terlaris */}

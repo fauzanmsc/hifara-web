@@ -216,7 +216,9 @@ export default function ModernDatePicker({
               onClick={() => stepMonth(-1)}
               aria-label="Bulan sebelumnya"
             >
-              ‹
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
             </button>
             <div className="hfr-date-selects">
               <select
@@ -248,13 +250,17 @@ export default function ModernDatePicker({
               onClick={() => stepMonth(1)}
               aria-label="Bulan berikutnya"
             >
-              ›
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
             </button>
           </div>
 
           <div className="hfr-date-weekdays" aria-hidden="true">
             {DAYS_SHORT_ID.map((d) => (
-              <span key={d}>{d}</span>
+              <span key={d} className={d === 'Min' ? 'is-sunday' : undefined}>
+                {d}
+              </span>
             ))}
           </div>
 
@@ -264,9 +270,9 @@ export default function ModernDatePicker({
                 <button
                   key={c.ymd}
                   type="button"
-                  className={`hfr-date-cell ${c.ymd === currentVal ? 'is-selected' : ''} ${
-                    c.ymd === todayYmd ? 'is-today' : ''
-                  }`}
+                  className={`hfr-date-cell ${idx % 7 === 6 ? 'is-sunday' : ''} ${
+                    c.ymd === currentVal ? 'is-selected' : ''
+                  } ${c.ymd === todayYmd ? 'is-today' : ''}`}
                   onClick={() => commit(c.ymd)}
                 >
                   {c.day}

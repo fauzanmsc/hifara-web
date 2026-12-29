@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import SiteHeader from "../components/SiteHeader";
 import AlertModal from "../components/AlertModal";
 import HeroSlider from "../components/HeroSlider";
@@ -57,6 +57,15 @@ import {
   val,
 } from "./shared";
 
+function formatWaDisplay(wa: string): string {
+  const digits = String(wa || '').replace(/\D/g, '');
+  const local = digits.startsWith('62') ? digits.slice(2) : digits.replace(/^0+/, '');
+  if (local.length >= 9) {
+    return `(+62) ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
+  }
+  return local ? `(+62) ${local}` : '(+62) 812-4209-9798';
+}
+
 export async function PublicLayout({
   children,
   notice,
@@ -65,6 +74,7 @@ export async function PublicLayout({
   notice: string;
 }) {
   const [a, s] = await Promise.all([identity(), settings()]);
+  const footerWa = resolveAdminWa(s?.phone);
   return (
     <>
       <a className="skip" href="#konten">
@@ -93,33 +103,60 @@ export async function PublicLayout({
             <div className="footer-brand-col">
               <Brand theme="light" />
               <p className="footer-desc">
-                <strong>PT. Hilya Fatiyah Rachmat</strong> — Sewa Toyota Alphard &amp; Hiace Premio
-                dengan driver berpengalaman untuk kebutuhan bisnis, wisata, antar-jemput bandara &amp; acara spesial Anda.
+                <strong>PT. Hilya Fatiyah Rachmat</strong> - Penyedia layanan transportasi &amp;
+                perjalanan resmi dengan driver profesional untuk kebutuhan tour, bisnis, wedding,
+                dan lainnya.
               </p>
               <div className="footer-contact-list">
-                <span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  {s?.address || OFFICIAL_ADDRESS}
-                </span>
+                <div className="footer-contact-item is-address">
+                  <span className="footer-contact-ico" aria-hidden="true">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      shapeRendering="geometricPrecision"
+                    >
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <span className="footer-contact-text">{s?.address || OFFICIAL_ADDRESS}</span>
+                </div>
                 <a
-                  href={`https://wa.me/${resolveAdminWa(s?.phone)}`}
+                  href={`https://wa.me/${footerWa}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-wa-link"
+                  className="footer-contact-item footer-wa-link"
                 >
-                  <WhatsAppIcon size={15} />
-                  WhatsApp Admin · +{resolveAdminWa(s?.phone)}
+                  <span className="footer-contact-ico is-wa" aria-hidden="true">
+                    <WhatsAppIcon size={15} />
+                  </span>
+                  <span className="footer-contact-text">{formatWaDisplay(footerWa)}</span>
                 </a>
                 {s?.email && (
-                  <a href={`mailto:${s.email}`} className="footer-mail-link">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect width="20" height="16" x="2" y="4" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                    {s.email}
+                  <a href={`mailto:${s.email}`} className="footer-contact-item footer-mail-link">
+                    <span className="footer-contact-ico" aria-hidden="true">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        shapeRendering="geometricPrecision"
+                      >
+                        <rect width="20" height="16" x="2" y="4" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </span>
+                    <span className="footer-contact-text">{s.email}</span>
                   </a>
                 )}
               </div>
@@ -133,7 +170,7 @@ export async function PublicLayout({
               <Link href="/armada/hiace-premio">Hiace Premio</Link>
               <Link href="/paket-rental">Layanan Perjalanan</Link>
               <Link href="/promo">Promo &amp; Campaign</Link>
-              <Link href="/dokumentasi">Foto, Video, dan Drone</Link>
+              <Link href="/layanan-tambahan">Foto, Video, dan Drone</Link>
               <Link href="/perusahaan">Layanan Perusahaan</Link>
             </div>
 
@@ -143,7 +180,7 @@ export async function PublicLayout({
               <Link href="/galeri">Galeri Armada &amp; Trip</Link>
               <Link href="/booking">Booking Unit</Link>
               <Link href="/faq">Tanya Jawab (FAQ)</Link>
-              <Link href="/kontak">Kontak &amp; Peta Medan</Link>
+              <Link href="/kontak">Kontak &amp; Lokasi</Link>
               <Link href="/lacak-reservasi">Lacak Reservasi</Link>
             </div>
 
@@ -153,7 +190,7 @@ export async function PublicLayout({
                 <span className="footer-ops-dot" aria-hidden="true" />
                 <div>
                   <strong>Layanan Reservasi 24 Jam</strong>
-                  <small>Medan · Kualanamu (KNO) · Berastagi · Danau Toba</small>
+                  <small>Tour · Mobilitas Bisnis · Wedding · Bandara</small>
                 </div>
               </div>
               <Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link>
@@ -164,7 +201,7 @@ export async function PublicLayout({
           </div>
 
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} HIFARA · PT. Hilya Fatiyah Rachmat (Medan).</span>
+            <span>© {new Date().getFullYear()} HIFARA · PT. Hilya Fatiyah Rachmat.</span>
             <span>Armada Terawat · Driver Berpengalaman · Layanan Resmi</span>
           </div>
         </div>
@@ -217,15 +254,67 @@ export async function Home() {
             </h1>
             <div className="hero-lead-stack">
               <p className="hero-lead">
-                Mobil bersih terawat dan driver ramah berpengalaman, Siap mengantar anda dengan aman dan nyaman sampai di Tujuan.
+                Mobil bersih terawat dan driver ramah berpengalaman, Siap mengantar anda
+                <br className="hero-lead-br" /> dengan aman dan nyaman sampai di Tujuan.
               </p>
             </div>
-            <div className="actions">
-              <Btn href="/armada" kind="gold btn-shine">
-                Lihat Pilihan Mobil
+            <div className="actions hero-cta-group">
+              <Btn href="/armada" kind="gold btn-shine hero-cta-btn is-primary">
+                <svg
+                  className="hero-cta-ico"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  shapeRendering="geometricPrecision"
+                  aria-hidden="true"
+                >
+                  <path d="M19 17h2a1 1 0 0 0 1-1v-3a2 2 0 0 0-1.4-1.9L18 10l-2.4-3.6A2 2 0 0 0 14 5.5H8.5a2 2 0 0 0-1.7 1L4.6 10l-1.9.9A2 2 0 0 0 2 12.7V16a1 1 0 0 0 1 1h2" />
+                  <circle cx="7.5" cy="17" r="2" />
+                  <circle cx="16.5" cy="17" r="2" />
+                  <path d="M9.5 17h5" />
+                </svg>
+                <span>Lihat Pilihan Mobil</span>
+                <svg
+                  className="hero-cta-arrow"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  shapeRendering="geometricPrecision"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
               </Btn>
-              <Btn href="/reservasi" kind="outline">
-                Rencanakan Perjalanan
+              <Btn href="/reservasi" kind="outline hero-cta-btn is-secondary">
+                <svg
+                  className="hero-cta-ico is-gold-ico"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  shapeRendering="geometricPrecision"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="3" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                  <path d="m9 15 2 2 4-4" />
+                </svg>
+                <span>Rencanakan Perjalanan</span>
               </Btn>
             </div>
             <div className="hero-metrics hero-metrics-modern">
@@ -418,7 +507,7 @@ export async function Home() {
                 Abadikan setiap momen perjalanan, acara bisnis, maupun wedding Anda secara lengkap dalam satu paket dokumentasi profesional.
               </p>
             </div>
-            <Btn href="/dokumentasi" kind="light">
+            <Btn href="/layanan-tambahan" kind="light">
               Detail Dokumentasi
             </Btn>
           </div>
@@ -635,8 +724,8 @@ export async function Home() {
           <div className="section-head">
             <div>
               <span className="eyebrow">08 / Lokasi Kami</span>
-              <h2>Kantor &amp; Garasi Medan</h2>
-              <p>Melayani Medan Kota, Bandara Kualanamu (KNO), Berastagi &amp; Danau Toba.</p>
+              <h2>Kantor &amp; Pool Resmi</h2>
+              <p>Kunjungi kantor operasional kami atau hubungi tim admin untuk konsultasi perjalanan Anda.</p>
             </div>
           </div>
           <LocationMap
@@ -657,7 +746,7 @@ export async function Home() {
               </span>
               <h2>Mau Jalan ke Mana Hari Ini?</h2>
               <p>
-                Pilih mobil yang Anda butuhkan atau tanya langsung ke admin kami — kami siap bantu aturkan.
+                Pilih mobil yang Anda butuhkan atau tanya langsung ke admin kami - kami siap bantu aturkan.
               </p>
             </div>
             <div className="cta-concierge-actions">
@@ -728,7 +817,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <div className="spec-grid-4">
                 <div className="spec-box">
                   <small>Kode Reservasi</small>
-                  <strong>{kode || '—'}</strong>
+                  <strong>{kode || '-'}</strong>
                 </div>
                 <div className="spec-box">
                   <small>Pemesan</small>
@@ -949,7 +1038,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                   </div>
                   <div className="spec-box">
                     <small>DP</small>
-                    <strong>{Number(receipt.dp) > 0 ? rupiah(receipt.dp) : '—'}</strong>
+                    <strong>{Number(receipt.dp) > 0 ? rupiah(receipt.dp) : '-'}</strong>
                   </div>
                 </div>
                 <div className="actions">
@@ -1181,7 +1270,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         <PageHero
           eyebrow="Campaign & Penawaran Spesial"
           title="Promo Eksklusif HIFARA"
-          desc="Temukan penawaran spesial perjalanan VIP, Luxury Wedding Car, hingga Paket Wisata Eksklusif — salin kode voucher dan klaim langsung via WhatsApp."
+          desc="Temukan penawaran spesial perjalanan VIP, Luxury Wedding Car, hingga Paket Wisata Eksklusif - salin kode voucher dan klaim langsung via WhatsApp."
           bgImage={spotlightPromo?.imageUrl || '/images/promo/promo-vip-campaign.jpg'}
           actions={
             <>
@@ -1488,7 +1577,9 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         </section>
       </>
     );
-  } else if (p === 'dokumentasi' || p === 'layanan-tambahan') {
+  } else if (p === 'dokumentasi') {
+    permanentRedirect('/layanan-tambahan');
+  } else if (p === 'layanan-tambahan') {
     const [dbAddons, s] = await Promise.all([publicAddonsList(), settings()]);
     const cleanWa = resolveAdminWa(s?.phone);
     const addons = buildAddons(dbAddons.filter((x) => x.active));
@@ -1745,7 +1836,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <p>
                 <strong>Layanan Perusahaan HIFARA</strong> hadir sebagai mitra mobilitas profesional
                 di bawah badan usaha resmi <strong>PT. Hilya Fatiyah Rachmat</strong>. Kami menangani
-                seluruh detail operasional kendaraan — mulai dari kesiapan unit Alphard dan Hiace
+                seluruh detail operasional kendaraan - mulai dari kesiapan unit Alphard dan Hiace
                 Premio terbaru, jadwal penjemputan Kualanamu yang presisi, pengaturan banyak unit
                 untuk event, hingga administrasi invoice resmi kantor Anda.
               </p>
@@ -1784,7 +1875,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
           </div>
         </section>
 
-        {/* 02 / USP — KEUNGGULAN UTAMA UNTUK PERUSAHAAN */}
+        {/* 02 / USP - KEUNGGULAN UTAMA UNTUK PERUSAHAAN */}
         <section className="section section-warm">
           <div className="wrap">
             <div className="section-center">
@@ -1821,7 +1912,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 <span className="eyebrow">03 / Cakupan Layanan</span>
                 <h2>Solusi Lengkap untuk Setiap Agenda Bisnis</h2>
                 <p>
-                  Pilih layanan sesuai kebutuhan kantor Anda — dari kunjungan satu hari hingga kontrak berkala.
+                  Pilih layanan sesuai kebutuhan kantor Anda - dari kunjungan satu hari hingga kontrak berkala.
                 </p>
               </div>
               <Btn href="/armada" kind="light">
@@ -2109,7 +2200,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       <>
         <PageHero
           eyebrow="Profil Perusahaan · PT. Hilya Fatiyah Rachmat"
-          title={content?.published && content.title ? content.title : 'HIFARA — Mitra Transportasi VIP di Medan'}
+          title={content?.published && content.title ? content.title : 'HIFARA - Mitra Transportasi VIP di Medan'}
           desc="Mitra sewa mobil mewah resmi yang menghadirkan Toyota Alphard, Hiace Premio, Innova & Mercedes-Benz lengkap dengan driver profesional."
           bgImage="/images/chauffeur-corporate.jpg"
           extraBottom
@@ -2160,11 +2251,11 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
           <div className="wrap about-intro-grid">
             <div className="card about-story-card">
               <span className="eyebrow">01 / Profil &amp; Filosofi Perusahaan</span>
-              <h2>Lebih dari Sekadar Sewa Mobil — Kami Menjaga Reputasi Perjalanan Anda</h2>
+              <h2>Lebih dari Sekadar Sewa Mobil - Kami Menjaga Reputasi Perjalanan Anda</h2>
               <p className="pre about-story-body">
                 {content?.published && content.body && !content.body.includes('Konten contoh')
                   ? content.body
-                  : 'HIFARA (PT. Hilya Fatiyah Rachmat) hadir untuk membantu perjalanan Anda terasa lebih tenang, nyaman, dan tepat waktu.\n\nBaik untuk jemput tamu kantor di bandara, acara pernikahan, perjalanan dinas, maupun liburan keluarga, kami siapkan armada terbaik yang bersih dan terawat.\n\nDidukung driver yang sopan, hafal rute, serta tim admin yang cepat tanggap via WhatsApp, Anda tinggal duduk santai — urusan perjalanan biar kami yang tangani.'}
+                  : 'HIFARA (PT. Hilya Fatiyah Rachmat) hadir untuk membantu perjalanan Anda terasa lebih tenang, nyaman, dan tepat waktu.\n\nBaik untuk jemput tamu kantor di bandara, acara pernikahan, perjalanan dinas, maupun liburan keluarga, kami siapkan armada terbaik yang bersih dan terawat.\n\nDidukung driver yang sopan, hafal rute, serta tim admin yang cepat tanggap via WhatsApp, Anda tinggal duduk santai - urusan perjalanan biar kami yang tangani.'}
               </p>
               <div className="about-trust-chips">
                 <span>✦ Legalitas PT Resmi</span>
@@ -2319,8 +2410,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 {
                   badge: 'Wisata & Dokumentasi',
                   title: 'Wisata Sumut & Dokumentasi 4K',
-                  desc: 'Perjalanan nyaman ke Berastagi, Danau Toba, dan Samosir—dapat dilengkapi fotografer, videografer, dan drone 4K.',
-                  href: '/dokumentasi',
+                  desc: 'Perjalanan nyaman ke Berastagi, Danau Toba, dan Samosir-dapat dilengkapi fotografer, videografer, dan drone 4K.',
+                  href: '/layanan-tambahan',
                   cta: 'Layanan Dokumentasi',
                 },
               ].map((srv) => (

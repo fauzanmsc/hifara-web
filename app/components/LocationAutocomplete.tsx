@@ -201,7 +201,7 @@ export default function LocationAutocomplete({
             </>
           ) : (
             <div className="loc-auto-empty">
-              <div>Tidak ditemukan di daftar saran — Anda tetap dapat memakai alamat manual.</div>
+              <div>Tidak ditemukan di daftar saran - Anda tetap dapat memakai alamat manual.</div>
               {value.trim() && (
                 <button
                   type="button"

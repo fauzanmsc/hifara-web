@@ -14,7 +14,7 @@ const navEntries: NavEntry[] = [
   { href: '/armada', label: 'Armada', icon: 'car' },
   { href: '/paket-rental', label: 'Paket', icon: 'package' },
   { href: '/promo', label: 'Promo', icon: 'promo' },
-  { href: '/dokumentasi', label: 'Layanan', icon: 'camera' },
+  { href: '/layanan-tambahan', label: 'Layanan', icon: 'camera' },
   { href: '/perusahaan', label: 'Korporat', icon: 'briefcase' },
   { href: '/tentang-kami', label: 'Tentang', icon: 'info' },
   { href: '/kontak', label: 'Kontak', icon: 'phone' },
@@ -159,7 +159,7 @@ export default function SiteHeader({
             <img
               className="brand-logo"
               src="/hifara-light.svg"
-              alt="HIFARA — PT. Hilya Fatiyah Rachmat"
+              alt="HIFARA - PT. Hilya Fatiyah Rachmat"
             />
           </Link>
 

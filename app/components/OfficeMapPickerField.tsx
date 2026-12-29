@@ -276,7 +276,7 @@ export default function OfficeMapPickerField({
         <div>
           <span className="map-picker-title">Alamat Kantor Medan &amp; Titik Pin Google Maps</span>
           <small className="map-picker-sub">
-            Klik atau geser peta untuk menentukan titik pin — detail alamat &amp; koordinat otomatis terisi.
+            Klik atau geser peta untuk menentukan titik pin - detail alamat &amp; koordinat otomatis terisi.
           </small>
         </div>
         <a

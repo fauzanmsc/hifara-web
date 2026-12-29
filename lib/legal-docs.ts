@@ -398,10 +398,10 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         num: '06',
         title: 'Prosedur Pengajuan Pembatalan & Proses Transfer Refund',
         bullets: [
-          'Langkah 1 — Ajukan Permohonan: Masuk ke Portal Pelanggan (/akun) pada detail reservasi untuk klik Ajukan Pembatalan, atau hubungi WhatsApp Admin resmi dengan menyebutkan Kode Booking (HFR-...) dan alasan pembatalan.',
-          'Langkah 2 — Verifikasi & Pelepasan Slot: Tim admin memverifikasi status pembayaran serta menghitung nilai pengembalian dana sesuai matriks ketentuan, lalu melepas slot kendaraan secara otomatis.',
-          'Langkah 3 — Konfirmasi Rekening Tujuan: Untuk keamanan, pengembalian dana hanya ditransfer ke rekening bank atas nama pemesan atau rekening pengirim awal (bukan rekening pihak ketiga tanpa surat kuasa tertulis).',
-          'Langkah 4 — Pencairan Dana: Proses transfer refund oleh tim keuangan PT. Hilya Fatiyah Rachmat diselesaikan dalam 3 hingga 7 hari kerja setelah disetujui, lengkap dengan bukti transfer yang tercatat transparan pada riwayat transaksi Anda.',
+          'Langkah 1 - Ajukan Permohonan: Masuk ke Portal Pelanggan (/akun) pada detail reservasi untuk klik Ajukan Pembatalan, atau hubungi WhatsApp Admin resmi dengan menyebutkan Kode Booking (HFR-...) dan alasan pembatalan.',
+          'Langkah 2 - Verifikasi & Pelepasan Slot: Tim admin memverifikasi status pembayaran serta menghitung nilai pengembalian dana sesuai matriks ketentuan, lalu melepas slot kendaraan secara otomatis.',
+          'Langkah 3 - Konfirmasi Rekening Tujuan: Untuk keamanan, pengembalian dana hanya ditransfer ke rekening bank atas nama pemesan atau rekening pengirim awal (bukan rekening pihak ketiga tanpa surat kuasa tertulis).',
+          'Langkah 4 - Pencairan Dana: Proses transfer refund oleh tim keuangan PT. Hilya Fatiyah Rachmat diselesaikan dalam 3 hingga 7 hari kerja setelah disetujui, lengkap dengan bukti transfer yang tercatat transparan pada riwayat transaksi Anda.',
         ],
       },
       {

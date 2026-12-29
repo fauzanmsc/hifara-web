@@ -274,7 +274,7 @@ export function BookingTable({ items, admin = false }: { items: Row[]; admin?: b
                     <div className="dt-route-box" title={String(b.destination || '')}>
                       <span className="dt-route-line">
                         <i className="dt-route-dot is-to" aria-hidden="true" />
-                        <span>{b.destination || '—'}</span>
+                        <span>{b.destination || '-'}</span>
                       </span>
                     </div>
                   </td>
@@ -502,7 +502,7 @@ export async function Detail({ b, admin = false }: { b: Row; admin?: boolean }) 
                     </div>
                     <div className="detail-kv-span2">
                       <small>Catatan</small>
-                      <strong>{parsedNotes.cleanNotes || '—'}</strong>
+                      <strong>{parsedNotes.cleanNotes || '-'}</strong>
                     </div>
                   </div>
                 </div>

@@ -78,7 +78,7 @@ export function Brand({ theme = 'light' }: { theme?: 'light' | 'dark' }) {
       <img
         className="brand-logo"
         src={theme === 'dark' ? '/hifara-dark.svg' : '/hifara-light.svg'}
-        alt="HIFARA — Transportasi & Perjalanan"
+        alt="HIFARA - Transportasi & Perjalanan"
       />
     </Link>
   );
@@ -611,7 +611,7 @@ export function QuickBookingDock({ q = {} }: { q?: Search }) {
           </span>
           <h3>Cek Ketersediaan Alphard &amp; Hiace Premio</h3>
         </div>
-        <small>Pilih tanggal &amp; durasi sewa — rentang jam otomatis disesuaikan</small>
+        <small>Pilih tanggal &amp; durasi sewa - rentang jam otomatis disesuaikan</small>
       </div>
       <RentalSchedulePicker defaultStart={val(q, 'start')} defaultEnd={val(q, 'end')} compact />
       <div className="booking-dock-bottom">
@@ -766,7 +766,7 @@ export async function BookingForm({
               <h3>Rincian Pemesanan ({fleet.length} Armada Tersedia)</h3>
               <small>
                 {!a && !admin
-                  ? 'Anda memesan tanpa login (Tamu) — lengkapi data pemesan & keterangan perjalanan agar tim kami bisa langsung memproses.'
+                  ? 'Anda memesan tanpa login (Tamu) - lengkapi data pemesan & keterangan perjalanan agar tim kami bisa langsung memproses.'
                   : 'Lengkapi rincian perjalanan Anda di bawah ini.'}
               </small>
             </div>
@@ -823,7 +823,7 @@ export async function BookingForm({
               </div>
               <Input
                 name="guest_email"
-                label="Email (Opsional — untuk salinan tagihan)"
+                label="Email (Opsional - untuk salinan tagihan)"
                 type="email"
                 placeholder="nama@email.com"
               />
@@ -854,7 +854,7 @@ export async function BookingForm({
             >
               {packages.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.name} — {x.quote_only ? 'Minta penawaran' : rupiah(x.price) + '/hari (12 jam)'}
+                  {x.name} - {x.quote_only ? 'Minta penawaran' : rupiah(x.price) + '/hari (12 jam)'}
                 </option>
               ))}
             </Input>
@@ -883,7 +883,7 @@ export async function BookingForm({
             name="notes"
             label={
               !a && !admin
-                ? 'Keterangan Pemesanan (Wajib — tulis rute detail, nomor penerbangan, agenda, atau kebutuhan khusus)'
+                ? 'Keterangan Pemesanan (Wajib - tulis rute detail, nomor penerbangan, agenda, atau kebutuhan khusus)'
                 : 'Keterangan / catatan perjalanan'
             }
             type="textarea"
@@ -921,7 +921,7 @@ export function bookingStatus(b: Row) {
 
 export function formatPeriodWib(period: unknown): string {
   const raw = String(period || '').trim();
-  if (!raw) return '—';
+  if (!raw) return '-';
   const matches = raw.match(/"([^"]+)"/g);
   if (matches && matches.length >= 2) {
     const startRaw = matches[0].replace(/"/g, '').replace(' ', 'T');
@@ -985,14 +985,14 @@ export const PAGE_META: Record<
   galeri: {
     title: 'Galeri Armada & Perjalanan',
     ogTitle: 'Galeri Armada First-Class',
-    desc: 'Lihat detail interior Toyota Alphard & Hiace Premio VIP serta momen perjalanan klien HIFARA.',
+    desc: 'Lihat dokumentasi armada eksekutif serta momen perjalanan klien HIFARA.',
     tag: 'GALERI',
-    img: 'interior',
+    img: 'alphard',
   },
   'tentang-kami': {
     title: 'Tentang HIFARA',
     ogTitle: 'PT. Hilya Fatiyah Rachmat',
-    desc: 'Mengenal HIFARA — layanan sewa mobil mewah Alphard & Hiace Premio dengan driver profesional.',
+    desc: 'Mengenal HIFARA - layanan sewa mobil mewah Alphard & Hiace Premio dengan driver profesional.',
     tag: 'TENTANG KAMI',
     img: 'pearl',
   },
@@ -1004,7 +1004,7 @@ export const PAGE_META: Record<
     img: 'corporate',
   },
   faq: {
-    title: 'FAQ — Tanya Jawab',
+    title: 'FAQ - Tanya Jawab',
     ogTitle: 'Pertanyaan Umum Reservasi',
     desc: 'Panduan singkat seputar pemesanan, penjemputan Kualanamu, rute luar kota, dan pembayaran DP.',
     tag: 'FAQ',
@@ -1087,7 +1087,7 @@ export async function buildRouteMetadata({
     title = p === 'booking' ? `Booking ${niceName}` : niceName;
     ogTitle = p === 'booking' ? `Booking ${niceName}` : niceName;
     desc = match
-      ? `${match.categoryLabel} · ${match.capacity} Seat · Standar 12 Jam/Hari — ${match.shortDesc}`
+      ? `${match.categoryLabel} · ${match.capacity} Seat · Standar 12 Jam/Hari - ${match.shortDesc}`
       : 'Detail spesifikasi armada dan pengajuan booking unit VIP HIFARA.';
     tag = p === 'booking' ? 'BOOKING UNIT' : 'DETAIL ARMADA';
     img = slug.includes('hiace') ? 'hiace' : slug.includes('pearl') ? 'pearl' : 'alphard';

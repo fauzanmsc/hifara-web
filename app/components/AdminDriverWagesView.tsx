@@ -334,7 +334,7 @@ export default function AdminDriverWagesView({
                     className="ops-inline-link"
                     style={{ alignSelf: 'flex-start' }}
                     onClick={() =>
-                      setProofPreview({ url: w.proofUrl, title: `Bukti Transfer Upah — ${w.driverName}` })
+                      setProofPreview({ url: w.proofUrl, title: `Bukti Transfer Upah - ${w.driverName}` })
                     }
                   >
                     ✓ Lihat Bukti Transfer Upah →
@@ -686,7 +686,7 @@ export default function AdminDriverWagesView({
                   </div>
                   <div>
                     <small>Referensi Booking</small>
-                    <strong>{slipWage.bookingCode || '—'}</strong>
+                    <strong>{slipWage.bookingCode || '-'}</strong>
                   </div>
                 </div>
 
@@ -702,7 +702,7 @@ export default function AdminDriverWagesView({
                   <tbody>
                     <tr>
                       <td>
-                        Upah Operasional Driver — {slipWage.vehicleName}
+                        Upah Operasional Driver - {slipWage.vehicleName}
                         {slipWage.notes ? <div style={{ fontSize: 11, opacity: 0.75 }}>{slipWage.notes}</div> : null}
                       </td>
                       <td style={{ textAlign: 'center' }}>{slipWage.days} hari</td>

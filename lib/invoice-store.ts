@@ -305,7 +305,7 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
     const fleetName = String(bookingRow.snapshot?.fleet || 'Armada HIFARA');
     const pkgName = String(bookingRow.snapshot?.package || '');
     const dest = String(bookingRow.destination || '');
-    const desc = [fleetName, pkgName && `(${pkgName})`, dest && `— ${dest}`].filter(Boolean).join(' ');
+    const desc = [fleetName, pkgName && `(${pkgName})`, dest && `- ${dest}`].filter(Boolean).join(' ');
 
     const items: InvoiceLineItem[] = [
       {
@@ -396,7 +396,7 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
   const routeSuffix = `${req.pickup_location || 'Medan'} ke ${req.destination || 'Tujuan'}`;
   const items: InvoiceLineItem[] = parsedUnits.map((u, idx) => ({
     id: `item-${idx + 1}`,
-    description: `${u.count > 1 ? `${u.count} Unit ` : ''}${u.name} — ${routeSuffix}`,
+    description: `${u.count > 1 ? `${u.count} Unit ` : ''}${u.name} - ${routeSuffix}`,
     qty: days * u.count,
     unit: u.count > 1 ? 'unit·hari' : 'hari',
     price: 0,

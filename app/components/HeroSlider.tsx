@@ -188,10 +188,14 @@ export default function HeroSlider({
             {totalSlides > 1 && (
               <div className="hero-slider-arrows">
                 <button type="button" className="slider-arrow" aria-label="Promo sebelumnya" onClick={prev}>
-                  ‹
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
                 </button>
                 <button type="button" className="slider-arrow" aria-label="Promo berikutnya" onClick={next}>
-                  ›
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
                 </button>
               </div>
             )}
@@ -246,7 +250,41 @@ export default function HeroSlider({
                 <span>{currentPromo.ctaLabel || 'Klaim Promo via WA'}</span>
               </a>
               <Link href={`/promo#${currentPromo.slug}`} className="btn outline btn-sm hero-promo-more">
-                Semua Promo →
+                <svg
+                  className="hero-promo-more-tag"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  shapeRendering="geometricPrecision"
+                  aria-hidden="true"
+                >
+                  <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                  <path d="M13 5v2" />
+                  <path d="M13 17v2" />
+                  <path d="M13 11v2" />
+                </svg>
+                <span>Semua Promo</span>
+                <svg
+                  className="hero-promo-more-arrow"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  shapeRendering="geometricPrecision"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
               </Link>
             </div>
           </div>
@@ -294,10 +332,14 @@ export default function HeroSlider({
 
         <div className="hero-slider-arrows">
           <button type="button" className="slider-arrow" aria-label="Slide sebelumnya" onClick={prev}>
-            ‹
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
           </button>
           <button type="button" className="slider-arrow" aria-label="Slide berikutnya" onClick={next}>
-            ›
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
           </button>
         </div>
 
