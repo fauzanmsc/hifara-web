@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 
 const defaultTitle = 'Hifara Car Rental & Travel';
 const defaultDesc =
-  'Rental Toyota Alphard & Hiace Premio dengan supir profesional di Medan, Kualanamu (KNO), Berastagi & Danau Toba.';
+  'Rental Toyota Alphard, Hiace Premio, Innova & Mercedes-Benz dengan driver profesional untuk tour, mobilitas bisnis, wedding & antar-jemput bandara.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site()),

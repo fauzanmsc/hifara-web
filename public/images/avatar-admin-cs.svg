@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#2b3a5c"/>
+      <stop offset="52%" stop-color="#141f38"/>
+      <stop offset="100%" stop-color="#091020"/>
+    </radialGradient>
+    <radialGradient id="goldAura" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#f8df87" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f8df87" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skinGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#f7cfb1"/>
+      <stop offset="100%" stop-color="#e3ad86"/>
+    </linearGradient>
+    <linearGradient id="suitGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#1e2f52"/>
+      <stop offset="100%" stop-color="#0d172c"/>
+    </linearGradient>
+    <linearGradient id="headsetBand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="goldAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff1b8"/>
+      <stop offset="50%" stop-color="#e7be5b"/>
+      <stop offset="100%" stop-color="#b78424"/>
+    </linearGradient>
+    <linearGradient id="hairGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#262c3d"/>
+      <stop offset="100%" stop-color="#0f1421"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" fill="url(#bgGlow)"/>
+  <circle cx="128" cy="112" r="108" fill="url(#goldAura)"/>
+
+  <!-- Headset Headband (Behind/Over Crown) -->
+  <path d="M58 124 C58 68, 88 38, 128 38 C168 38, 198 68, 198 124" stroke="url(#headsetBand)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M64 118 C64 72, 92 44, 128 44 C164 44, 192 72, 192 118" stroke="url(#goldAccent)" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- Shoulders & Tailored Blazer -->
+  <path d="M36 256 C38 206, 68 182, 128 182 C188 182, 218 206, 220 256 Z" fill="url(#suitGrad)"/>
+
+  <!-- Crisp White Shirt V-neck -->
+  <path d="M101 182 L128 232 L155 182 Z" fill="#f8fafc"/>
+  <!-- Gold Tie / Collar Accent -->
+  <path d="M122 195 L134 195 L131 232 L128 240 L125 232 Z" fill="url(#goldAccent)"/>
+  <path d="M120 184 L128 197 L136 184 Z" fill="#d4a644"/>
+
+  <!-- Blazer Lapels -->
+  <path d="M101 182 L86 202 L106 214 L98 228 L128 242 L105 182 Z" fill="#162340"/>
+  <path d="M155 182 L170 202 L150 214 L158 228 L128 242 L151 182 Z" fill="#162340"/>
+  <!-- Tiny Gold HIFARA Lapel Pin -->
+  <circle cx="158" cy="216" r="4" fill="url(#goldAccent)"/>
+
+  <!-- Neck -->
+  <rect x="111" y="156" width="34" height="32" rx="14" fill="#dfa57e"/>
+  <path d="M111 164 Q128 178 145 164 L145 174 Q128 186 111 174 Z" fill="#c78a63" opacity="0.5"/>
+
+  <!-- Ears (behind earcups) -->
+  <ellipse cx="77" cy="126" rx="10" ry="15" fill="#e6b08a"/>
+  <ellipse cx="179" cy="126" rx="10" ry="15" fill="#e6b08a"/>
+
+  <!-- Face -->
+  <path d="M80 104 C80 72, 100 58, 128 58 C156 58, 176 72, 176 104 C176 142, 156 170, 128 170 C100 170, 80 142, 80 104 Z" fill="url(#skinGrad)"/>
+
+  <!-- Subtle Warm Cheeks -->
+  <ellipse cx="99" cy="134" rx="10" ry="5.5" fill="#e88d72" opacity="0.22"/>
+  <ellipse cx="157" cy="134" rx="10" ry="5.5" fill="#e88d72" opacity="0.22"/>
+
+  <!-- Neat Modern Hair -->
+  <path d="M77 110 C74 78, 92 50, 128 50 C164 50, 182 76, 179 110 C176 92, 166 80, 152 78 C136 76, 118 82, 104 76 C92 78, 82 92, 77 110 Z" fill="url(#hairGrad)"/>
+  <path d="M98 66 C116 54, 146 56, 164 70" stroke="#475569" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Eyebrows -->
+  <path d="M95 104 Q106 99 116 103" stroke="#1e2433" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 103 Q150 99 161 104" stroke="#1e2433" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Friendly Eyes -->
+  <ellipse cx="106" cy="117" rx="6" ry="6.8" fill="#171e2e"/>
+  <circle cx="108" cy="114.5" r="2.1" fill="#ffffff"/>
+  <ellipse cx="150" cy="117" rx="6" ry="6.8" fill="#171e2e"/>
+  <circle cx="152" cy="114.5" r="2.1" fill="#ffffff"/>
+
+  <!-- Nose -->
+  <path d="M128 118 L125 131 Q128 134 132 131" stroke="#cc8f68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Warm Welcoming Smile -->
+  <path d="M113 144 Q128 156 143 144" stroke="#8c4a36" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M117 146 Q128 152 139 146" fill="#ffffff" opacity="0.88"/>
+
+  <!-- Left & Right Over-Ear Support Headset Earcups -->
+  <!-- Left Earcup -->
+  <rect x="52" y="102" width="24" height="48" rx="12" fill="url(#headsetBand)" stroke="#475569" stroke-width="2"/>
+  <rect x="56" y="110" width="10" height="32" rx="5" fill="#0f172a"/>
+  <rect x="59" y="114" width="4" height="24" rx="2" fill="url(#goldAccent)"/>
+
+  <!-- Right Earcup (with Boom Mic Arm) -->
+  <rect x="180" y="102" width="24" height="48" rx="12" fill="url(#headsetBand)" stroke="#475569" stroke-width="2"/>
+  <rect x="190" y="110" width="10" height="32" rx="5" fill="#0f172a"/>
+  <rect x="193" y="114" width="4" height="24" rx="2" fill="url(#goldAccent)"/>
+
+  <!-- Boom Microphone Arm + Gold-Ringed Mic Capsule -->
+  <path d="M188 142 C186 158, 170 162, 146 158" stroke="#0f172a" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M188 142 C186 158, 170 162, 146 158" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <!-- Mic Capsule -->
+  <rect x="131" y="152" width="19" height="11" rx="5.5" fill="#0f172a" stroke="url(#goldAccent)" stroke-width="2"/>
+  <circle cx="137" cy="157.5" r="2" fill="#34d399"/>
+</svg>

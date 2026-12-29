@@ -365,7 +365,7 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
       paymentTerms: buildDefaultPaymentTerms(inferredDpPct),
       notes:
         cleanNotes ||
-        'Sudah termasuk unit armada terawat & supir resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
+        'Sudah termasuk unit armada terawat & driver resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
       forwardedToCustomer: false,
       forwardedAt: null,
     };
@@ -446,7 +446,7 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
     paymentTerms: buildDefaultPaymentTerms(INVOICE_COMPANY.defaultDpPercent),
     notes:
       reqCleanNotes ||
-      'Sudah termasuk unit armada terawat & supir resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
+      'Sudah termasuk unit armada terawat & driver resmi HIFARA. Mohon konfirmasi bukti transfer via WhatsApp Admin.',
     forwardedToCustomer: false,
     forwardedAt: null,
   };

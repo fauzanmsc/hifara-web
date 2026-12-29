@@ -20,7 +20,7 @@ export function buildLocalBusinessJsonLd({
     logo: `${baseUrl}/icon-256.png`,
     image: `${baseUrl}/images/hero-alphard.jpg`,
     description:
-      'Rental Toyota Alphard & Hiace Premio VIP lengkap dengan supir profesional untuk Medan, Bandara Kualanamu (KNO), Berastagi & Danau Toba.',
+      'Rental Toyota Alphard & Hiace Premio VIP lengkap dengan driver profesional untuk tour, bisnis, wedding & antar-jemput bandara.',
     telephone: formattedPhone,
     email,
     priceRange: 'Rp$$$',

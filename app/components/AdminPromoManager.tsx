@@ -7,9 +7,9 @@ import ModernDatePicker from './ModernDatePicker';
 import ModernFileUploadField from './ModernFileUploadField';
 
 const PRESET_BANNERS = [
-  { label: 'Campaign VIP & Corporate', url: '/images/promo/promo-vip-campaign.jpg' },
-  { label: 'Campaign Luxury Wedding', url: '/images/promo/promo-wedding-bundle.jpg' },
-  { label: 'Campaign Wisata Hiace', url: '/images/promo/promo-group-tour.jpg' },
+  { label: 'VIP & Corporate', url: '/images/promo/promo-vip-campaign.jpg' },
+  { label: 'Luxury Wedding', url: '/images/promo/promo-wedding-bundle.jpg' },
+  { label: 'Wisata Hiace', url: '/images/promo/promo-group-tour.jpg' },
 ];
 
 function SubmitBtn({ label, pendingLabel }: { label: string; pendingLabel: string }) {
@@ -60,7 +60,9 @@ export default function AdminPromoManager({
     setFormDescription('');
     setFormCtaLabel('Klaim Promo via WA');
     setFormWaMessage('Halo Admin HIFARA, saya ingin menanyakan detail promo spesial yang sedang berlangsung.');
-    setFormTerms('Berlaku untuk reservasi langsung melalui website atau WhatsApp resmi HIFARA.\nReservasi minimal H-3 sebelum tanggal pemakaian.');
+    setFormTerms(
+      'Berlaku untuk reservasi langsung melalui website atau WhatsApp resmi HIFARA.\nReservasi minimal H-3 sebelum tanggal pemakaian.'
+    );
     setFormActive(true);
     setFormShowInHero(false);
     setModalOpen(true);
@@ -165,57 +167,65 @@ export default function AdminPromoManager({
 
       {/* HERO STATUS BANNER INFO */}
       <div className="card promo-hero-status-bar">
-        <div>
-          <strong>
-            {heroActiveCount > 0
-              ? `★ ${heroActiveCount} Promo sedang dipasang sebagai Banner Utama Hero Beranda`
-              : 'Mode Hero Beranda: Menampilkan Foto Armada Default'}
-          </strong>
-          <small>
-            Aktifkan saklar &ldquo;Tampil di Hero Utama&rdquo; pada promo mana pun untuk mengganti spot gambar hero beranda dengan highlight banner promo. Matikan semua jika ingin kembali ke tampilan armada default.
-          </small>
+        <div className="promo-hero-status-copy">
+          <span className="promo-hero-status-ico" aria-hidden="true">✦</span>
+          <div>
+            <strong>
+              {heroActiveCount > 0
+                ? `${heroActiveCount} Promo sedang dipasang sebagai Banner Utama Hero Beranda`
+                : 'Mode Hero Beranda: Menampilkan Foto Armada Default'}
+            </strong>
+            <small>
+              Aktifkan tombol &ldquo;Pasang di Hero Utama&rdquo; pada promo mana pun untuk mengganti spot gambar hero beranda dengan highlight banner promo.
+            </small>
+          </div>
         </div>
         <a href="/promo" target="_blank" rel="noopener noreferrer" className="btn light btn-sm">
           Lihat Halaman /promo ↗
         </a>
       </div>
 
-      {/* TOOLBAR */}
-      <div className="inv-toolbar-card">
-        <div className="inv-tabs">
-          {[
-            { k: 'all', l: `Semua (${items.length})` },
-            { k: 'hero', l: `Di Hero Utama (${heroActiveCount})` },
-            { k: 'active', l: `Publik (${activeCount})` },
-            { k: 'draft', l: `Draf (${items.length - activeCount})` },
-          ].map((t) => (
-            <button
-              key={t.k}
-              type="button"
-              className={`inv-tab ${filterTab === t.k ? 'active' : ''}`}
-              onClick={() => setFilterTab(t.k as typeof filterTab)}
-            >
-              {t.l}
-            </button>
-          ))}
-        </div>
-
-        <div className="inv-toolbar-right">
-          <div className="inv-search-box">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari judul promo, kode..."
-            />
+      {/* MODERN UNIFIED TOOLBAR (MATCHING ADMIN CRUD / FAQ SYSTEM) */}
+      <div className="crud-toolbar card">
+        <div className="crud-toolbar-top">
+          <div className="crud-tab-pills" role="tablist" aria-label="Filter status promo">
+            {[
+              { k: 'all', l: 'Semua', c: items.length },
+              { k: 'hero', l: 'Di Hero Utama', c: heroActiveCount },
+              { k: 'active', l: 'Publik', c: activeCount },
+              { k: 'draft', l: 'Draf', c: items.length - activeCount },
+            ].map((t) => (
+              <button
+                key={t.k}
+                type="button"
+                role="tab"
+                aria-selected={filterTab === t.k}
+                className={`crud-tab-btn ${filterTab === t.k ? 'active' : ''}`}
+                onClick={() => setFilterTab(t.k as typeof filterTab)}
+              >
+                <span>{t.l}</span>
+                <span className="inv-tab-count">{t.c}</span>
+              </button>
+            ))}
           </div>
-          <button type="button" className="btn gold btn-shine btn-sm" onClick={openCreate}>
-            + Tambah Promo Baru
-          </button>
+
+          <div className="crud-toolbar-right">
+            <div className="crud-search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari judul promo, kode..."
+              />
+            </div>
+            <button type="button" className="btn gold btn-shine btn-sm" onClick={openCreate}>
+              + Tambah Promo Baru
+            </button>
+          </div>
         </div>
       </div>
 
@@ -229,10 +239,11 @@ export default function AdminPromoManager({
             >
               <div className="admin-promo-thumb">
                 <img src={p.imageUrl} alt={p.title} />
+                <div className="admin-promo-thumb-scrim" aria-hidden="true" />
                 <div className="admin-promo-thumb-badges">
-                  <span className="glass-badge badge-gold">{p.badge}</span>
+                  <span className="admin-promo-badge-chip">{p.badge}</span>
                   {p.active && p.showInHero && (
-                    <span className="admin-promo-hero-pill">★ Tampil di Hero Utama</span>
+                    <span className="admin-promo-hero-pill">★ Hero Utama</span>
                   )}
                 </div>
                 {p.discountLabel && (
@@ -242,8 +253,12 @@ export default function AdminPromoManager({
 
               <div className="admin-promo-body">
                 <div className="admin-promo-meta">
-                  {p.promoCode && <span className="rule-chip">Kode: {p.promoCode}</span>}
-                  <small>Berlaku s/d {formatPromoValidDate(p.validUntil)}</small>
+                  {p.promoCode ? (
+                    <span className="dt-mini-tag is-gold">Kode: {p.promoCode}</span>
+                  ) : (
+                    <span className="dt-mini-tag">Tanpa Kode</span>
+                  )}
+                  <small>s/d {formatPromoValidDate(p.validUntil)}</small>
                 </div>
                 <h3>{p.title}</h3>
                 <p>{p.subtitle || p.description}</p>
@@ -266,7 +281,7 @@ export default function AdminPromoManager({
                       }
                     >
                       <span className="promo-hero-toggle-dot" aria-hidden="true" />
-                      <span>{p.showInHero ? 'Hero Utama: AKTIF' : 'Pasang di Hero Utama'}</span>
+                      <span>{p.showInHero ? 'Hero: Aktif' : 'Pasang di Hero'}</span>
                     </button>
                   </form>
 
@@ -291,7 +306,7 @@ export default function AdminPromoManager({
 
                     <button
                       type="button"
-                      className="inv-ico-btn is-edit"
+                      className="inv-ico-btn is-pay"
                       aria-label={`Edit ${p.title}`}
                       data-tip="Edit"
                       onClick={() => openEdit(p)}
@@ -334,11 +349,13 @@ export default function AdminPromoManager({
         </div>
       ) : (
         <div className="blank inv-empty-state">
-          <span>Belum ada promo pada filter ini. Klik &ldquo;+ Tambah Promo Baru&rdquo; untuk membuat campaign.</span>
+          <span>
+            Belum ada promo pada filter ini. Klik <strong>+ Tambah Promo Baru</strong> untuk membuat campaign.
+          </span>
         </div>
       )}
 
-      {/* CREATE / EDIT MODAL */}
+      {/* MODERN LUXURY HIFARA MODAL TAMBAH / EDIT PROMO */}
       {modalOpen && (
         <div
           className="modal-backdrop"
@@ -348,31 +365,38 @@ export default function AdminPromoManager({
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
-          <div className="modal-card modal-crud-dark hfr-modal" style={{ maxWidth: 680 }}>
+          <div className="modal-card modal-crud-dark pay-manage-modal hfr-modal" style={{ maxWidth: 740 }}>
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Tutup modal promo"
+              onClick={() => setModalOpen(false)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+
             <div className="hfr-modal-head">
-              <div className="hfr-modal-title-wrap">
-                <span className="hfr-modal-ico" aria-hidden="true">✦</span>
-                <div>
-                  <span className="hfr-modal-eyebrow">CAMPAIGN PROMO HIFARA</span>
-                  <h2>{editing ? 'Edit Campaign Promo' : 'Tambah Campaign Promo Baru'}</h2>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="hfr-modal-close"
-                aria-label="Tutup modal"
-                onClick={() => setModalOpen(false)}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
+              <div className="hfr-modal-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" />
+                  <line x1="7" y1="7" x2="7.01" y2="7" />
                 </svg>
-              </button>
+              </div>
+              <div>
+                <span className="eyebrow">Konten &amp; CMS · Campaign Promo</span>
+                <h3>{editing ? 'Edit Campaign Promo' : 'Tambah Campaign Promo Baru'}</h3>
+                <p className="crud-modal-sub" style={{ marginBottom: 0 }}>
+                  Kelola konten promo untuk halaman /promo dan atur apakah ingin dipasang sebagai highlight Hero Beranda.
+                </p>
+              </div>
             </div>
 
             <form
               action={action}
-              className="hfr-modal-form"
+              className="form pay-modal-form hfr-modern-form"
               onSubmit={() => setModalOpen(false)}
             >
               <input type="hidden" name="mode" value="save_promo" />
@@ -383,187 +407,215 @@ export default function AdminPromoManager({
               <input type="hidden" name="show_in_hero" value={formShowInHero ? 'true' : 'false'} />
               <input type="hidden" name="back" value="/admin/promo" />
 
-              <div className="hfr-modal-body">
-                <div className="hfr-form-section">
-                  <span className="hfr-section-label">01 · INFORMASI CAMPAIGN</span>
-                  <div className="hfr-grid-2">
-                    <label className="hfr-field hfr-span-2">
-                      <span>Judul Promo *</span>
-                      <input
-                        name="title"
-                        value={formTitle}
-                        onChange={(e) => setFormTitle(e.target.value)}
-                        placeholder="Contoh: Promo Spesial Perjalanan VIP & Corporate"
-                        required
-                      />
-                    </label>
-                    <label className="hfr-field">
-                      <span>Badge Promo</span>
-                      <input
-                        name="badge"
-                        value={formBadge}
-                        onChange={(e) => setFormBadge(e.target.value)}
-                        placeholder="PROMO TERSEDIA / EDISI WEDDING"
-                      />
-                    </label>
-                    <label className="hfr-field">
-                      <span>Highlight Diskon / Benefit</span>
-                      <input
-                        name="discount_label"
-                        value={formDiscount}
-                        onChange={(e) => setFormDiscount(e.target.value)}
-                        placeholder="Contoh: Hemat hingga 15%"
-                      />
-                    </label>
-                    <label className="hfr-field">
-                      <span>Kode Promo</span>
-                      <input
-                        name="promo_code"
-                        value={formCode}
-                        onChange={(e) => setFormCode(e.target.value.toUpperCase())}
-                        placeholder="Contoh: HIFARAVIP15"
-                      />
-                    </label>
-                    <div className="hfr-field">
-                      <span>Berlaku Hingga</span>
-                      <ModernDatePicker
-                        name="valid_until"
-                        value={formValidUntil}
-                        onChange={setFormValidUntil}
-                        placeholder="Pilih tanggal akhir promo"
-                      />
-                    </div>
+              {/* SECTION 01 */}
+              <div className="hfr-form-section">
+                <div className="hfr-form-section-title">01 · Informasi Campaign</div>
+                <div className="admin-form-grid">
+                  <label className="inv-field field-span-2">
+                    <span>Judul Promo *</span>
+                    <input
+                      type="text"
+                      name="title"
+                      value={formTitle}
+                      onChange={(e) => setFormTitle(e.target.value)}
+                      placeholder="Contoh: Promo Spesial Perjalanan VIP & Corporate"
+                      required
+                    />
+                  </label>
+
+                  <label className="inv-field">
+                    <span>Badge Promo</span>
+                    <input
+                      type="text"
+                      name="badge"
+                      value={formBadge}
+                      onChange={(e) => setFormBadge(e.target.value)}
+                      placeholder="PROMO TERSEDIA / EDISI WEDDING"
+                    />
+                  </label>
+
+                  <label className="inv-field">
+                    <span>Highlight Diskon / Benefit</span>
+                    <input
+                      type="text"
+                      name="discount_label"
+                      value={formDiscount}
+                      onChange={(e) => setFormDiscount(e.target.value)}
+                      placeholder="Contoh: Hemat hingga 15%"
+                    />
+                  </label>
+
+                  <label className="inv-field">
+                    <span>Kode Promo</span>
+                    <input
+                      type="text"
+                      name="promo_code"
+                      value={formCode}
+                      onChange={(e) => setFormCode(e.target.value.toUpperCase())}
+                      placeholder="Contoh: HIFARAVIP15"
+                    />
+                  </label>
+
+                  <div className="inv-field">
+                    <span>Berlaku Hingga</span>
+                    <ModernDatePicker
+                      name="valid_until"
+                      value={formValidUntil}
+                      onChange={setFormValidUntil}
+                      placeholder="Pilih tanggal akhir promo"
+                    />
                   </div>
                 </div>
+              </div>
 
-                <div className="hfr-form-section">
-                  <span className="hfr-section-label">02 · VISUAL BANNER PROMO</span>
-                  <ModernFileUploadField
-                    name="banner_file"
-                    label="Unggah Gambar Banner Promo (Opsional jika pakai preset)"
-                    accept="image/*"
-                    existingUrl={formImageUrl}
-                    hint="Disarankan rasio landscape 16:9 agar tampil tajam di Hero & halaman /promo"
-                  />
-                  <div className="promo-preset-row">
-                    <small>Atau pilih visual campaign bawaan HIFARA:</small>
-                    <div className="promo-preset-chips">
-                      {PRESET_BANNERS.map((b) => (
-                        <button
-                          key={b.url}
-                          type="button"
-                          className={`promo-preset-chip ${formImageUrl === b.url ? 'active' : ''}`}
-                          onClick={() => setFormImageUrl(b.url)}
-                        >
-                          <img src={b.url} alt={b.label} />
-                          <span>{b.label}</span>
-                        </button>
-                      ))}
-                    </div>
+              {/* SECTION 02 */}
+              <div className="hfr-form-section">
+                <div className="hfr-form-section-title">02 · Visual Banner Promo</div>
+                <ModernFileUploadField
+                  name="banner_file"
+                  label="Unggah Gambar Banner Promo (Opsional jika pakai preset)"
+                  accept="image/*"
+                  existingUrl={formImageUrl}
+                  hint="Disarankan rasio landscape 16:9 agar tampil tajam di Hero & halaman /promo"
+                />
+                <div className="promo-preset-row">
+                  <small>Atau pilih visual campaign bawaan HIFARA:</small>
+                  <div className="promo-preset-chips">
+                    {PRESET_BANNERS.map((b) => (
+                      <button
+                        key={b.url}
+                        type="button"
+                        className={`promo-preset-chip ${formImageUrl === b.url ? 'active' : ''}`}
+                        onClick={() => setFormImageUrl(b.url)}
+                      >
+                        <img src={b.url} alt={b.label} />
+                        <span>{b.label}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
+              </div>
 
-                <div className="hfr-form-section">
-                  <span className="hfr-section-label">03 · NARASI &amp; WHATSAPP CTA</span>
-                  <div className="hfr-grid-2">
-                    <label className="hfr-field hfr-span-2">
-                      <span>Ringkasan Singkat (Tampil di Banner Hero &amp; Kartu)</span>
-                      <textarea
-                        name="subtitle"
-                        rows={2}
-                        value={formSubtitle}
-                        onChange={(e) => setFormSubtitle(e.target.value)}
-                        placeholder="Penjelasan singkat promo maksimal 2 kalimat..."
-                      />
-                    </label>
-                    <label className="hfr-field hfr-span-2">
-                      <span>Deskripsi Lengkap (Tampil di Halaman /promo)</span>
-                      <textarea
-                        name="description"
-                        rows={3}
-                        value={formDescription}
-                        onChange={(e) => setFormDescription(e.target.value)}
-                        placeholder="Detail penawaran lengkap untuk halaman promo..."
-                      />
-                    </label>
-                    <label className="hfr-field">
-                      <span>Teks Tombol CTA</span>
-                      <input
-                        name="cta_label"
-                        value={formCtaLabel}
-                        onChange={(e) => setFormCtaLabel(e.target.value)}
-                        placeholder="Klaim Promo via WA"
-                      />
-                    </label>
-                    <label className="hfr-field">
-                      <span>Pesan Otomatis WhatsApp</span>
-                      <input
-                        name="wa_message"
-                        value={formWaMessage}
-                        onChange={(e) => setFormWaMessage(e.target.value)}
-                        placeholder="Halo Admin HIFARA, saya ingin klaim promo..."
-                      />
-                    </label>
-                    <label className="hfr-field hfr-span-2">
-                      <span>Syarat &amp; Ketentuan (1 poin per baris)</span>
-                      <textarea
-                        name="terms"
-                        rows={3}
-                        value={formTerms}
-                        onChange={(e) => setFormTerms(e.target.value)}
-                        placeholder="Satu poin per baris..."
-                      />
-                    </label>
-                  </div>
+              {/* SECTION 03 */}
+              <div className="hfr-form-section">
+                <div className="hfr-form-section-title">03 · Narasi &amp; WhatsApp CTA</div>
+                <div className="admin-form-grid">
+                  <label className="inv-field field-span-2">
+                    <span>Ringkasan Singkat (Tampil di Banner Hero &amp; Kartu)</span>
+                    <textarea
+                      name="subtitle"
+                      rows={2}
+                      value={formSubtitle}
+                      onChange={(e) => setFormSubtitle(e.target.value)}
+                      placeholder="Penjelasan singkat promo maksimal 2 kalimat..."
+                    />
+                  </label>
+
+                  <label className="inv-field field-span-2">
+                    <span>Deskripsi Lengkap (Tampil di Halaman /promo)</span>
+                    <textarea
+                      name="description"
+                      rows={3}
+                      value={formDescription}
+                      onChange={(e) => setFormDescription(e.target.value)}
+                      placeholder="Detail penawaran lengkap untuk halaman promo..."
+                    />
+                  </label>
+
+                  <label className="inv-field">
+                    <span>Teks Tombol CTA</span>
+                    <input
+                      type="text"
+                      name="cta_label"
+                      value={formCtaLabel}
+                      onChange={(e) => setFormCtaLabel(e.target.value)}
+                      placeholder="Klaim Promo via WA"
+                    />
+                  </label>
+
+                  <label className="inv-field">
+                    <span>Pesan Otomatis WhatsApp</span>
+                    <input
+                      type="text"
+                      name="wa_message"
+                      value={formWaMessage}
+                      onChange={(e) => setFormWaMessage(e.target.value)}
+                      placeholder="Halo Admin HIFARA, saya ingin klaim promo..."
+                    />
+                  </label>
+
+                  <label className="inv-field field-span-2">
+                    <span>Syarat &amp; Ketentuan (1 poin per baris)</span>
+                    <textarea
+                      name="terms"
+                      rows={3}
+                      value={formTerms}
+                      onChange={(e) => setFormTerms(e.target.value)}
+                      placeholder="Tulis satu poin syarat & ketentuan per baris..."
+                    />
+                  </label>
                 </div>
+              </div>
 
-                <div className="hfr-form-section">
-                  <span className="hfr-section-label">04 · PENAYANGAN WEBSITE</span>
-                  <div className="hfr-grid-2">
-                    <div className="hfr-field">
-                      <span>Tampilkan di Hero Utama Beranda</span>
-                      <div className="hfr-seg-switch" role="group" aria-label="Tampil di Hero Utama">
-                        <button
-                          type="button"
-                          className={`hfr-seg-opt is-pub ${formShowInHero ? 'active' : ''}`}
-                          onClick={() => setFormShowInHero(true)}
-                        >
-                          ★ Ya, Pasang di Hero
-                        </button>
-                        <button
-                          type="button"
-                          className={`hfr-seg-opt is-draft ${!formShowInHero ? 'active' : ''}`}
-                          onClick={() => setFormShowInHero(false)}
-                        >
-                          Hanya di /promo
-                        </button>
-                      </div>
+              {/* SECTION 04 */}
+              <div className="hfr-form-section">
+                <div className="hfr-form-section-title">04 · Penayangan Website</div>
+                <div className="admin-form-grid">
+                  <div className="inv-field">
+                    <span>Tampilkan di Hero Utama Beranda</span>
+                    <div className="faq-seg-switch" role="radiogroup" aria-label="Tampil di Hero Utama">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={formShowInHero}
+                        className={`faq-seg-opt is-pub ${formShowInHero ? 'is-active' : ''}`}
+                        onClick={() => setFormShowInHero(true)}
+                      >
+                        <span className="faq-seg-dot" aria-hidden="true" />
+                        <span>Pasang di Hero</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={!formShowInHero}
+                        className={`faq-seg-opt is-draft ${!formShowInHero ? 'is-active' : ''}`}
+                        onClick={() => setFormShowInHero(false)}
+                      >
+                        <span className="faq-seg-dot" aria-hidden="true" />
+                        <span>Hanya /promo</span>
+                      </button>
                     </div>
+                  </div>
 
-                    <div className="hfr-field">
-                      <span>Status Publikasi Promo</span>
-                      <div className="hfr-seg-switch" role="group" aria-label="Status publikasi promo">
-                        <button
-                          type="button"
-                          className={`hfr-seg-opt is-pub ${formActive ? 'active' : ''}`}
-                          onClick={() => setFormActive(true)}
-                        >
-                          Aktif (Publik)
-                        </button>
-                        <button
-                          type="button"
-                          className={`hfr-seg-opt is-draft ${!formActive ? 'active' : ''}`}
-                          onClick={() => setFormActive(false)}
-                        >
-                          Nonaktif (Draf)
-                        </button>
-                      </div>
+                  <div className="inv-field">
+                    <span>Status Publikasi Promo</span>
+                    <div className="faq-seg-switch" role="radiogroup" aria-label="Status publikasi promo">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={formActive}
+                        className={`faq-seg-opt is-pub ${formActive ? 'is-active' : ''}`}
+                        onClick={() => setFormActive(true)}
+                      >
+                        <span className="faq-seg-dot" aria-hidden="true" />
+                        <span>Publik (Aktif)</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={!formActive}
+                        className={`faq-seg-opt is-draft ${!formActive ? 'is-active' : ''}`}
+                        onClick={() => setFormActive(false)}
+                      >
+                        <span className="faq-seg-dot" aria-hidden="true" />
+                        <span>Draf (Sembunyi)</span>
+                      </button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="hfr-modal-foot">
+              <div className="admin-form-actions">
                 <button type="button" className="btn light btn-sm" onClick={() => setModalOpen(false)}>
                   Batal
                 </button>

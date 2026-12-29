@@ -8,14 +8,14 @@ export const OFFICIAL_FLEET_NAMES = [
 ] as const;
 
 export const INVOICE_SERVICE_PRESETS = [
-  { label: 'Overtime Supir & Unit', unit: 'jam' },
+  { label: 'Overtime Driver & Unit', unit: 'jam' },
   { label: 'Paket BBM & Tol All-In', unit: 'hari' },
   { label: 'Antar-Jemput Bandara Kualanamu (KNO)', unit: 'trip' },
   { label: 'Fotografi Dokumentasi Perjalanan', unit: 'paket' },
   { label: 'Videografi Sinematik & Reels', unit: 'paket' },
   { label: 'Aerial Drone 4K', unit: 'paket' },
   { label: 'Dekorasi Bunga Wedding Car', unit: 'paket' },
-  { label: 'Akomodasi & Makan Supir Luar Kota', unit: 'malam' },
+  { label: 'Akomodasi & Makan Driver Luar Kota', unit: 'malam' },
 ] as const;
 
 export function parseBookedUnits(rawVehicleName: string): Array<{ name: string; count: number }> {

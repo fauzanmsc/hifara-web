@@ -7,6 +7,22 @@ export async function db(){const jar=await cookies();return createServerClient(p
 export const identity = cache(async () => {if(!configured())return null;const s=await db();const {data:{user}}=await s.auth.getUser();if(!user)return null;const {data:profile}=await s.from('profiles').select('*').eq('id',user.id).maybeSingle();return {user,profile};});
 export async function requireUser(next='/akun'){const a=await identity();if(!a)redirect('/masuk?next='+encodeURIComponent(next));return a;}
 export async function requireAdmin(){const a=await requireUser('/admin');if(a.profile?.role!=='admin')redirect('/akun?pesan=Akses+admin+ditolak');return a;}
+export async function redirectIfAuthenticated(next?: string) {
+  const a = await identity();
+  if (!a) return;
+  const isAdmin = a.profile?.role === 'admin';
+  const candidate = (next || '').trim();
+  const isSafeInternal =
+    /^\/(?!\/)[a-zA-Z0-9/_-]*(?:\?[^#\\]*)?$/.test(candidate) &&
+    !candidate.includes('\\') &&
+    !candidate.startsWith('/masuk') &&
+    !candidate.startsWith('/admin/masuk') &&
+    !candidate.startsWith('/daftar');
+  if (isSafeInternal && (isAdmin || !candidate.startsWith('/admin'))) {
+    redirect(candidate);
+  }
+  redirect(isAdmin ? '/admin' : '/akun');
+}
 export const rows = cache(async (table:string, order='created_at', limit=200) => {if(!configured())return [];const s=await db();const {data,error}=await s.from(table).select('*').order(order,{ascending:false}).limit(limit);if(error)throw new Error('Gagal membaca data: '+table);return data||[];});
 export const rowsWhere = cache(async (table:string, column:string, value:string|boolean|number, order='created_at', limit=200) => {if(!configured())return [];const s=await db();const {data,error}=await s.from(table).select('*').eq(column,value).order(order,{ascending:false}).limit(limit);if(error)throw new Error('Gagal membaca data: '+table);return data||[];});
 export const publicRows = cache(async (table:string, columns:string, order='created_at') => {if(!configured())return [];const s=await db();const {data,error}=await s.from(table).select(columns).order(order,{ascending:false}).limit(200);if(error)return [];return data||[];});

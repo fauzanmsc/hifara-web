@@ -32,7 +32,7 @@ export async function GET(req: Request) {
   const title = (searchParams.get('title') || 'Hifara Car Rental & Travel').slice(0, 80);
   const desc = (
     searchParams.get('desc') ||
-    'Rental Toyota Alphard & Hiace Premio dengan supir profesional untuk Medan, Bandara Kualanamu, Berastagi & Danau Toba.'
+    'Rental Toyota Alphard & Hiace Premio dengan driver profesional untuk kebutuhan bisnis, wisata, wedding & antar-jemput bandara.'
   ).slice(0, 155);
   const tag = (searchParams.get('tag') || 'HIFARA CAR RENTAL & TRAVEL').slice(0, 36).toUpperCase();
   const imgKey = searchParams.get('img') || 'hero';
@@ -231,7 +231,7 @@ export async function GET(req: Request) {
           }}
         >
           <div style={{ display: 'flex', gap: '12px' }}>
-            {['Toyota Alphard', 'Hiace Premio VIP', 'Supir Medan & KNO'].map((chip) => (
+            {['Toyota Alphard', 'Hiace Premio VIP', 'Driver Profesional'].map((chip) => (
               <span
                 key={chip}
                 style={{

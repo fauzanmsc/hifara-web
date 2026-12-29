@@ -41,7 +41,7 @@ export default function ExclusivePackageCard({
     if (slides.length <= 1 || paused) return;
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
-    }, 3600);
+    }, 3000);
     return () => window.clearInterval(timer);
   }, [slides.length, paused]);
 

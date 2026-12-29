@@ -54,12 +54,12 @@ export const modules: Record<
   },
   'pengemudi-kru': {
     title: 'Pengemudi & Kru',
-    subtitle: 'Kelola supir profesional, fotografer, videografer, dan pilot drone.',
+    subtitle: 'Kelola driver profesional, fotografer, videografer, dan pilot drone.',
     table: 'crew',
     canDelete: true,
     fields: [
       { name: 'name', label: 'Nama Lengkap', required: true, placeholder: 'Budi Santoso' },
-      { name: 'kind', label: 'Peran / Tugas', required: true, placeholder: 'Supir VIP / Pilot Drone' },
+      { name: 'kind', label: 'Peran / Tugas', required: true, placeholder: 'Driver VIP / Pilot Drone' },
       { name: 'phone', label: 'No. WhatsApp / Telepon', placeholder: '62812...' },
       { name: 'active', label: 'Status Aktif Siap Tugas', type: 'checkbox' },
     ],

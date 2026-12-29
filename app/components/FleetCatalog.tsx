@@ -423,7 +423,7 @@ export default function FleetCatalog({
                     <small>Standar Durasi Sewa</small>
                     <strong>12 Jam / Hari</strong>
                   </div>
-                  <span className="qv-driver-pill">Termasuk Supir</span>
+                  <span className="qv-driver-pill">Termasuk Driver</span>
                 </div>
 
                 <p className="qv-desc">{selected.description}</p>

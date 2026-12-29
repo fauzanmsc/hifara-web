@@ -4,6 +4,7 @@ import SiteHeader from "../components/SiteHeader";
 import AlertModal from "../components/AlertModal";
 import HeroSlider from "../components/HeroSlider";
 import FloatingWhatsApp from "../components/FloatingWhatsApp";
+import FooterBackdropSlider from "../components/FooterBackdropSlider";
 import LocationMap from "../components/LocationMap";
 import PartnerMarquee from "../components/PartnerMarquee";
 import TestimonialCarousel from "../components/TestimonialCarousel";
@@ -24,6 +25,7 @@ import {
   extractPromosFromContent,
   formatPromoValidDate,
 } from "../../lib/promos";
+import { LEGAL_DOCS, type LegalSlug } from "../../lib/legal-docs";
 import { ensureInitialPromosSeeded, syncOfficialMercedesVisual } from "../../lib/ops-store";
 import { customerAction } from "../actions";
 import {
@@ -85,13 +87,14 @@ export async function PublicLayout({
         {children}
       </main>
       <footer className="footer">
+        <FooterBackdropSlider />
         <div className="wrap">
           <div className="footer-grid">
             <div className="footer-brand-col">
               <Brand theme="light" />
               <p className="footer-desc">
                 <strong>PT. Hilya Fatiyah Rachmat</strong> — Sewa Toyota Alphard &amp; Hiace Premio
-                dengan supir berpengalaman untuk Medan, Bandara Kualanamu (KNO), Berastagi &amp; Danau Toba.
+                dengan driver berpengalaman untuk kebutuhan bisnis, wisata, antar-jemput bandara &amp; acara spesial Anda.
               </p>
               <div className="footer-contact-list">
                 <span>
@@ -162,7 +165,7 @@ export async function PublicLayout({
 
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} HIFARA · PT. Hilya Fatiyah Rachmat (Medan).</span>
-            <span>Armada Terawat · Supir Berpengalaman · Layanan Resmi</span>
+            <span>Armada Terawat · Driver Berpengalaman · Layanan Resmi</span>
           </div>
         </div>
       </footer>
@@ -289,16 +292,16 @@ export async function Home() {
             <span className="eyebrow">02 / Keunggulan Kami</span>
             <h2>Kenapa Banyak Klien Pilih HIFARA?</h2>
             <p>
-              Mobil bersih, supir sopan dan tepat waktu, serta komunikasi yang mudah dari awal sampai selesai.
+              Mobil bersih, driver sopan dan tepat waktu, serta komunikasi yang mudah dari awal sampai selesai.
             </p>
           </div>
 
           <div className="bento-luxury">
             <div className="bento-tile bento-span-7 bento-photo-tile">
-              <img src="/images/chauffeur-corporate.jpg" alt="Supir VIP HIFARA" loading="lazy" />
+              <img src="/images/chauffeur-corporate.jpg" alt="Driver VIP HIFARA" loading="lazy" />
               <div className="bento-photo-overlay">
                 <span className="eyebrow">01 · Pelayanan Ramah</span>
-                <h3>Supir Ramah &amp; Hafal Rute</h3>
+                <h3>Driver Ramah &amp; Hafal Rute</h3>
                 <p style={{ marginBottom: 0 }}>
                   Berpakaian rapi, datang lebih awal, siap bantu barang bawaan, dan paham rute Medan hingga Danau Toba.
                 </p>
@@ -393,9 +396,43 @@ export async function Home() {
           </div>
           {addons.slice(0, 1).map((a) => (
             <article className="addon-single-showcase" key={a.id}>
-              <div className="addon-single-media">
-                <img src={a.image} alt={a.name} loading="lazy" />
-                <span className="glass-badge badge-gold">{a.category}</span>
+              <div className="addon-single-media addon-collage-media">
+                <div className="addon-collage-hero">
+                  <img src={a.image} alt={a.name} loading="lazy" />
+                  <span className="glass-badge badge-gold">{a.category}</span>
+                </div>
+                <div className="addon-collage-strip" aria-label="Peralatan dokumentasi profesional HIFARA">
+                  <figure className="addon-collage-tile">
+                    <img
+                      src="/images/addons/gear-camera.jpg"
+                      alt="Kamera Fotografi Profesional"
+                      loading="lazy"
+                    />
+                    <figcaption className="addon-collage-tag">
+                      <span>Foto Pro</span>
+                    </figcaption>
+                  </figure>
+                  <figure className="addon-collage-tile">
+                    <img
+                      src="/images/addons/gear-cinema.jpg"
+                      alt="Rig Video Cinematik & Gimbal"
+                      loading="lazy"
+                    />
+                    <figcaption className="addon-collage-tag">
+                      <span>Video Cinematik</span>
+                    </figcaption>
+                  </figure>
+                  <figure className="addon-collage-tile">
+                    <img
+                      src="/images/addons/gear-drone-rc.jpg"
+                      alt="Kontrol Aerial Drone 4K Travel Car"
+                      loading="lazy"
+                    />
+                    <figcaption className="addon-collage-tag">
+                      <span>Drone 4K</span>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
               <div className="addon-single-body">
                 <span className="addon-avail-pill">1 Layanan Terpadu · Foto + Video + Drone</span>
@@ -472,8 +509,8 @@ export async function Home() {
               {
                 num: '04',
                 tag: 'Langkah 04',
-                title: 'Supir Siap Menjemput',
-                desc: 'Unit bersih dan supir rapi tiba lebih awal di lokasi jemput atau Bandara Kualanamu.',
+                title: 'Driver Siap Menjemput',
+                desc: 'Unit bersih dan driver rapi tiba lebih awal di lokasi jemput atau bandara.',
                 icon: (
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -539,10 +576,10 @@ export async function Home() {
               Info singkat seputar durasi sewa 12 jam, jemput Bandara Kualanamu, rute luar kota, dan dokumentasi.
             </p>
             <div className="faq-concierge-mini">
-              <img src="/images/avatar-admin.jpg" alt="Admin HIFARA Medan" />
+              <img src="/images/avatar-admin-cs.svg" alt="Admin HIFARA" />
               <div>
                 <strong>Butuh jawaban cepat?</strong>
-                <small>Admin Medan online siap membantu.</small>
+                <small>Admin online siap membantu.</small>
               </div>
             </div>
             <div className="actions">
@@ -807,7 +844,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <div>
                 <span className="eyebrow">Atau Pilih Unit Langsung</span>
                 <h2>Klik Booking Unit untuk Mengisi Formulir</h2>
-                <p>Durasi sewa standar 12 jam per hari bersama supir profesional HIFARA Medan.</p>
+                <p>Durasi sewa standar 12 jam per hari bersama driver profesional HIFARA.</p>
               </div>
             </div>
             <FleetCatalog vehicles={vehicles} showFilter waPhone={cleanWa} />
@@ -1259,9 +1296,43 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
           <div className="wrap">
             {addons.slice(0, 1).map((a) => (
               <article className="addon-single-showcase" key={a.id}>
-                <div className="addon-single-media">
-                  <img src={a.image} alt={a.name} />
-                  <span className="glass-badge badge-gold">{a.category}</span>
+                <div className="addon-single-media addon-collage-media">
+                  <div className="addon-collage-hero">
+                    <img src={a.image} alt={a.name} />
+                    <span className="glass-badge badge-gold">{a.category}</span>
+                  </div>
+                  <div className="addon-collage-strip" aria-label="Peralatan dokumentasi profesional HIFARA">
+                    <figure className="addon-collage-tile">
+                      <img
+                        src="/images/addons/gear-camera.jpg"
+                        alt="Kamera Fotografi Profesional"
+                        loading="lazy"
+                      />
+                      <figcaption className="addon-collage-tag">
+                        <span>Foto Pro</span>
+                      </figcaption>
+                    </figure>
+                    <figure className="addon-collage-tile">
+                      <img
+                        src="/images/addons/gear-cinema.jpg"
+                        alt="Rig Video Cinematik & Gimbal"
+                        loading="lazy"
+                      />
+                      <figcaption className="addon-collage-tag">
+                        <span>Video Cinematik</span>
+                      </figcaption>
+                    </figure>
+                    <figure className="addon-collage-tile">
+                      <img
+                        src="/images/addons/gear-drone-rc.jpg"
+                        alt="Kontrol Aerial Drone 4K Travel Car"
+                        loading="lazy"
+                      />
+                      <figcaption className="addon-collage-tag">
+                        <span>Drone 4K</span>
+                      </figcaption>
+                    </figure>
+                  </div>
                 </div>
                 <div className="addon-single-body">
                   <span className="addon-avail-pill">1 Layanan Langsung · All-In Dokumentasi</span>
@@ -1316,8 +1387,8 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       },
       {
         num: '02',
-        title: 'Supir Terlatih Standar Protokoler',
-        desc: 'Supir berseragam formal, tepat waktu sebelum jadwal, paham etika melayani direksi dan tamu VIP, serta menjaga privasi pembicaraan di dalam kabin.',
+        title: 'Driver Terlatih Standar Protokoler',
+        desc: 'Driver berseragam formal, tepat waktu sebelum jadwal, paham etika melayani direksi dan tamu VIP, serta menjaga privasi pembicaraan di dalam kabin.',
         icon: (
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -1379,14 +1450,14 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         tag: 'Eksekutif & Tamu VIP',
         title: 'Antar-Jemput Direksi & Delegasi KNO',
         desc: 'Penyambutan prioritas di Bandara Internasional Kualanamu langsung menuju hotel, kantor pusat, atau lokasi rapat dengan Toyota Alphard Executive.',
-        points: ['Pantauan nomor penerbangan real-time', 'Supir formal siaga sebelum pesawat mendarat', 'Kabin senyap nyaman untuk istirahat atau telepon kerja'],
+        points: ['Pantauan nomor penerbangan real-time', 'Driver formal siaga sebelum pesawat mendarat', 'Kabin senyap nyaman untuk istirahat atau telepon kerja'],
         img: '/images/hero-alphard.jpg',
       },
       {
         tag: 'Kunjungan Dinas & Proyek',
         title: 'Perjalanan Kerja Lintas Sumatera Utara',
         desc: 'Dukungan armada lega dan prima untuk kunjungan lapangan, survei proyek, atau dinas luar kota ke Berastagi, Pematangsiantar, Parapat, hingga Tebing Tinggi.',
-        points: ['Unit Hiace Premio VIP & Executive untuk tim', 'Supir menguasai jalur lintas & medan Sumut', 'Rencana perjalanan multi-hari yang fleksibel'],
+        points: ['Unit Hiace Premio VIP & Executive untuk tim', 'Driver menguasai jalur lintas & medan Sumut', 'Rencana perjalanan multi-hari yang fleksibel'],
         img: '/images/hiace-premio-vip.jpg',
       },
       {
@@ -1419,7 +1490,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       {
         num: '03',
         title: 'Koordinasi PIC & Unit',
-        desc: 'Koordinator khusus kami mengunci jadwal, data supir, plat nomor, serta teknis penjemputan tamu Anda.',
+        desc: 'Koordinator khusus kami mengunci jadwal, data driver, plat nomor, serta teknis penjemputan tamu Anda.',
       },
       {
         num: '04',
@@ -1433,7 +1504,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         <PageHero
           eyebrow="Layanan Perusahaan & Instansi"
           title="Mitra Transportasi Resmi untuk Perusahaan Anda"
-          desc="Solusi armada Toyota Alphard & Hiace Premio dengan supir berstandar protokoler, koordinator khusus, dan invoice resmi PT. Hilya Fatiyah Rachmat."
+          desc="Solusi armada Toyota Alphard & Hiace Premio dengan driver berstandar protokoler, koordinator khusus, dan invoice resmi PT. Hilya Fatiyah Rachmat."
           bgImage="/images/chauffeur-corporate.jpg"
           actions={
             <>
@@ -1461,7 +1532,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <h2>Bukan Sekadar Sewa Mobil, Tapi Perpanjangan Citra Perusahaan Anda</h2>
               <p className="corp-lead">
                 Saat menyambut direksi, mitra bisnis, investor, maupun tamu instansi di Medan,
-                kualitas kendaraan dan sikap supir menjadi kesan pertama yang sangat menentukan.
+                kualitas kendaraan dan sikap driver menjadi kesan pertama yang sangat menentukan.
               </p>
               <p>
                 <strong>Layanan Perusahaan HIFARA</strong> hadir sebagai mitra mobilitas profesional
@@ -1473,7 +1544,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
 
               <div className="corp-trust-pills">
                 <span>Badan Usaha PT Resmi</span>
-                <span>Supir Berseragam &amp; Protokoler</span>
+                <span>Driver Berseragam &amp; Protokoler</span>
                 <span>Unit Cadangan Siaga</span>
                 <span>Dedicated PIC 24 Jam</span>
               </div>
@@ -1483,7 +1554,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <div className="corp-visual-frame">
                 <img
                   src="/images/chauffeur-corporate.jpg"
-                  alt="Supir resmi HIFARA menyambut tamu perusahaan di Medan"
+                  alt="Driver resmi HIFARA menyambut tamu perusahaan"
                 />
                 <span className="glass-badge badge-gold">Standar Korporat Medan</span>
               </div>
@@ -1822,7 +1893,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
         <PageHero
           eyebrow="Profil Perusahaan · PT. Hilya Fatiyah Rachmat"
           title={content?.published && content.title ? content.title : 'HIFARA — Mitra Transportasi VIP di Medan'}
-          desc="Mitra sewa mobil mewah resmi berbasis di Kota Medan yang menghadirkan Toyota Alphard & Hiace Premio VIP lengkap dengan supir profesional."
+          desc="Mitra sewa mobil mewah resmi yang menghadirkan Toyota Alphard, Hiace Premio, Innova & Mercedes-Benz lengkap dengan driver profesional."
           bgImage="/images/chauffeur-corporate.jpg"
           extraBottom
           actions={
@@ -1876,11 +1947,11 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <p className="pre about-story-body">
                 {content?.published && content.body && !content.body.includes('Konten contoh')
                   ? content.body
-                  : 'HIFARA (PT. Hilya Fatiyah Rachmat) hadir di Kota Medan untuk membantu perjalanan Anda terasa lebih tenang, nyaman, dan tepat waktu.\n\nBaik untuk jemput tamu kantor di Bandara Kualanamu, acara pernikahan, perjalanan dinas, maupun liburan keluarga ke Berastagi dan Danau Toba, kami siapkan unit Toyota Alphard dan Hiace Premio yang bersih terawat.\n\nDidukung supir yang sopan, hafal rute, serta tim admin Medan yang cepat tanggap via WhatsApp, Anda tinggal duduk santai — urusan perjalanan biar kami yang tangani.'}
+                  : 'HIFARA (PT. Hilya Fatiyah Rachmat) hadir untuk membantu perjalanan Anda terasa lebih tenang, nyaman, dan tepat waktu.\n\nBaik untuk jemput tamu kantor di bandara, acara pernikahan, perjalanan dinas, maupun liburan keluarga, kami siapkan armada terbaik yang bersih dan terawat.\n\nDidukung driver yang sopan, hafal rute, serta tim admin yang cepat tanggap via WhatsApp, Anda tinggal duduk santai — urusan perjalanan biar kami yang tangani.'}
               </p>
               <div className="about-trust-chips">
                 <span>✦ Legalitas PT Resmi</span>
-                <span>✦ 100% Termasuk Supir</span>
+                <span>✦ 100% Termasuk Driver</span>
                 <span>✦ Kabin Bebas Asap Rokok</span>
                 <span>✦ Layanan Admin 24/7</span>
               </div>
@@ -1898,12 +1969,12 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
               <div className="about-collage-main card">
                 <img
                   src="/images/chauffeur-corporate.jpg"
-                  alt="Standar pelayanan supir profesional HIFARA Medan"
+                  alt="Standar pelayanan driver profesional HIFARA"
                   loading="lazy"
                 />
                 <div className="about-collage-badge">
                   <strong>Pelayanan Ramah &amp; Profesional</strong>
-                  <small>Supir berseragam formal &amp; tepat waktu</small>
+                  <small>Driver berseragam formal &amp; tepat waktu</small>
                 </div>
               </div>
               <div className="about-collage-sub-grid">
@@ -1940,7 +2011,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 <span className="eyebrow">Visi Perusahaan</span>
                 <h3>Menjadi Standar Utama Mobilitas Eksekutif di Sumatera Utara</h3>
                 <p style={{ marginBottom: 0 }}>
-                  Menghadirkan layanan sewa mobil mewah lengkap dengan supir yang paling dipercaya
+                  Menghadirkan layanan sewa mobil mewah lengkap dengan driver yang paling dipercaya
                   oleh perusahaan, perhotelan, tamu VIP, dan keluarga di Medan serta destinasi
                   unggulan Sumatera Utara.
                 </p>
@@ -1951,7 +2022,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 <h3>Komitmen Nyata di Setiap Kilometer</h3>
                 <ul className="about-mission-list">
                   <li>Menjaga kondisi seluruh armada Alphard &amp; Hiace Premio tetap prima melalui perawatan bengkel resmi dan sterilisasi rutin.</li>
-                  <li>Membina supir profesional yang disiplin waktu, berpenampilan rapi, dan menguasai etika pelayanan tamu VIP.</li>
+                  <li>Membina driver profesional yang disiplin waktu, berpenampilan rapi, dan menguasai etika pelayanan tamu VIP.</li>
                   <li>Menyediakan proses konsultasi dan booking yang cepat, jelas, dan responsif melalui website &amp; WhatsApp admin.</li>
                   <li>Mendukung kebutuhan perjalanan perusahaan, acara spesial, dan pariwisata dengan layanan dokumentasi profesional.</li>
                 </ul>
@@ -1963,7 +2034,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 {
                   num: '01',
                   title: 'Ketepatan Waktu',
-                  desc: 'Supir tiba lebih awal di titik jemput dengan pemantauan jadwal penerbangan Kualanamu secara aktif.',
+                  desc: 'Driver tiba lebih awal di titik jemput dengan pemantauan jadwal penerbangan secara aktif.',
                 },
                 {
                   num: '02',
@@ -2024,7 +2095,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 {
                   badge: 'Pernikahan & Acara',
                   title: 'Mobil Pengantin Medan',
-                  desc: 'Toyota Alphard bersih mengilap dengan supir berjas formal serta unit Hiace pendamping rombongan keluarga.',
+                  desc: 'Toyota Alphard & Mercedes-Benz bersih mengilap dengan driver berjas formal serta unit Hiace pendamping rombongan keluarga.',
                   href: '/armada',
                   cta: 'Pilih Mobil Pengantin',
                 },
@@ -2072,7 +2143,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 },
                 {
                   num: '03',
-                  title: 'Briefing Supir',
+                  title: 'Briefing Driver',
                   desc: 'Konfirmasi jadwal perjalanan, titik penjemputan, jadwal penerbangan, dan permintaan khusus tamu Anda.',
                 },
                 {
@@ -2122,7 +2193,7 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                   </div>
                   <div>
                     <dt>Standar Durasi</dt>
-                    <dd>12 Jam / Hari (Termasuk Supir)</dd>
+                    <dd>12 Jam / Hari (Termasuk Driver)</dd>
                   </div>
                   <div>
                     <dt>Basis Operasional</dt>
@@ -2240,35 +2311,193 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
       </>
     );
   } else if (['syarat-ketentuan', 'kebijakan-privasi', 'kebijakan-pembatalan'].includes(p)) {
-    const content = await one('content', 'slug', p);
-    const defaults: Record<string, { title: string; body: string }> = {
-      'syarat-ketentuan': {
-        title: 'Syarat dan Ketentuan Layanan',
-        body: '1. Seluruh unit kendaraan HIFARA disewakan lengkap bersama supir profesional (tidak lepas kunci).\n2. Durasi sewa standar adalah 12 jam per hari. Untuk kebutuhan di luar durasi tersebut, silakan konsultasikan dengan admin kami.\n3. Ketersediaan unit dan penawaran harga dikonfirmasi langsung oleh tim admin HIFARA melalui WhatsApp sebelum jadwal dikunci.\n4. Biaya di luar sewa unit standar (seperti BBM, tol, parkir, tiket masuk wisata, serta akomodasi supir untuk perjalanan menginap luar kota) diinformasikan secara transparan saat konfirmasi.\n5. Demi kenyamanan bersama, seluruh kabin armada HIFARA merupakan area bebas asap rokok.',
-      },
-      'kebijakan-privasi': {
-        title: 'Kebijakan Privasi',
-        body: 'PT. Hilya Fatiyah Rachmat menghormati dan melindungi kerahasiaan data pribadi, informasi jadwal perjalanan, serta bukti transaksi pelanggan.\n\n1. Data akun digunakan khusus untuk operasional reservasi, penugasan supir, dan komunikasi layanan.\n2. Dokumen bukti transfer disimpan dalam penyimpanan privat dan hanya dapat diakses oleh pemilik akun serta admin berwenang.\n3. Kami tidak pernah memperjualbelikan atau membagikan data kontak maupun rencana perjalanan Anda kepada pihak ketiga yang tidak berkepentingan.',
-      },
-      'kebijakan-pembatalan': {
-        title: 'Kebijakan Pembatalan & Pengembalian Dana',
-        body: '1. Pengajuan pembatalan dilakukan langsung melalui Portal Pelanggan pada halaman detail reservasi.\n2. Setelah pembatalan disetujui oleh tim admin, slot kendaraan akan dilepas secara otomatis.\n3. Apabila terdapat pengembalian dana (refund) sesuai ketentuan yang berlaku, proses transfer dilakukan oleh tim keuangan PT. Hilya Fatiyah Rachmat dan dicatat secara transparan pada riwayat transaksi akun Anda.',
-      },
-    };
-    const fallback = defaults[p];
-    const useDbBody =
-      content?.published &&
-      content.body &&
-      !content.body.includes('kebijakan resmi belum disetujui') &&
-      !content.body.includes('ketentuan resmi belum ditetapkan');
+    const slug = p as LegalSlug;
+    const [content, s] = await Promise.all([one('content', 'slug', slug), settings()]);
+    const doc = LEGAL_DOCS[slug];
+    const cleanWa = resolveAdminWa(s?.phone);
+    const companyEmail = s?.email || 'info@hifara.id';
+    const companyAddr = s?.address || OFFICIAL_ADDRESS;
+
+    const rawDbBody = String(content?.body || '').trim();
+    const isCustomExtendedNote =
+      Boolean(content?.published) &&
+      rawDbBody.length > 0 &&
+      !rawDbBody.includes('kebijakan resmi belum disetujui') &&
+      !rawDbBody.includes('ketentuan resmi belum ditetapkan') &&
+      !rawDbBody.startsWith('1. Seluruh armada HIFARA Medan') &&
+      !rawDbBody.startsWith('1. Seluruh unit kendaraan HIFARA') &&
+      !rawDbBody.startsWith('PT. Hilya Fatiyah Rachmat menjaga kerahasiaan') &&
+      !rawDbBody.startsWith('Permintaan pembatalan dapat diajukan melalui Portal Pelanggan');
+
+    const legalTabs: Array<{ slug: LegalSlug; label: string }> = [
+      { slug: 'syarat-ketentuan', label: 'Syarat & Ketentuan' },
+      { slug: 'kebijakan-privasi', label: 'Kebijakan Privasi' },
+      { slug: 'kebijakan-pembatalan', label: 'Kebijakan Pembatalan' },
+    ];
 
     body = (
       <>
-        <PageHero eyebrow="Informasi Legal" title={content?.published ? content.title : fallback.title} />
+        <PageHero
+          eyebrow={doc.eyebrow}
+          title={doc.title}
+          desc={doc.subtitle}
+          actions={
+            <div className="legal-hero-meta">
+              <span className="legal-meta-pill">{doc.updatedAt}</span>
+              <span className="legal-meta-pill">Kode Dokumen: {doc.docCode}</span>
+              <span className="legal-meta-pill">PT. Hilya Fatiyah Rachmat</span>
+            </div>
+          }
+        />
+
         <section className="section">
           <div className="wrap">
-            <div className="card pre" style={{ maxWidth: 860, marginInline: 'auto' }}>
-              {useDbBody ? content.body : fallback.body}
+            {/* Cross-navigation between the 3 legal pages */}
+            <nav className="legal-doc-tabs" aria-label="Navigasi dokumen legal HIFARA">
+              {legalTabs.map((t) => (
+                <Link
+                  key={t.slug}
+                  href={`/${t.slug}`}
+                  className={`legal-doc-tab ${t.slug === slug ? 'active' : ''}`}
+                >
+                  {t.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Key Executive Highlights */}
+            <div className="legal-highlights-grid">
+              {doc.highlights.map((h) => (
+                <div key={h.label} className="legal-highlight-card">
+                  <small>{h.label}</small>
+                  <strong>{h.value}</strong>
+                  <p>{h.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* 2-Column Document Layout: Sticky TOC + Structured Sections */}
+            <div className="legal-layout">
+              <aside className="legal-sidebar">
+                <div className="legal-toc-card">
+                  <span className="legal-toc-label">Daftar Isi Dokumen</span>
+                  <ol className="legal-toc-list">
+                    {doc.sections.map((sec) => (
+                      <li key={sec.id}>
+                        <a href={`#${sec.id}`}>
+                          <span className="legal-toc-num">{sec.num}</span>
+                          <span>{sec.title}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="legal-help-card">
+                  <span className="eyebrow">Butuh Klarifikasi?</span>
+                  <h4>Hubungi Tim Resmi HIFARA</h4>
+                  <p>
+                    Jika ada pertanyaan seputar ketentuan layanan, kontrak korporat, atau pengajuan
+                    pembatalan, admin kami siap membantu.
+                  </p>
+                  <div className="legal-help-info">
+                    <small>{companyAddr}</small>
+                    <small>Email: {companyEmail}</small>
+                  </div>
+                  <a
+                    href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
+                      `Halo Admin HIFARA, saya ingin menanyakan detail mengenai ${doc.title}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn gold btn-shine btn-sm"
+                    style={{ width: '100%', justifyContent: 'center' }}
+                  >
+                    <WhatsAppIcon size={15} />
+                    <span>Tanya Admin via WA</span>
+                  </a>
+                </div>
+              </aside>
+
+              <div className="legal-content-col">
+                {doc.sections.map((sec) => (
+                  <article key={sec.id} id={sec.id} className="legal-section-card">
+                    <div className="legal-section-head">
+                      <span className="legal-section-num">{sec.num}</span>
+                      <h2>{sec.title}</h2>
+                    </div>
+
+                    {sec.paragraphs?.map((para, idx) => (
+                      <p key={idx} className="legal-para">
+                        {para}
+                      </p>
+                    ))}
+
+                    {sec.callout && (
+                      <div className="legal-callout">
+                        <div className="legal-callout-title">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                          </svg>
+                          <strong>{sec.callout.title}</strong>
+                        </div>
+                        <ol className="legal-callout-list">
+                          {sec.callout.items.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+
+                    {sec.table && (
+                      <div className="legal-table-wrap">
+                        <table className="legal-table">
+                          <thead>
+                            <tr>
+                              {sec.table.headers.map((th) => (
+                                <th key={th}>{th}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sec.table.rows.map((row, rIdx) => (
+                              <tr key={rIdx}>
+                                {row.map((cell, cIdx) => (
+                                  <td key={cIdx}>
+                                    {cIdx === 0 ? <strong>{cell}</strong> : cell}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {sec.bullets && sec.bullets.length > 0 && (
+                      <ul className="legal-bullet-list">
+                        {sec.bullets.map((b) => (
+                          <li key={b}>{b}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                ))}
+
+                {isCustomExtendedNote && (
+                  <article className="legal-section-card is-admin-note">
+                    <div className="legal-section-head">
+                      <span className="legal-section-num">✦</span>
+                      <h2>Catatan Tambahan Resmi Manajemen</h2>
+                    </div>
+                    <p className="legal-para pre" style={{ marginBottom: 0 }}>
+                      {rawDbBody}
+                    </p>
+                  </article>
+                )}
+              </div>
             </div>
           </div>
         </section>

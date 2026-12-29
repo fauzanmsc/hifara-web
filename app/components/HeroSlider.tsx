@@ -41,7 +41,7 @@ const defaultFleetSlides: HeroSlide[] = [
     chip: '✦ 4 Seat · Executive Class',
   },
   {
-    src: '/images/innova-reborn-zenix.jpg',
+    src: '/images/innova-zenix-vip.jpg',
     tag: 'Executive MPV Serbaguna',
     title: 'Innova Reborn / Zenix',
     subtitle: 'Tangguh, lapang, dan nyaman untuk perjalanan dinas, antar-jemput bandara, maupun wisata.',

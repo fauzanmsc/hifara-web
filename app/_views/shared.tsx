@@ -377,10 +377,12 @@ export function buildCatalogVehicles(dbFleet: Row[]): CatalogVehicle[] {
     const isInteriorUrl = (url: string) => /interior|kabin/i.test(url);
     const rawDbImg = String(matchedDb.image_url || '');
     const isStaleMercedes = sv.slug === 'mercedes-benz' && rawDbImg.includes('mercedes-benz-vip');
+    const isStaleInnova = sv.slug === 'innova-reborn-zenix' && rawDbImg.includes('innova-reborn-zenix');
     const customImg =
       rawDbImg &&
       !isInteriorUrl(rawDbImg) &&
       !isStaleMercedes &&
+      !isStaleInnova &&
       !rawDbImg.includes('alphard-pearl') &&
       !rawDbImg.includes('hiace-executive')
         ? rawDbImg
@@ -941,14 +943,14 @@ export const PAGE_META: Record<
   '': {
     title: 'Hifara Car Rental & Travel',
     ogTitle: 'Hifara Car Rental & Travel',
-    desc: 'Rental Toyota Alphard & Hiace Premio lengkap dengan supir profesional untuk Medan, Bandara Kualanamu (KNO), Berastagi & Danau Toba.',
+    desc: 'Rental Toyota Alphard & Hiace Premio lengkap dengan driver profesional untuk Medan, Bandara Kualanamu (KNO), Berastagi & Danau Toba.',
     tag: 'HIFARA CAR RENTAL & TRAVEL',
     img: 'hero',
   },
   armada: {
     title: 'Katalog Armada VIP',
     ogTitle: 'Armada Alphard & Hiace Premio',
-    desc: 'Pilihan Toyota Alphard HEV & Hiace Premio VIP terawat resmi lengkap dengan supir berseragam di Medan.',
+    desc: 'Pilihan Toyota Alphard HEV & Hiace Premio VIP terawat resmi lengkap dengan driver berseragam di Medan.',
     tag: 'KATALOG ARMADA',
     img: 'alphard',
   },
@@ -990,7 +992,7 @@ export const PAGE_META: Record<
   'tentang-kami': {
     title: 'Tentang HIFARA',
     ogTitle: 'PT. Hilya Fatiyah Rachmat',
-    desc: 'Mengenal HIFARA Medan — layanan sewa mobil mewah Alphard & Hiace Premio dengan supir profesional di Sumatera Utara.',
+    desc: 'Mengenal HIFARA — layanan sewa mobil mewah Alphard & Hiace Premio dengan driver profesional.',
     tag: 'TENTANG KAMI',
     img: 'pearl',
   },

@@ -179,9 +179,9 @@ export const showcaseVehicles: VehicleSpec[] = [
     transmission: 'Automatic / Hybrid CVT',
     fuel: 'Diesel / Hybrid Bensin',
     year: '2024 / 2026',
-    image: '/images/innova-reborn-zenix.jpg',
+    image: '/images/innova-zenix-vip.jpg',
     gallery: [
-      { src: '/images/innova-reborn-zenix.jpg', caption: 'Tampak Depan Samping Toyota Innova Reborn / Zenix' },
+      { src: '/images/innova-zenix-vip.jpg', caption: 'Tampak Depan Samping Toyota Innova Reborn / Zenix' },
     ],
     shortDesc:
       'Toyota Kijang Innova Reborn & Innova Zenix Hybrid yang tangguh, hemat, dan lapang—pilihan paling fleksibel untuk perjalanan dinas, antar-jemput bandara, hingga wisata keluarga.',
@@ -298,6 +298,10 @@ export const showcasePackages: ShowcasePackage[] = [
       'Ideal untuk direksi, tamu VIP, korporat, maupun keluarga',
     ],
     image: '/images/service-airport-kno.jpg',
+    slides: [
+      { src: '/images/service-airport-kno.jpg', label: 'Alphard Executive · Airport VIP' },
+      { src: '/images/service-airport-mercedes.jpg', label: 'Mercedes-Benz · Protokoler Bandara' },
+    ],
     ctaLabel: 'Konsultasi Lebih Lanjut',
     ctaWaPrompt:
       'Halo Admin HIFARA, saya ingin berkonsultasi mengenai layanan *VIP Antar Jemput Bandara*. Mohon informasi pilihan armada dan tarif layanannya.',
@@ -320,6 +324,10 @@ export const showcasePackages: ShowcasePackage[] = [
       'Bisa sekalian tambah layanan Foto, Video, dan Drone untuk dokumentasi',
     ],
     image: '/images/service-wisata-view.jpg',
+    slides: [
+      { src: '/images/service-wisata-view.jpg', label: 'Hiace Premio · Panorama Wisata' },
+      { src: '/images/service-wisata-alphard.jpg', label: 'Alphard Executive · Private Resort Tour' },
+    ],
     ctaLabel: 'Konsultasi Lebih Lanjut',
     ctaWaPrompt:
       'Halo Admin HIFARA, saya ingin berkonsultasi mengenai *Paket Wisata Eksklusif*. Mohon dibantu rekomendasi armada dan penawaran perjalanan sesuai rencana kami.',
@@ -369,7 +377,7 @@ export const showcaseGallery: GalleryItem[] = [
   },
   {
     slug: 'galeri-chauffeur-hospitality',
-    title: 'Standar Pelayanan Supir HIFARA',
+    title: 'Standar Pelayanan Driver HIFARA',
     category: 'Layanan',
     body: 'Setiap pengemudi HIFARA Medan melewati kurasi etika layanan, pemahaman rute Sumut, serta standar seragam formal rapi.',
     image_url: '/images/chauffeur-corporate.jpg',
@@ -397,14 +405,14 @@ export const showcaseFaqs: FaqItem[] = [
     a: 'Cukup pilih mobil di halaman Armada lalu klik Booking Unit, atau isi tujuan dan tanggal pada formulir Rencanakan Perjalanan di beranda. Setelah itu Anda langsung terhubung ke WhatsApp Admin Medan kami untuk cek ketersediaan dan info harga.',
   },
   {
-    category: 'Supir & Layanan',
-    q: 'Apakah sewa mobil sudah termasuk supir? Apakah bisa lepas kunci?',
-    a: 'Semua unit HIFARA disewakan lengkap bersama supir resmi yang rapi, sopan, dan paham rute Sumatera Utara. Kami berfokus pada layanan dengan supir agar perjalanan Anda selalu nyaman, aman, dan bebas repot.',
+    category: 'Driver & Layanan',
+    q: 'Apakah sewa mobil sudah termasuk driver? Apakah bisa lepas kunci?',
+    a: 'Semua unit HIFARA disewakan lengkap bersama driver resmi yang rapi, sopan, dan berpengalaman. Kami berfokus pada layanan dengan driver agar perjalanan Anda selalu nyaman, aman, dan bebas repot.',
   },
   {
     category: 'Bandara Kualanamu',
     q: 'Bagaimana jika pesawat saya ke Bandara Kualanamu mengalami delay?',
-    a: 'Tidak perlu khawatir. Cukup kirimkan nomor penerbangan Anda saat pemesanan. Tim kami memantau jadwal kedatangan pesawat secara langsung, sehingga supir tetap menunggu dan siap menjemput saat Anda mendarat.',
+    a: 'Tidak perlu khawatir. Cukup kirimkan nomor penerbangan Anda saat pemesanan. Tim kami memantau jadwal kedatangan pesawat secara langsung, sehingga driver tetap menunggu dan siap menjemput saat Anda mendarat.',
   },
   {
     category: 'Luar Kota & Wisata',
@@ -431,7 +439,7 @@ export const showcaseFaqs: FaqItem[] = [
 export const testimonials: TestimonialItem[] = [
   {
     quote:
-      'Penjemputan direksi kami dari Bandara Kualanamu ke JW Marriott Medan berjalan sangat mulus. Alphard Executive-nya sangat senyap, harum, dan supirnya sudah tiba 30 menit lebih awal.',
+      'Penjemputan direksi kami dari Bandara Kualanamu ke JW Marriott Medan berjalan sangat mulus. Alphard Executive-nya sangat senyap, harum, dan drivernya sudah tiba 30 menit lebih awal.',
     author: 'Ir. Hendra Wijaya',
     role: 'Direktur Operasional · Medan Kota',
     avatar: '/images/avatar-client-1.jpg',
@@ -455,7 +463,7 @@ export const testimonials: TestimonialItem[] = [
   },
   {
     quote:
-      'Untuk acara pernikahan adik kami di Hotel Adimulia Medan, Alphard Pearl White datang dalam kondisi super bersih mengilap dan supirnya sangat santun mengikuti susunan acara WO.',
+      'Untuk acara pernikahan adik kami di Hotel Adimulia Medan, Alphard Pearl White datang dalam kondisi super bersih mengilap dan drivernya sangat santun mengikuti susunan acara WO.',
     author: 'Aulia Rahman',
     role: 'Pengusaha Properti · Medan Polonia',
     avatar: '/images/avatar-client-1.jpg',

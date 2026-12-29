@@ -1870,7 +1870,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
         <div className="two">
           <div className="card" style={{ textAlign: 'center' }}>
             <img
-              src={me.profile?.avatar_url || '/images/avatar-admin.jpg'}
+              src={me.profile?.avatar_url || '/images/avatar-admin-cs.svg'}
               alt="Foto Profil Admin"
               className="admin-profile-preview"
             />
@@ -1894,7 +1894,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
                 <AvatarCropField
                   name="avatar_url"
                   label="Foto Profil Admin (Crop 1:1 · Zoom & Geser)"
-                  defaultValue={me.profile?.avatar_url || '/images/avatar-admin.jpg'}
+                  defaultValue={me.profile?.avatar_url || '/images/avatar-admin-cs.svg'}
                 />
               </div>
             </div>

@@ -145,7 +145,7 @@ export default function InvoiceStudio({
         presetType === 'unit'
           ? {
               id: `unit-${Date.now()}`,
-              description: `Sewa ${OFFICIAL_FLEET_NAMES[0]} + Supir (12 Jam/Hari)`,
+              description: `Sewa ${OFFICIAL_FLEET_NAMES[0]} + Driver (12 Jam/Hari)`,
               qty: 1,
               unit: 'hari',
               price: 0,
@@ -171,7 +171,7 @@ export default function InvoiceStudio({
 
   const applyUnitPreset = (idx: number, unitName: string) => {
     if (!unitName) return;
-    const dest = inv.rentalDestination ? ` — ${inv.rentalDestination}` : ' + Supir (12 Jam/Hari)';
+    const dest = inv.rentalDestination ? ` — ${inv.rentalDestination}` : ' + Driver (12 Jam/Hari)';
     updateItem(idx, {
       description: `Sewa ${unitName}${dest}`,
       unit: 'hari',

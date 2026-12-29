@@ -380,7 +380,7 @@ export default function AdminFaqManager({
                       required
                       autoComplete="off"
                       defaultValue={modalItem === 'new' ? '' : modalItem.question}
-                      placeholder="Contoh: Apakah harga sewa sudah termasuk supir dan BBM?"
+                      placeholder="Contoh: Apakah harga sewa sudah termasuk driver dan BBM?"
                     />
                   </label>
 

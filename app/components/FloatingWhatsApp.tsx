@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 export default function FloatingWhatsApp({
   phone,
-  adminAvatar = '/images/avatar-admin.jpg',
+  adminAvatar = '/images/avatar-admin-cs.svg',
 }: {
   phone?: string;
   adminAvatar?: string;

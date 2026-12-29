@@ -6,7 +6,7 @@ const presets = [
   { label: 'Alphard Pearl', url: '/images/alphard-pearl.jpg' },
   { label: 'Hiace Premio VIP', url: '/images/hiace-premio-vip.jpg' },
   { label: 'Hiace Executive', url: '/images/hiace-executive.jpg' },
-  { label: 'Supir VIP', url: '/images/chauffeur-corporate.jpg' },
+  { label: 'Driver VIP', url: '/images/chauffeur-corporate.jpg' },
 ];
 
 export default function ImageDropField({

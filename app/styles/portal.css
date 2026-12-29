@@ -261,10 +261,11 @@
   z-index: 40;
   height: 68px;
   padding: 0 28px;
-  background: rgba(14, 19, 30, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--d-border);
+  background: #0b1220;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 12px 30px -6px rgba(2, 6, 18, 0.62),
+    0 4px 12px -2px rgba(2, 6, 18, 0.38);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3938,9 +3939,11 @@
 }
 
 .dash-shell.is-admin-theme.is-admin-light .dash-topbar {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: #ffffff !important;
   border-bottom: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
+  box-shadow:
+    0 10px 26px -8px rgba(15, 23, 42, 0.1),
+    0 3px 10px -3px rgba(15, 23, 42, 0.05) !important;
 }
 
 .dash-shell.is-admin-theme.is-admin-light .dash-mobile-btn,
@@ -5299,7 +5302,9 @@
 }
 
 .dash-shell.is-admin-theme.is-admin-light .dash-topbar {
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03) !important;
+  box-shadow:
+    0 10px 26px -8px rgba(15, 23, 42, 0.1),
+    0 3px 10px -3px rgba(15, 23, 42, 0.05) !important;
   border-bottom: 1px solid #e5eaf2 !important;
 }
 
@@ -10711,8 +10716,10 @@
 .dash-shell.is-admin-theme.is-admin-light .hfr-dt-table thead th,
 .dash-shell.is-admin-theme.is-admin-light .hfr-dt-table th.dt-sticky-col {
   background: #f8fafc;
-  color: #92400e;
+  color: #475569;
+  border-left: 1px solid #e2e8f0;
   border-bottom-color: #e2e8f0;
+  box-shadow: -6px 0 12px -6px rgba(15, 23, 42, 0.06);
 }
 
 .dash-shell.is-admin-theme.is-admin-light .hfr-dt-table tbody td {
@@ -10722,9 +10729,9 @@
 }
 
 .dash-shell.is-admin-theme.is-admin-light .hfr-dt-table tbody td.dt-sticky-col {
-  background: #fcfdff;
-  border-left-color: #e2e8f0;
-  box-shadow: -10px 0 18px -10px rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  box-shadow: -6px 0 12px -6px rgba(15, 23, 42, 0.06);
 }
 
 .dash-shell.is-admin-theme.is-admin-light .hfr-dt-table tbody tr:hover td {
@@ -12308,6 +12315,19 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
 /* =========================================
    ADMIN PROMO & CAMPAIGN MANAGER
 ========================================= */
+.ops-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ops-hub > .inv-kpi-grid,
+.ops-hub > .card,
+.ops-hub > .crud-toolbar {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
 .promo-hero-status-bar {
   display: flex;
   align-items: center;
@@ -12320,9 +12340,30 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   background: linear-gradient(135deg, rgba(240, 207, 112, 0.1), rgba(16, 28, 50, 0.72));
 }
 
+.promo-hero-status-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.promo-hero-status-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgba(240, 207, 112, 0.18);
+  border: 1px solid rgba(240, 207, 112, 0.42);
+  color: #f8df87;
+  font-size: 15px;
+}
+
 .promo-hero-status-bar strong {
   display: block;
-  font-size: 14px;
+  font-size: 13.8px;
   color: #f8df87;
   margin-bottom: 3px;
 }
@@ -12331,13 +12372,19 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   display: block;
   font-size: 12.2px;
   color: #a9bbd6;
-  line-height: 1.48;
+  line-height: 1.5;
 }
 
 .admin-promo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+}
+
+@media (max-width: 1120px) {
+  .admin-promo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .admin-promo-card {
@@ -12349,6 +12396,11 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   background: linear-gradient(160deg, rgba(16, 28, 50, 0.92), rgba(9, 17, 32, 0.98));
   box-shadow: 0 12px 30px rgba(2, 6, 16, 0.34);
   transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-promo-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(240, 207, 112, 0.35);
 }
 
 .admin-promo-card.is-hero-featured {
@@ -12364,7 +12416,7 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
 
 .admin-promo-thumb {
   position: relative;
-  height: 182px;
+  height: 188px;
   background: #071122;
   overflow: hidden;
 }
@@ -12376,43 +12428,74 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   display: block;
 }
 
+.admin-promo-thumb-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 13, 28, 0.45) 0%,
+    rgba(6, 13, 28, 0) 42%,
+    rgba(6, 13, 28, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
 .admin-promo-thumb-badges {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  top: 11px;
+  left: 11px;
+  right: 11px;
+  z-index: 2;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   flex-wrap: wrap;
-  gap: 6px;
+}
+
+.admin-promo-badge-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(8, 16, 32, 0.8);
+  border: 1px solid rgba(240, 207, 112, 0.48);
+  backdrop-filter: blur(8px);
+  color: #f8df87;
+  font-size: 10.2px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .admin-promo-hero-pill {
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: linear-gradient(135deg, #f8df87, #d4a644);
   color: #0b162c;
-  font-size: 10.8px;
+  font-size: 10.4px;
   font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .admin-promo-discount-tag {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(8, 16, 32, 0.84);
-  border: 1px solid rgba(240, 207, 112, 0.4);
-  color: #f8df87;
+  left: 11px;
+  bottom: 11px;
+  z-index: 2;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: rgba(8, 16, 32, 0.86);
+  border: 1px solid rgba(240, 207, 112, 0.42);
+  backdrop-filter: blur(8px);
+  color: #fef08a;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .admin-promo-body {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   flex: 1;
 }
 
@@ -12427,24 +12510,26 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
 .admin-promo-meta small {
   font-size: 11.5px;
   color: #8ea4c4;
+  font-weight: 600;
 }
 
 .admin-promo-body h3 {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 15.2px;
   color: #f8fafc;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .admin-promo-body p {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12.4px;
   line-height: 1.5;
   color: #9cb0cc;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  min-height: calc(1.5em * 2);
 }
 
 .admin-promo-controls {
@@ -12462,12 +12547,13 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 12px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: #cbd5e1;
-  font-size: 11.8px;
+  font-size: 11.6px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -12503,7 +12589,7 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
 }
 
 .promo-preset-row {
-  margin-top: 10px;
+  margin-top: 12px;
   display: grid;
   gap: 8px;
 }
@@ -12523,29 +12609,33 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
-  border-radius: 10px;
+  padding: 7px 9px;
+  border-radius: 11px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
   color: #cbd5e1;
-  font-size: 11.2px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 700;
   cursor: pointer;
   text-align: left;
   transition: all 0.18s ease;
 }
 
+.promo-preset-chip:hover {
+  border-color: rgba(240, 207, 112, 0.42);
+}
+
 .promo-preset-chip img {
-  width: 40px;
-  height: 28px;
+  width: 44px;
+  height: 30px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 7px;
   flex: none;
 }
 
 .promo-preset-chip.active {
-  border-color: rgba(240, 207, 112, 0.72);
-  background: rgba(240, 207, 112, 0.14);
+  border-color: rgba(240, 207, 112, 0.78);
+  background: rgba(240, 207, 112, 0.15);
   color: #f8df87;
 }
 
@@ -12553,6 +12643,12 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
 .dash-shell.is-admin-theme.is-admin-light .promo-hero-status-bar {
   background: linear-gradient(135deg, #fffbeb, #f8fafc);
   border-color: #fde68a;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .promo-hero-status-ico {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #b45309;
 }
 
 .dash-shell.is-admin-theme.is-admin-light .promo-hero-status-bar strong {
@@ -12597,9 +12693,548 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
   color: #92400e;
 }
 
-@media (max-width: 640px) {
+.dash-shell.is-admin-theme.is-admin-light .promo-preset-chip {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .promo-preset-chip.active {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+@media (max-width: 720px) {
   .admin-promo-grid,
   .promo-preset-chips {
     grid-template-columns: 1fr;
   }
+}
+
+/* =========================================
+   LIGHT MODE COMPLETE HARMONY
+   (Badges, Tab Tracks, Period Filter, Notif Modal, CRUD Modals)
+========================================= */
+
+/* 1. Notification Bell Red Badge Cutout Border */
+.dash-shell.is-admin-theme.is-admin-light .dash-badge {
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.36) !important;
+}
+
+/* 2. All Filter Tab Tracks & Period Filter Tracks */
+.dash-shell.is-admin-theme.is-admin-light .crud-tab-pills,
+.dash-shell.is-admin-theme.is-admin-light .dash-period-modes {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .crud-tab-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #475569 !important;
+  box-shadow: none !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .crud-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .crud-tab-btn.active {
+  background: linear-gradient(135deg, #f5d87e 0%, #d4a644 100%) !important;
+  border-color: #d4a644 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(201, 162, 75, 0.24) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .crud-tab-btn .inv-tab-count {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .crud-tab-btn.active .inv-tab-count {
+  background: rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .dash-period-controls {
+  border-top-color: #e2e8f0 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .dash-search,
+.dash-shell.is-admin-theme.is-admin-light .crud-search,
+.dash-shell.is-admin-theme.is-admin-light .ops-filter-select {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .dash-search input,
+.dash-shell.is-admin-theme.is-admin-light .crud-search input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .dash-search input::placeholder,
+.dash-shell.is-admin-theme.is-admin-light .crud-search input::placeholder {
+  color: #64748b !important;
+}
+
+/* 3. Notification Activity Modal (.modal-notif) in Light Mode */
+.dash-shell.is-admin-theme.is-admin-light .modal-card.modal-notif {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .modal-card .modal-close {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  box-shadow: none !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .modal-card .modal-close:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-head-orb {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+  border: 1px solid #fcd34d !important;
+  color: #92400e !important;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.14) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-head-copy h3 {
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-head-sub {
+  color: #64748b !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-filter-bar {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-filter-pill {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-filter-pill:hover {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.07) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-filter-pill.active {
+  background: linear-gradient(135deg, #f5d87e 0%, #d4a644 100%) !important;
+  border-color: #d4a644 !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 10px rgba(201, 162, 75, 0.24) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-filter-cnt {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-filter-pill.active .notif-filter-cnt {
+  background: rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-row {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-row:hover {
+  background: #ffffff !important;
+  border-color: #d4a644 !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-row-head strong {
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-row-main p {
+  color: #475569 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-time-stamp {
+  color: #64748b !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-ico-orb {
+  background: #fef3c7 !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-ico-orb.tone-green {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #15803d !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-ico-orb.tone-red {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #b91c1c !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-ico-orb.tone-blue {
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-guest-tag {
+  background: #e0f2fe !important;
+  border-color: #bae6fd !important;
+  color: #0369a1 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-status-tag {
+  background: #fef3c7 !important;
+  border-color: #fde68a !important;
+  color: #92400e !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-status-tag.tone-green {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-status-tag.tone-red {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #991b1b !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-status-tag.tone-blue {
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #075985 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-go-orb {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-row:hover .notif-go-orb {
+  background: #fef3c7 !important;
+  border-color: #d4a644 !important;
+  color: #92400e !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .modal-notif .btn.light,
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal .btn.light {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .modal-notif .btn.light:hover,
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal .btn.light:hover {
+  background: #e2e8f0 !important;
+}
+
+/* 4. All Admin Modals (.hfr-modal & .modal-crud-dark) in Light Mode */
+.dash-shell.is-admin-theme.is-admin-light .modal-card.modal-crud-dark,
+.dash-shell.is-admin-theme.is-admin-light .modal-card.hfr-modal {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal-head {
+  border-bottom-color: #e2e8f0 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal-head h3,
+.dash-shell.is-admin-theme.is-admin-light .modal-card.modal-crud-dark h3 {
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal-head .crud-modal-sub {
+  color: #64748b !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal-icon {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-form-section {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-form-section-title {
+  color: #92400e !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modern-form .inv-field > span,
+.dash-shell.is-admin-theme.is-admin-light .modal-crud-dark label {
+  color: #334155 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modern-form input:not([type='checkbox']):not([type='file']),
+.dash-shell.is-admin-theme.is-admin-light .hfr-modern-form textarea,
+.dash-shell.is-admin-theme.is-admin-light .hfr-modern-form select {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modern-form input::placeholder,
+.dash-shell.is-admin-theme.is-admin-light .hfr-modern-form textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .hfr-modern-form .admin-form-actions {
+  border-top-color: #e2e8f0 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .faq-seg-switch {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .faq-seg-opt {
+  color: #475569 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .faq-seg-opt.is-pub.is-active {
+  background: #dcfce7 !important;
+  border-color: #4ade80 !important;
+  color: #166534 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .faq-seg-opt.is-draft.is-active {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* 5. Profile Dropdown Menu & Rule Chips in Light Mode */
+.dash-shell.is-admin-theme.is-admin-light .dash-profile-menu {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14) !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .dash-profile-menu a,
+.dash-shell.is-admin-theme.is-admin-light .dash-profile-menu button {
+  color: #1e293b !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .dash-profile-menu a:hover,
+.dash-shell.is-admin-theme.is-admin-light .dash-profile-menu button:hover {
+  background: #f1f5f9 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .rule-chip {
+  background: #fef9e7 !important;
+  border-color: #f3d780 !important;
+  color: #854d0e !important;
+}
+
+/* 6. Solid Emerald Green Export CSV Button (Dark & Light Mode) + Light Outline Button Contrast */
+.btn.btn-csv-green,
+.dash-shell.is-admin-theme .btn.btn-csv-green,
+.dash-shell.is-admin-theme.is-admin-light .btn.btn-csv-green {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%) !important;
+  border: 1px solid #15803d !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28) !important;
+  font-weight: 700;
+}
+
+.btn.btn-csv-green:hover:not(:disabled),
+.dash-shell.is-admin-theme .btn.btn-csv-green:hover:not(:disabled),
+.dash-shell.is-admin-theme.is-admin-light .btn.btn-csv-green:hover:not(:disabled) {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 60%, #166534 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.36) !important;
+}
+
+.btn.btn-csv-green:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.outline {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.outline:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* 7. Global Light Mode Button Hover Contrast Guard (Zero Pale-Yellow-on-Light Text) */
+.dash-shell.is-admin-theme.is-admin-light .btn.light,
+.dash-shell.is-admin-theme.is-admin-light .modal-notif .modal-actions .btn.light,
+.dash-shell.is-admin-theme.is-admin-light .modal-alert .modal-actions .btn.light,
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal .btn.light {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.light:hover:not(:disabled),
+.dash-shell.is-admin-theme.is-admin-light .modal-notif .modal-actions .btn.light:hover:not(:disabled),
+.dash-shell.is-admin-theme.is-admin-light .modal-alert .modal-actions .btn.light:hover:not(:disabled),
+.dash-shell.is-admin-theme.is-admin-light .hfr-modal .btn.light:hover:not(:disabled) {
+  background: #e2e8f0 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.gold:hover:not(:disabled) {
+  color: #0b1325 !important;
+  filter: brightness(0.97);
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.danger:hover:not(:disabled) {
+  background: #dc2626 !important;
+  border-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.danger-soft {
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #b91c1c !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.danger-soft:hover:not(:disabled) {
+  background: #fee2e2 !important;
+  border-color: #f87171 !important;
+  color: #991b1b !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .btn.wa-price-btn:hover:not(:disabled) {
+  background: #dcfce7 !important;
+  border-color: #4ade80 !important;
+  color: #14532d !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .promo-hero-toggle-btn:hover {
+  background: #fef3c7 !important;
+  border-color: #d97706 !important;
+  color: #78350f !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .dash-icon-btn:hover,
+.dash-shell.is-admin-theme.is-admin-light .dash-desktop-toggle:hover,
+.dash-shell.is-admin-theme.is-admin-light .dash-profile-btn:hover,
+.dash-shell.is-admin-theme.is-admin-light .dash-mobile-btn:hover {
+  background: #e2e8f0 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* 8. Clean Modern Booking Notification Typography (Dark & Light Mode) */
+.notif-tx-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgba(240, 207, 112, 0.14);
+  border: 1px solid rgba(240, 207, 112, 0.36);
+  color: #f8df87;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex: none;
+}
+
+.notif-customer-name {
+  font-size: 13.6px !important;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notif-unit-line {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.2px !important;
+  line-height: 1.4 !important;
+  color: #a9bbd4;
+  margin: 0 !important;
+  overflow: hidden;
+}
+
+.notif-unit-line svg {
+  flex: none;
+  color: #d4a644;
+  opacity: 0.9;
+}
+
+.notif-unit-line span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notif-row-meta {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px !important;
+  margin-top: 3px !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-tx-code {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-customer-name {
+  color: #0f172a !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-unit-line {
+  color: #475569 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-unit-line svg {
+  color: #b45309 !important;
 }

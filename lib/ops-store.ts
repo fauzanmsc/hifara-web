@@ -722,7 +722,7 @@ const OFFICIAL_FLEET_ROWS = [
     active: true,
     description:
       'Toyota Kijang Innova Reborn & Zenix Hybrid serbaguna yang tangguh dan nyaman untuk dinas, bandara, dan keluarga.',
-    image_url: '/images/innova-reborn-zenix.jpg',
+    image_url: '/images/innova-zenix-vip.jpg',
   },
   {
     slug: 'mercedes-benz',
@@ -877,9 +877,9 @@ export async function ensureInitialPromosSeeded(): Promise<void> {
 }
 
 // =============================
-// 10. ONE-TIME OFFICIAL FLEET VISUAL SYNC (MERCEDES S-CLASS BEST ANGLE)
+// 10. ONE-TIME OFFICIAL FLEET VISUAL SYNC (MERCEDES & INNOVA BEST ANGLE)
 // =============================
-const SEED_MERCEDES_VISUAL_SENTINEL = 'ops-sync-mercedes-sclass-v1';
+const SEED_MERCEDES_VISUAL_SENTINEL = 'ops-sync-catalog-visuals-v2';
 
 export async function syncOfficialMercedesVisual(): Promise<void> {
   if (!configured()) return;
@@ -900,9 +900,14 @@ export async function syncOfficialMercedesVisual(): Promise<void> {
           .from('fleet')
           .update({ image_url: '/images/mercedes-benz-sclass.jpg' })
           .eq('id', String(r.id));
+      } else if (hay.includes('innova') || hay.includes('reborn') || hay.includes('zenix')) {
+        await s
+          .from('fleet')
+          .update({ image_url: '/images/innova-zenix-vip.jpg' })
+          .eq('id', String(r.id));
       }
     }
-    await upsertContentFallback(SEED_MERCEDES_VISUAL_SENTINEL, 'Sync Mercedes S-Class Visual v1', {
+    await upsertContentFallback(SEED_MERCEDES_VISUAL_SENTINEL, 'Sync Official Catalog Visuals v2', {
       synced: true,
     });
   } catch {

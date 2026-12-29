@@ -7,13 +7,13 @@ const OUTPUT_SIZE = 512;
 export default function AvatarCropField({
   name = 'avatar_url',
   label = 'Foto Profil Admin',
-  defaultValue = '/images/avatar-admin.jpg',
+  defaultValue = '/images/avatar-admin-cs.svg',
 }: {
   name?: string;
   label?: string;
   defaultValue?: string;
 }) {
-  const [avatarUrl, setAvatarUrl] = useState(defaultValue || '/images/avatar-admin.jpg');
+  const [avatarUrl, setAvatarUrl] = useState(defaultValue || '/images/avatar-admin-cs.svg');
   const [rawSrc, setRawSrc] = useState<string>('');
   const [imgMeta, setImgMeta] = useState<{ w: number; h: number } | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
@@ -173,7 +173,7 @@ export default function AvatarCropField({
     setCroppedPreview('');
     setCroppedReady(false);
     setCropOpen(false);
-    setAvatarUrl('/images/avatar-admin.jpg');
+    setAvatarUrl('/images/avatar-admin-cs.svg');
     if (submitFileRef.current) {
       submitFileRef.current.value = '';
     }
@@ -182,7 +182,7 @@ export default function AvatarCropField({
     }
   };
 
-  const activePreview = croppedPreview || avatarUrl || '/images/avatar-admin.jpg';
+  const activePreview = croppedPreview || avatarUrl || '/images/avatar-admin-cs.svg';
   const baseDims = imgMeta ? getBaseDims(imgMeta.w, imgMeta.h) : { baseW: STAGE_SIZE, baseH: STAGE_SIZE };
 
   return (
@@ -374,7 +374,7 @@ export default function AvatarCropField({
                 setCroppedReady(false);
                 if (submitFileRef.current) submitFileRef.current.value = '';
               }}
-              placeholder="https://... atau /images/avatar-admin.jpg"
+              placeholder="https://... atau /images/avatar-admin-cs.svg"
             />
           </label>
         )}

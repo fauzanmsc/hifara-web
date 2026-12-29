@@ -113,7 +113,7 @@ function resolveVehicleThumb(
     return '/images/alphard-executive.jpg';
   }
   if (clean.includes('innova') || clean.includes('reborn') || clean.includes('zenix')) {
-    return '/images/innova-reborn-zenix.jpg';
+    return '/images/innova-zenix-vip.jpg';
   }
   if (clean.includes('mercedes') || clean.includes('marcedes') || clean.includes('benz') || clean.includes('mercy')) {
     return '/images/mercedes-benz-sclass.jpg';

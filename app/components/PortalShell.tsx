@@ -1,10 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AlertModal from './AlertModal';
 
 export type PortalAlertItem = {
   id?: string;
+  txCode?: string;
+  customerName?: string;
   title: string;
   desc: string;
   href: string;
@@ -15,7 +17,6 @@ export type PortalAlertItem = {
   statusLabel?: string;
   timeLabel?: string;
   isNew?: boolean;
-  badgeText?: string;
 };
 
 const NOTIF_FILTERS = [
@@ -296,11 +297,32 @@ export default function PortalShell({
   const [notifFilter, setNotifFilter] = useState('all');
   const [profileOpen, setProfileOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const profileWrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setOpenGroups((prev) => ({ ...prev, [activeGroupId]: true }));
     setMobileOpen(false);
+    setProfileOpen(false);
   }, [activeGroupId, section]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (profileWrapRef.current && target && !profileWrapRef.current.contains(target)) {
+        setProfileOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProfileOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [profileOpen]);
 
   useEffect(() => {
     try {
@@ -353,7 +375,7 @@ export default function PortalShell({
     return allItems.filter((it) => it.label.toLowerCase().includes(q)).slice(0, 6);
   }, [search, allItems]);
 
-  const resolvedAvatar = userAvatar || (admin ? '/images/avatar-admin.jpg' : '');
+  const resolvedAvatar = userAvatar || (admin ? '/images/avatar-admin-cs.svg' : '');
   const totalBadge = useMemo(() => {
     if (!admin) return alerts.reduce((sum, a) => sum + (a.count ?? 1), 0);
     return alerts.reduce((sum, a) => {
@@ -648,7 +670,7 @@ export default function PortalShell({
               {totalBadge > 0 && <span className="dash-badge">{totalBadge > 99 ? '99+' : totalBadge}</span>}
             </button>
 
-            <div className="dash-profile-wrap">
+            <div className="dash-profile-wrap" ref={profileWrapRef}>
               <button
                 type="button"
                 className="dash-profile-btn"
@@ -905,18 +927,24 @@ export default function PortalShell({
                       </span>
                       <div className="notif-row-main">
                         <div className="notif-row-head">
-                          <strong>{a.title}</strong>
+                          {a.txCode && <span className="notif-tx-code">{a.txCode}</span>}
+                          <strong className="notif-customer-name">
+                            {a.customerName || a.title}
+                          </strong>
                           {a.isNew && <span className="notif-new-dot">Baru</span>}
-                          {a.badgeText && <span className="notif-guest-tag">{a.badgeText}</span>}
                         </div>
-                        <p>{a.desc}</p>
-                        {(a.statusLabel || a.timeLabel) && (
+                        <p className="notif-unit-line">
+                          {a.txCode && (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M5 17h14l1-5-2.5-5h-11L4 12z" />
+                              <circle cx="7.5" cy="17.5" r="1.5" />
+                              <circle cx="16.5" cy="17.5" r="1.5" />
+                            </svg>
+                          )}
+                          <span>{a.desc}</span>
+                        </p>
+                        {(a.timeLabel || a.statusLabel) && (
                           <div className="notif-row-meta">
-                            {a.statusLabel && (
-                              <span className={`notif-status-tag tone-${tone}`}>
-                                {a.statusLabel}
-                              </span>
-                            )}
                             {a.timeLabel && (
                               <small className="notif-time-stamp">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -925,6 +953,11 @@ export default function PortalShell({
                                 </svg>
                                 {a.timeLabel}
                               </small>
+                            )}
+                            {a.statusLabel && (
+                              <span className={`notif-status-tag tone-${tone}`}>
+                                {a.statusLabel}
+                              </span>
                             )}
                           </div>
                         )}

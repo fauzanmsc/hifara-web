@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AuthForm } from '../../_views/AuthView';
 import { buildRouteMetadata, type Search, val } from '../../_views/shared';
+import { redirectIfAuthenticated } from '../../../lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,5 +11,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MasukPage({ searchParams }: { searchParams: Promise<Search> }) {
   const q = await searchParams;
+  await redirectIfAuthenticated(val(q, 'next'));
   return <AuthForm mode="login" q={q} notice={val(q, 'pesan')} />;
 }

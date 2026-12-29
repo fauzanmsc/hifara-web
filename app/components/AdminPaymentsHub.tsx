@@ -298,7 +298,7 @@ export default function AdminPaymentsHub({
               </div>
               <button
                 type="button"
-                className="btn outline btn-sm"
+                className="btn btn-csv-green btn-sm"
                 onClick={handleExportCsv}
                 disabled={filtered.length === 0}
                 title="Unduh rekap pembayaran dalam format CSV siap buka di Excel"

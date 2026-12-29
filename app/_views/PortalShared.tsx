@@ -82,18 +82,22 @@ export async function Portal({
             ? 'terkonfirmasi'
             : 'menunggu_penawaran';
 
-        const shortLoc = (raw: unknown) => {
-          const s = String(raw || '').split(',')[0]?.trim() || '';
-          return s.length > 34 ? `${s.slice(0, 32)}…` : s;
-        };
-        const routeText = [shortLoc(r.pickup_location), shortLoc(r.destination)]
+        const extraServices = Array.isArray(r.additional_services)
+          ? r.additional_services.map((x: unknown) => String(x || '').trim()).filter(Boolean)
+          : [];
+        const unitAndService = [
+          String(r.vehicle_name || 'Armada HIFARA'),
+          extraServices.length ? extraServices.join(', ') : 'Sewa Unit + Driver',
+        ]
           .filter(Boolean)
-          .join(' → ');
+          .join(' · ');
 
         alerts.push({
           id: `req-${r.booking_id}`,
+          txCode: String(r.code || ''),
+          customerName: String(r.customer_name || 'Pelanggan'),
           title: `${r.code}${r.customer_name ? ` · ${r.customer_name}` : ''}`,
-          desc: `${r.vehicle_name}${routeText ? ` · ${routeText}` : ''}`,
+          desc: unitAndService,
           href: '/admin/reservasi',
           tone,
           category: 'booking',
@@ -101,7 +105,6 @@ export async function Portal({
           statusLabel: st,
           timeLabel: waktu(r.created_at),
           isNew: isNewReq,
-          badgeText: 'Portal Web',
         });
       });
 
@@ -152,14 +155,28 @@ export async function Portal({
         const needsAttention =
           b.cancel_requested ||
           ['menunggu_dp', 'menunggu_penawaran', 'menunggu_verifikasi', 'penawaran_tersedia'].includes(st);
-        const guestName = String(b.guest_name || b.snapshot?.guest_name || '');
+        const guestName = String(b.guest_name || b.snapshot?.guest_name || 'Pelanggan HIFARA');
         const fleetName = String(b.snapshot?.fleet || 'Armada HIFARA');
-        const shortDest = String(b.destination || 'Medan').split(',')[0]?.trim() || 'Medan';
+        const pkgName = String(b.snapshot?.package || '').trim();
+        const addonList = Array.isArray(b.snapshot?.addons)
+          ? (b.snapshot.addons as unknown[])
+              .map((a) => (typeof a === 'string' ? a : String((a as Record<string, unknown>)?.name || '')))
+              .filter(Boolean)
+          : [];
+        const unitAndService = [
+          fleetName,
+          pkgName || 'Sewa Unit + Driver',
+          addonList.length ? addonList.join(', ') : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
 
         alerts.push({
           id: `bk-${b.id}`,
-          title: `${b.code}${guestName ? ` · ${guestName}` : ''}`,
-          desc: `${fleetName} → ${shortDest}${Number(b.total) > 0 ? ` · ${rupiah(b.total)}` : ''}`,
+          txCode: String(b.code || ''),
+          customerName: guestName,
+          title: `${b.code} · ${guestName}`,
+          desc: unitAndService,
           href: `/admin/reservasi/${b.id}`,
           tone: toneForStatus(effStatus),
           category: 'booking',
@@ -167,7 +184,6 @@ export async function Portal({
           statusLabel: b.cancel_requested ? 'Minta Batal' : label(st),
           timeLabel: waktu(b.created_at),
           isNew: recent || needsAttention,
-          badgeText: guestName ? 'Portal Web' : 'Akun',
         });
       });
     } else if (me) {
