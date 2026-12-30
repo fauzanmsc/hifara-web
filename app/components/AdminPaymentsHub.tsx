@@ -1,4 +1,5 @@
 'use client';
+import { MediaPreviewModal } from './MediaPreviewModal';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useFormStatus } from 'react-dom';
@@ -649,46 +650,8 @@ export default function AdminPaymentsHub({
         </div>
       )}
 
-      {/* PREVIEW BUKTI TRANSFER */}
-      {proofPreview && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setProofPreview(null);
-          }}
-        >
-          <div className="modal-card modal-crud-dark" style={{ maxWidth: 640 }}>
-            <button
-              type="button"
-              className="modal-close"
-              aria-label="Tutup bukti"
-              onClick={() => setProofPreview(null)}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-            <h3 style={{ marginBottom: 12 }}>{proofPreview.title}</h3>
-            {proofPreview.url.toLowerCase().endsWith('.pdf') ? (
-              <div style={{ textAlign: 'center', padding: 20 }}>
-                <p>Bukti transfer berupa dokumen PDF.</p>
-                <a href={proofPreview.url} target="_blank" rel="noopener noreferrer" className="btn gold">
-                  Buka File PDF →
-                </a>
-              </div>
-            ) : (
-              <img
-                src={proofPreview.url}
-                alt={proofPreview.title}
-                style={{ width: '100%', maxHeight: '65vh', objectFit: 'contain', borderRadius: 10 }}
-              />
-            )}
-          </div>
-        </div>
-      )}
+      {/* PREVIEW BUKTI TRANSFER (POPUP IMAGES & PDF, NO NEW TAB) */}
+      <MediaPreviewModal item={proofPreview} onClose={() => setProofPreview(null)} />
     </div>
   );
 }

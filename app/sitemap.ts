@@ -14,6 +14,7 @@ const STATIC_PATHS: Array<{
   { path: '/reservasi', changeFrequency: 'weekly', priority: 0.85 },
   { path: '/layanan-tambahan', changeFrequency: 'monthly', priority: 0.75 },
   { path: '/perusahaan', changeFrequency: 'monthly', priority: 0.75 },
+  { path: '/kemitraan-r2r', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/galeri', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/tentang-kami', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/faq', changeFrequency: 'monthly', priority: 0.7 },

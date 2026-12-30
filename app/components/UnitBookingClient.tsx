@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import VehicleGallery from './VehicleGallery';
 import LocationAutocomplete from './LocationAutocomplete';
 import LuxuryDatePicker from './LuxuryDatePicker';
+import LuxuryTimePicker from './LuxuryTimePicker';
 import type { CatalogVehicle } from './FleetCatalog';
 import {
   buildPriceInquiryUrl,
@@ -175,8 +176,8 @@ export default function UnitBookingClient({
   const emailRef = useRef<HTMLInputElement | null>(null);
   const startDateRef = useRef<HTMLButtonElement | null>(null);
   const endDateRef = useRef<HTMLButtonElement | null>(null);
-  const startTimeRef = useRef<HTMLInputElement | null>(null);
-  const endTimeRef = useRef<HTMLInputElement | null>(null);
+  const startTimeRef = useRef<HTMLButtonElement | null>(null);
+  const endTimeRef = useRef<HTMLButtonElement | null>(null);
   const pickupRef = useRef<HTMLInputElement | null>(null);
   const destRef = useRef<HTMLInputElement | null>(null);
 
@@ -643,60 +644,38 @@ export default function UnitBookingClient({
               onValueChange={handleEndDateChange}
             />
 
-            <div className="ub-field">
-              <label htmlFor="ub-start-time">
-                Jam Mulai ({DEFAULT_TIMEZONE_LABEL}) <span className="req-star" aria-hidden="true">*</span>
-              </label>
-              <input
-                ref={startTimeRef}
-                id="ub-start-time"
-                name="startTime"
-                type="time"
-                required
-                aria-required="true"
-                aria-invalid={Boolean(errors.startTime)}
-                aria-describedby={errors.startTime ? 'ub-start-time-err' : undefined}
-                className={errors.startTime ? 'is-invalid' : ''}
-                value={startTime}
-                onChange={(e) => {
-                  setStartTime(e.target.value);
-                  clearError('startTime');
-                  clearError('endTime');
-                }}
-              />
-              {errors.startTime && (
-                <p id="ub-start-time-err" className="field-err-msg" role="alert">
-                  {errors.startTime}
-                </p>
-              )}
-            </div>
+            <LuxuryTimePicker
+              name="startTime"
+              label={`Jam Mulai (${DEFAULT_TIMEZONE_LABEL})`}
+              value={startTime}
+              required
+              showRequiredStar
+              error={errors.startTime}
+              buttonId="ub-start-time"
+              buttonRef={startTimeRef}
+              onChange={(val) => {
+                setStartTime(val);
+                clearError('startTime');
+                clearError('endTime');
+              }}
+              ariaLabel={`Jam Mulai (${DEFAULT_TIMEZONE_LABEL})`}
+            />
 
-            <div className="ub-field">
-              <label htmlFor="ub-end-time">
-                Jam Selesai ({DEFAULT_TIMEZONE_LABEL}) <span className="req-star" aria-hidden="true">*</span>
-              </label>
-              <input
-                ref={endTimeRef}
-                id="ub-end-time"
-                name="endTime"
-                type="time"
-                required
-                aria-required="true"
-                aria-invalid={Boolean(errors.endTime)}
-                aria-describedby={errors.endTime ? 'ub-end-time-err' : undefined}
-                className={errors.endTime ? 'is-invalid' : ''}
-                value={endTime}
-                onChange={(e) => {
-                  setEndTime(e.target.value);
-                  clearError('endTime');
-                }}
-              />
-              {errors.endTime && (
-                <p id="ub-end-time-err" className="field-err-msg" role="alert">
-                  {errors.endTime}
-                </p>
-              )}
-            </div>
+            <LuxuryTimePicker
+              name="endTime"
+              label={`Jam Selesai (${DEFAULT_TIMEZONE_LABEL})`}
+              value={endTime}
+              required
+              showRequiredStar
+              error={errors.endTime}
+              buttonId="ub-end-time"
+              buttonRef={endTimeRef}
+              onChange={(val) => {
+                setEndTime(val);
+                clearError('endTime');
+              }}
+              ariaLabel={`Jam Selesai (${DEFAULT_TIMEZONE_LABEL})`}
+            />
           </div>
 
           <div className="ub-info-strip">

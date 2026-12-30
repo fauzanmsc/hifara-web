@@ -18,6 +18,7 @@ import {
   label,
 } from "../../lib/db";
 import { INVOICE_COMPANY } from "../../lib/invoice";
+import { listCrmCustomers } from "../../lib/ops-store";
 import {
   enrichFleetRow,
   showcaseVehicles,
@@ -39,6 +40,7 @@ export const val = (q: Search, k: string) => (typeof q[k] === 'string' ? (q[k] a
 
 export const customerNav = [
   ['', 'Ringkasan'],
+  ['mitra', 'Mitra R2R'],
   ['reservasi', 'Reservasi saya'],
   ['penawaran', 'Penawaran'],
   ['pembayaran', 'Pembayaran'],
@@ -53,6 +55,7 @@ export const adminNav = [
   ['invoice', 'Invoice & Tagihan'],
   ['pembayaran', 'Pembayaran'],
   ['monitoring', 'Monitoring Layanan'],
+  ['mitra-r2r', 'Kemitraan R2R'],
   ['armada', 'Unit Kendaraan'],
   ['paket', 'Paket Rental'],
   ['layanan-tambahan', 'Layanan Tambahan'],
@@ -700,7 +703,12 @@ export async function BookingForm({
     new URLSearchParams(
       Object.entries(q).filter((x): x is [string, string] => typeof x[1] === 'string')
     ).toString();
-  const customers = admin ? (await list('profiles')).filter((x) => x.role === 'customer') : [];
+  const [customers, crmCustomers] = admin
+    ? await Promise.all([
+        list('profiles').then((r) => r.filter((x) => x.role === 'customer')),
+        listCrmCustomers(),
+      ])
+    : [[], []];
 
   if (admin) {
     if (!fleet.length || !packages.length) {
@@ -726,6 +734,15 @@ export async function BookingForm({
           id: String(c.id),
           name: String(c.name || 'Pelanggan'),
           phone: String(c.phone || ''),
+        }))}
+        crmCustomers={crmCustomers.map((c) => ({
+          id: c.id,
+          fullName: c.fullName,
+          companyName: c.companyName,
+          category: c.category,
+          phone: c.phone,
+          email: c.email,
+          address: c.address,
         }))}
         fleet={enrichedFleet}
         packages={packages.map((p) => ({
@@ -980,6 +997,13 @@ export const PAGE_META: Record<
     ogTitle: 'Mobilitas Korporat & Direksi',
     desc: 'Solusi armada terjadwal untuk tamu perusahaan, konferensi, dan kontrak bulanan di Medan.',
     tag: 'KORPORAT',
+    img: 'corporate',
+  },
+  'kemitraan-r2r': {
+    title: 'Kemitraan R2R (Rental to Rental)',
+    ogTitle: 'Program Mitra Rental to Rental HIFARA',
+    desc: 'Daftar sebagai Partner / Mitra R2R HIFARA untuk booking langsung unit tersedia, monitor pemakaian armada, dan kelola tagihan kemitraan.',
+    tag: 'KEMITRAAN R2R',
     img: 'corporate',
   },
   galeri: {

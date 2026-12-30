@@ -294,21 +294,43 @@ export default function LuxuryDatePicker({
           </div>
 
           {withTime && (
-            <div className="lux-cal-time">
-              <span>Jam (WIB · Waktu Pas)</span>
-              <div className="lux-time-selects">
-                <select
-                  aria-label="Jam"
-                  value={hour}
-                  onChange={(e) => updateTime(Number(e.target.value), 0)}
-                  style={{ width: 112 }}
-                >
-                  {Array.from({ length: 24 }, (_, h) => (
-                    <option key={h} value={h}>
-                      {pad2(h)}:00 WIB
-                    </option>
+            <div className="lux-cal-time-panel">
+              <div className="lux-time-section">
+                <span className="lux-time-sec-label">Jam Ideal (WIB)</span>
+                <div className="lux-time-presets">
+                  {[
+                    { label: 'Pagi', h: 7 },
+                    { label: 'Siang', h: 12 },
+                    { label: 'Sore', h: 16 },
+                    { label: 'Malam', h: 20 },
+                  ].map((p) => (
+                    <button
+                      key={p.h}
+                      type="button"
+                      className={`lux-time-preset ${hour === p.h ? 'is-active' : ''}`}
+                      onClick={() => updateTime(p.h, 0)}
+                    >
+                      <span>{p.label}</span>
+                      <strong>{pad2(p.h)}:00</strong>
+                    </button>
                   ))}
-                </select>
+                </div>
+              </div>
+              <div className="lux-time-divider" aria-hidden="true" />
+              <div className="lux-time-section">
+                <span className="lux-time-sec-label">Pilih Jam Lainnya (WIB)</span>
+                <div className="lux-time-grid is-compact">
+                  {Array.from({ length: 19 }, (_, idx) => idx + 5).map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      className={`lux-time-slot ${hour === h ? 'is-selected' : ''}`}
+                      onClick={() => updateTime(h, 0)}
+                    >
+                      {pad2(h)}:00
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}

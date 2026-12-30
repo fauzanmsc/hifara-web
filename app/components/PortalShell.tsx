@@ -39,6 +39,7 @@ type NavGroup = {
   icon:
     | 'dashboard'
     | 'ops'
+    | 'partner'
     | 'catalog'
     | 'driver'
     | 'fuel'
@@ -47,7 +48,8 @@ type NavGroup = {
     | 'cms'
     | 'system'
     | 'bookings'
-    | 'account';
+    | 'account'
+    | 'support';
   directHref?: string;
   directSlug?: string;
   items: NavSubItem[];
@@ -74,6 +76,22 @@ const adminGroups: NavGroup[] = [
       { slug: 'pembayaran', label: 'Pembayaran', href: '/admin/pembayaran' },
       { slug: 'monitoring', label: 'Monitoring Layanan', href: '/admin/monitoring' },
     ],
+  },
+  {
+    id: 'mitra-r2r',
+    label: 'Kemitraan R2R',
+    icon: 'partner',
+    directHref: '/admin/mitra-r2r',
+    directSlug: 'mitra-r2r',
+    items: [{ slug: 'mitra-r2r', label: 'Kemitraan R2R', href: '/admin/mitra-r2r' }],
+  },
+  {
+    id: 'support-ticket',
+    label: 'Chat & Ticket',
+    icon: 'support',
+    directHref: '/admin/tiket',
+    directSlug: 'tiket',
+    items: [{ slug: 'tiket', label: 'Chat & Ticket', href: '/admin/tiket' }],
   },
   {
     id: 'unit-layanan',
@@ -150,6 +168,44 @@ const adminGroups: NavGroup[] = [
   },
 ];
 
+const partnerGroups: NavGroup[] = [
+  {
+    id: 'r2r-main',
+    section: 'DASHBOARD MITRA R2R',
+    label: 'Booking Unit Tersedia',
+    icon: 'catalog',
+    directHref: '/akun/mitra/booking',
+    directSlug: 'mitra-booking',
+    items: [{ slug: 'mitra-booking', label: 'Booking Unit Tersedia', href: '/akun/mitra/booking' }],
+  },
+  {
+    id: 'r2r-units',
+    label: 'Unit & Riwayat Sewa',
+    icon: 'ops',
+    directHref: '/akun/mitra/unit',
+    directSlug: 'mitra-unit',
+    items: [{ slug: 'mitra-unit', label: 'Unit & Riwayat Sewa', href: '/akun/mitra/unit' }],
+  },
+  {
+    id: 'r2r-billing',
+    label: 'Tagihan & Pembayaran',
+    icon: 'finance',
+    directHref: '/akun/mitra/tagihan',
+    directSlug: 'mitra-tagihan',
+    items: [{ slug: 'mitra-tagihan', label: 'Tagihan & Pembayaran', href: '/akun/mitra/tagihan' }],
+  },
+  {
+    id: 'r2r-acc',
+    section: 'BISNIS & DUKUNGAN',
+    label: 'Akun Bisnis',
+    icon: 'partner',
+    items: [
+      { slug: 'profil', label: 'Logo & Profil Bisnis', href: '/akun/profil' },
+      { slug: 'bantuan', label: 'Chat & Ticket Admin', href: '/akun/bantuan' },
+    ],
+  },
+];
+
 const customerGroups: NavGroup[] = [
   {
     id: 'cust-main',
@@ -165,14 +221,22 @@ const customerGroups: NavGroup[] = [
     ],
   },
   {
+    id: 'cust-r2r',
+    section: 'KEMITRAAN R2R',
+    label: 'Mitra R2R',
+    icon: 'partner',
+    directHref: '/akun/mitra',
+    directSlug: 'mitra',
+    items: [{ slug: 'mitra', label: 'Dashboard Mitra R2R', href: '/akun/mitra' }],
+  },
+  {
     id: 'cust-acc',
     section: 'AKUN & BANTUAN',
     label: 'Pengaturan Akun',
     icon: 'account',
     items: [
-      { slug: 'notifikasi', label: 'Notifikasi', href: '/akun/notifikasi' },
       { slug: 'profil', label: 'Profil Saya', href: '/akun/profil' },
-      { slug: 'bantuan', label: 'Bantuan Admin', href: '/akun/bantuan' },
+      { slug: 'bantuan', label: 'Chat & Ticket Admin', href: '/akun/bantuan' },
     ],
   },
 ];
@@ -190,6 +254,15 @@ function MenuIcon({ name }: { name: NavGroup['icon'] }) {
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" />
           <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+      );
+    case 'partner':
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
         </svg>
       );
     case 'catalog':
@@ -245,6 +318,12 @@ function MenuIcon({ name }: { name: NavGroup['icon'] }) {
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
         </svg>
       );
+    case 'support':
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      );
     default:
       return (
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -257,6 +336,7 @@ function MenuIcon({ name }: { name: NavGroup['icon'] }) {
 
 export default function PortalShell({
   admin,
+  portalMode,
   section,
   userName,
   userRole,
@@ -268,6 +348,7 @@ export default function PortalShell({
   children,
 }: {
   admin: boolean;
+  portalMode?: 'admin' | 'partner' | 'customer';
   section: string;
   userName: string;
   userRole: string;
@@ -278,7 +359,9 @@ export default function PortalShell({
   logoutSlot: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const groups = admin ? adminGroups : customerGroups;
+  const mode: 'admin' | 'partner' | 'customer' = portalMode || (admin ? 'admin' : 'customer');
+  const isPartner = mode === 'partner';
+  const groups = admin ? adminGroups : isPartner ? partnerGroups : customerGroups;
   const activeGroupId =
     groups.find((g) => g.items.some((it) => it.slug === section))?.id || groups[0].id;
 
@@ -375,7 +458,9 @@ export default function PortalShell({
     return allItems.filter((it) => it.label.toLowerCase().includes(q)).slice(0, 6);
   }, [search, allItems]);
 
-  const resolvedAvatar = userAvatar || (admin ? '/images/avatar-admin-cs.svg' : '');
+  const resolvedAvatar =
+    userAvatar ||
+    (admin ? '/images/avatar-admin-cs.svg' : isPartner ? '/images/r2r-logo-nusantara.png' : '');
   const totalBadge = useMemo(() => {
     if (!admin) return alerts.reduce((sum, a) => sum + (a.count ?? 1), 0);
     return alerts.reduce((sum, a) => {
@@ -411,14 +496,13 @@ export default function PortalShell({
     .map((s) => s[0]?.toUpperCase() || '')
     .join('');
 
-  const themeClass = admin
-    ? adminTheme === 'light'
+  const themeClass =
+    adminTheme === 'light'
       ? 'is-admin-theme is-admin-light'
-      : 'is-admin-theme is-admin-dark'
-    : 'is-user-theme';
-  const sidebarLogoSrc = admin && adminTheme === 'light' ? '/hifara-dark.svg' : '/hifara-light.svg';
+      : 'is-admin-theme is-admin-dark';
+  const sidebarLogoSrc = adminTheme === 'light' ? '/hifara-dark.svg' : '/hifara-light.svg';
   const sidebarLogomarkSrc =
-    admin && adminTheme === 'light'
+    adminTheme === 'light'
       ? '/images/logomark-hifara-dark.svg'
       : '/images/logomark-hifara-light.svg';
 
@@ -428,6 +512,13 @@ export default function PortalShell({
         { slug: 'reservasi', label: 'Reservasi', href: '/admin/reservasi', icon: 'ops' as const },
         { slug: 'invoice', label: 'Invoice', href: '/admin/invoice', icon: 'finance' as const },
         { slug: 'armada', label: 'Armada', href: '/admin/armada', icon: 'catalog' as const },
+      ]
+    : isPartner
+    ? [
+        { slug: 'mitra-booking', label: 'Booking', href: '/akun/mitra/booking', icon: 'catalog' as const },
+        { slug: 'mitra-unit', label: 'Unit Sewa', href: '/akun/mitra/unit', icon: 'ops' as const },
+        { slug: 'mitra-tagihan', label: 'Tagihan', href: '/akun/mitra/tagihan', icon: 'finance' as const },
+        { slug: 'profil', label: 'Bisnis', href: '/akun/profil', icon: 'partner' as const },
       ]
     : [
         { slug: '', label: 'Beranda', href: '/akun', icon: 'dashboard' as const },
@@ -450,7 +541,11 @@ export default function PortalShell({
 
       <aside className={`dash-sidebar ${mobileOpen ? 'is-mobile-open' : ''}`}>
         <div className="dash-brand-bar">
-          <Link href={admin ? '/admin' : '/akun'} className="dash-brand-link" aria-label="HIFARA Dashboard">
+          <Link
+            href={admin ? '/admin' : isPartner ? '/akun/mitra/booking' : '/akun'}
+            className="dash-brand-link"
+            aria-label="HIFARA Dashboard"
+          >
             {collapsed ? (
               <img src={sidebarLogomarkSrc} alt="HIFARA" className="dash-brand-mini-img" />
             ) : (
@@ -597,55 +692,56 @@ export default function PortalShell({
           </div>
 
           <div className="dash-topbar-right">
-            {admin && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={adminTheme === 'light'}
-                className={`theme-sky-switch ${adminTheme === 'light' ? 'is-light' : 'is-dark'}`}
-                onClick={toggleAdminTheme}
-                title={adminTheme === 'dark' ? 'Beralih ke Mode Terang (Light)' : 'Beralih ke Mode Gelap (Dark)'}
-                aria-label="Ubah tema gelap atau terang"
+            <button
+              type="button"
+              role="switch"
+              aria-checked={adminTheme === 'light'}
+              className={`theme-sky-switch ${adminTheme === 'light' ? 'is-light' : 'is-dark'}`}
+              onClick={toggleAdminTheme}
+              title={adminTheme === 'dark' ? 'Beralih ke Mode Terang (Light)' : 'Beralih ke Mode Gelap (Dark)'}
+              aria-label="Ubah tema gelap atau terang"
+            >
+              <span className="theme-sky-stars" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="theme-sky-clouds" aria-hidden="true">
+                <i />
+                <i />
+              </span>
+              <span className="theme-sky-thumb" aria-hidden="true">
+                <svg
+                  className="theme-thumb-moon"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <svg
+                  className="theme-thumb-sun"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="4" fill="currentColor" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              </span>
+            </button>
+            {!admin && section !== 'mitra-booking' && section !== 'booking' && (
+              <Link
+                href={isPartner ? '/akun/mitra/booking' : '/akun/booking'}
+                className="btn gold btn-sm dash-topbar-book-btn"
               >
-                <span className="theme-sky-stars" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="theme-sky-clouds" aria-hidden="true">
-                  <i />
-                  <i />
-                </span>
-                <span className="theme-sky-thumb" aria-hidden="true">
-                  <svg
-                    className="theme-thumb-moon"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                  <svg
-                    className="theme-thumb-sun"
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="4" fill="currentColor" />
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                  </svg>
-                </span>
-              </button>
-            )}
-            {!admin && (
-              <Link href="/akun/booking" className="btn gold btn-sm">
-                + Booking Armada
+                {isPartner ? '+ Booking Unit R2R' : '+ Booking Armada'}
               </Link>
             )}
             <Link href="/" className="dash-icon-btn" title="Buka Website Publik" aria-label="Buka Website Publik">
@@ -708,7 +804,7 @@ export default function PortalShell({
                       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                       <circle cx="12" cy="7" r="4" />
                     </svg>
-                    <span>Lihat Profil</span>
+                    <span>{isPartner ? 'Edit Logo & Profil Bisnis' : 'Lihat Profil'}</span>
                   </Link>
                   {admin && (
                     <Link
@@ -746,12 +842,21 @@ export default function PortalShell({
 
         <main className="dash-main">
           <div className="dash-breadcrumb">
-            <span>{admin ? 'Dashboard Admin' : 'Portal Pelanggan'}</span>
+            <span>
+              {admin
+                ? 'Dashboard Admin'
+                : isPartner
+                ? 'Dashboard Mitra Rental (R2R)'
+                : 'Portal Pelanggan'}
+            </span>
             <span>/</span>
             <strong>
               {section === 'profil'
-                ? 'Lihat Profil'
-                : allItems.find((i) => i.slug === section)?.label || 'Dashboard'}
+                ? isPartner
+                  ? 'Profil Bisnis & PIC'
+                  : 'Lihat Profil'
+                : allItems.find((i) => i.slug === section)?.label ||
+                  (isPartner ? 'Dashboard Mitra R2R' : 'Dashboard')}
             </strong>
           </div>
           {children}

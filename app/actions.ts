@@ -33,6 +33,29 @@ import {
   type CustomerCategory,
 } from '../lib/customers-crm';
 import {
+  computeR2RDueDate,
+  normalizeR2RBusinessType,
+  normalizeR2RPartnerStatus,
+  normalizeR2RPaymentStage,
+  type R2RPartnerRecord,
+  type R2RPaymentRecord,
+} from '../lib/r2r';
+import {
+  normalizeTicketCategory,
+  normalizeTicketPriority,
+  normalizeTicketStatus,
+  type SupportTicketMessage,
+  type SupportTicketRecord,
+} from '../lib/support-tickets';
+import { getSupportTicketById, saveSupportTicket } from '../lib/support-tickets-store';
+import {
+  getR2RPartnerByUserId,
+  listR2RPartners,
+  listR2RPayments,
+  saveR2RPartner,
+  saveR2RPayment,
+} from '../lib/r2r-store';
+import {
   parsePromoRow,
   serializePromoBody,
 } from '../lib/promos';
@@ -277,6 +300,77 @@ export async function bookingAction(f: FormData) {
 
   if (admin) {
     await requireAdmin();
+    const customerMode = str(f, 'customer_mode');
+    const portalCustomerId = str(f, 'customer');
+    const manualName = str(f, 'guest_name');
+    const manualPhone = str(f, 'guest_phone');
+    const manualEmail = str(f, 'guest_email');
+    const manualAddress = str(f, 'guest_address').slice(0, 260);
+    const isManualCustomer =
+      customerMode === 'manual' || (!portalCustomerId && manualName.length > 0);
+
+    if (isManualCustomer) {
+      if (manualName.length < 2 || manualPhone.replace(/\D/g, '').length < 8) {
+        done(back, 'Lengkapi Nama Lengkap Customer (minimal 2 karakter) dan No. WhatsApp/HP aktif.');
+      }
+      const rawNotes = str(f, 'notes') || 'Reservasi offline dicatat langsung oleh Admin HIFARA';
+      const { data, error } = await s.rpc('create_guest_booking', {
+        p_fleet: str(f, 'fleet'),
+        p_package: str(f, 'package'),
+        p_start: date(f, 'start'),
+        p_end: date(f, 'end'),
+        p_destination: str(f, 'destination'),
+        p_pickup: str(f, 'pickup'),
+        p_passengers: n(f, 'passengers'),
+        p_notes: attachRentalTypeToNotes(rentalType, rawNotes, businessName),
+        p_addons: f.getAll('addons').map(String),
+        p_guest_name: manualName,
+        p_guest_phone: manualPhone,
+        p_guest_email: manualEmail,
+      });
+      if (error || !data) {
+        const msg =
+          (error as { message?: string } | null)?.message?.includes('create_guest_booking')
+            ? 'Fitur reservasi customer manual belum aktif di database. Jalankan migrasi 004_guest_booking.sql di Supabase SQL Editor.'
+            : (error as { message?: string } | null)?.message ||
+              'Reservasi gagal. Periksa tanggal, kapasitas armada, dan ketersediaan unit.';
+        done(back, msg);
+      }
+      const info = data as Record<string, any>;
+      const createdId = String(info.id || '');
+      if (createdId) {
+        const { data: existingRow } = await s
+          .from('bookings')
+          .select('snapshot')
+          .eq('id', createdId)
+          .maybeSingle();
+        const prevSnap =
+          existingRow?.snapshot && typeof existingRow.snapshot === 'object'
+            ? (existingRow.snapshot as Record<string, unknown>)
+            : {};
+        await s
+          .from('bookings')
+          .update({
+            snapshot: {
+              ...prevSnap,
+              offline_admin: true,
+              ...(manualAddress ? { guest_address: manualAddress } : {}),
+            },
+          })
+          .eq('id', createdId);
+      }
+      revalidateScoped('/admin/reservasi');
+      revalidateScoped('/admin/pelanggan');
+      revalidateScoped('/admin/invoice');
+      done(
+        createdId ? '/admin/reservasi/' + createdId : '/admin/reservasi',
+        'Reservasi offline untuk customer manual berhasil dibuat.'
+      );
+    }
+
+    if (!portalCustomerId) {
+      done(back, 'Pilih akun user portal atau gunakan mode Input Manual Customer.');
+    }
   } else if (guestMode) {
     const gName = str(f, 'guest_name');
     const gPhone = str(f, 'guest_phone');
@@ -349,6 +443,21 @@ export async function customerAction(f: FormData) {
   const id = str(f, 'id');
   const back = '/akun/reservasi/' + encodeURIComponent(str(f, 'code'));
 
+  if (mode === 'change_password') {
+    const returnTo = safe(str(f, 'back') || '/akun/profil');
+    const password = str(f, 'password');
+    const confirmPassword = str(f, 'confirm_password');
+    if (password.length < 8) {
+      done(returnTo, 'Kata sandi baru minimal 8 karakter.');
+    }
+    if (confirmPassword && password !== confirmPassword) {
+      done(returnTo, 'Konfirmasi kata sandi tidak cocok.');
+    }
+    const { error } = await s.auth.updateUser({ password });
+    check(error, returnTo, 'Gagal memperbarui kata sandi. Silakan coba lagi.');
+    done(returnTo, 'Kata sandi berhasil diperbarui!');
+  }
+
   if (mode === 'profile') {
     const payload: Record<string, unknown> = {
       name: str(f, 'name').slice(0, 120),
@@ -356,8 +465,12 @@ export async function customerAction(f: FormData) {
     };
     const uploaded = await uploadMediaFile(s, f.get('image_file'), '/akun/profil');
     const avatarInput = str(f, 'avatar_url');
-    if (uploaded) payload.avatar_url = uploaded;
-    else if (avatarInput && /^(https:\/\/|\/images\/)/.test(avatarInput)) payload.avatar_url = avatarInput;
+    const resolvedAvatar = uploaded
+      ? uploaded
+      : avatarInput && /^(https:\/\/|\/images\/)/.test(avatarInput)
+      ? avatarInput
+      : '';
+    if (resolvedAvatar) payload.avatar_url = resolvedAvatar;
 
     let { error } = await s.from('profiles').update(payload).eq('id', a.user.id);
     if (error && 'avatar_url' in payload) {
@@ -365,7 +478,71 @@ export async function customerAction(f: FormData) {
       ({ error } = await s.from('profiles').update(payload).eq('id', a.user.id));
     }
     check(error, '/akun/profil');
-    done('/akun/profil', 'Profil berhasil disimpan.');
+
+    // Jika akun adalah Mitra Rental (R2R), sinkronkan juga Logo Bisnis, Identitas PIC & Dokumen Legalitas
+    const existingPartner = await getR2RPartnerByUserId(a.user.id);
+    if (existingPartner) {
+      const picPosition = str(f, 'pic_position').slice(0, 80);
+      const picKtpNumber = str(f, 'pic_ktp_number').slice(0, 32);
+      const picAddress = str(f, 'pic_address').slice(0, 320);
+      const officeAddress = str(f, 'office_address').slice(0, 320);
+      const city = str(f, 'city').slice(0, 100);
+      const npwpNumber = str(f, 'npwp_number').slice(0, 40);
+      const deedNumber = str(f, 'deed_number').slice(0, 80);
+
+      let picPhotoUrl = str(f, 'existing_pic_photo_url') || existingPartner.picPhotoUrl || '';
+      const picPhotoFile = f.get('pic_photo_file');
+      if (picPhotoFile instanceof File && picPhotoFile.size > 0) {
+        const up = await uploadMediaFile(s, picPhotoFile, '/akun/profil');
+        if (up) picPhotoUrl = up;
+      }
+
+      let ktpUrl = str(f, 'existing_ktp_url') || existingPartner.ktpUrl || '';
+      const ktpFile = f.get('ktp_file');
+      if (ktpFile instanceof File && ktpFile.size > 0) {
+        const up = await uploadProofFile(s, a.user.id, ktpFile, '/akun/profil');
+        if (up) ktpUrl = up;
+      }
+
+      let npwpUrl = str(f, 'existing_npwp_url') || existingPartner.npwpUrl || '';
+      const npwpFile = f.get('npwp_file');
+      if (npwpFile instanceof File && npwpFile.size > 0) {
+        const up = await uploadProofFile(s, a.user.id, npwpFile, '/akun/profil');
+        if (up) npwpUrl = up;
+      }
+
+      let deedUrl = str(f, 'existing_deed_url') || existingPartner.deedUrl || '';
+      const deedFile = f.get('deed_file');
+      if (deedFile instanceof File && deedFile.size > 0) {
+        const up = await uploadProofFile(s, a.user.id, deedFile, '/akun/profil');
+        if (up) deedUrl = up;
+      }
+
+      await saveR2RPartner({
+        ...existingPartner,
+        picName: str(f, 'name').slice(0, 120) || existingPartner.picName,
+        picPhone: str(f, 'phone').slice(0, 32) || existingPartner.picPhone,
+        picPosition: picPosition || existingPartner.picPosition,
+        picKtpNumber: picKtpNumber || existingPartner.picKtpNumber || '',
+        picAddress: picAddress || existingPartner.picAddress || '',
+        picPhotoUrl,
+        ktpUrl,
+        officeAddress: officeAddress || existingPartner.officeAddress,
+        city: city || existingPartner.city,
+        npwpNumber: npwpNumber || existingPartner.npwpNumber || '',
+        npwpUrl,
+        deedNumber: deedNumber || existingPartner.deedNumber || '',
+        deedUrl,
+        logoUrl: resolvedAvatar || existingPartner.logoUrl || '',
+      });
+      revalidateScoped('/akun/mitra/booking');
+      revalidateScoped('/akun/mitra/unit');
+      revalidateScoped('/akun/mitra/tagihan');
+      revalidateScoped('/admin/mitra-r2r');
+    }
+
+    revalidateScoped('/akun/profil');
+    done('/akun/profil', 'Logo bisnis, profil & dokumen berhasil disimpan.');
   }
 
   if (mode === 'inquiry') {
@@ -406,6 +583,549 @@ export async function customerAction(f: FormData) {
   done(back, mode === 'accept' ? 'Penawaran diterima.' : 'Permintaan pembatalan dikirim.');
 }
 
+export async function r2rPartnerAction(f: FormData) {
+  const mode = str(f, 'mode');
+  const back = safe(str(f, 'back') || '/kemitraan-r2r');
+  if (!configured()) done(back, 'Database belum dikonfigurasi.');
+
+  const a = await requireUser(back);
+  const s = await db();
+
+  if (mode === 'r2r_apply') {
+    const picName = str(f, 'pic_name').slice(0, 120);
+    const picPosition = str(f, 'pic_position').slice(0, 80) || 'Owner / PIC';
+    const picKtpNumber = str(f, 'pic_ktp_number').slice(0, 32);
+    const picAddress = str(f, 'pic_address').slice(0, 320);
+    const picPhone = str(f, 'pic_phone').slice(0, 32);
+    const picEmail = str(f, 'pic_email').slice(0, 140) || a.user.email || '';
+    const companyName = str(f, 'company_name').slice(0, 160);
+    const businessType = normalizeR2RBusinessType(str(f, 'business_type'));
+    const officeAddress = str(f, 'office_address').slice(0, 320);
+    const city = str(f, 'city').slice(0, 100);
+    const npwpNumber = str(f, 'npwp_number').slice(0, 40);
+    const deedNumber = str(f, 'deed_number').slice(0, 80);
+    const notes = str(f, 'notes').slice(0, 1000);
+    const consent = flag(f, 'consent');
+
+    if (
+      picName.length < 2 ||
+      picPhone.replace(/\D/g, '').length < 8 ||
+      companyName.length < 2 ||
+      officeAddress.length < 5
+    ) {
+      done(
+        back,
+        'Lengkapi Data Diri PIC, Nomor WhatsApp aktif, Nama CV/PT/Bisnis, dan Alamat Kantor lengkap.'
+      );
+    }
+    if (!consent) {
+      done(back, 'Centang persetujuan ketentuan Kemitraan R2R terlebih dahulu.');
+    }
+
+    const existing = await getR2RPartnerByUserId(a.user.id);
+    if (existing?.status === 'approved') {
+      done('/akun/mitra/booking', 'Akun Anda sudah aktif sebagai Mitra R2R HIFARA.');
+    }
+
+    let ktpUrl = str(f, 'existing_ktp_url') || existing?.ktpUrl || '';
+    const ktpFile = f.get('ktp_file');
+    if (ktpFile instanceof File && ktpFile.size > 0) {
+      const uploadedKtp = await uploadProofFile(s, a.user.id, ktpFile, back);
+      if (uploadedKtp) ktpUrl = uploadedKtp;
+    }
+
+    let picPhotoUrl = str(f, 'existing_pic_photo_url') || existing?.picPhotoUrl || '';
+    const picPhotoFile = f.get('pic_photo_file');
+    if (picPhotoFile instanceof File && picPhotoFile.size > 0) {
+      const uploadedPic = await uploadMediaFile(s, picPhotoFile, back);
+      if (uploadedPic) picPhotoUrl = uploadedPic;
+    }
+
+    let npwpUrl = str(f, 'existing_npwp_url') || existing?.npwpUrl || '';
+    const npwpFile = f.get('npwp_file');
+    if (npwpFile instanceof File && npwpFile.size > 0) {
+      const uploadedNpwp = await uploadProofFile(s, a.user.id, npwpFile, back);
+      if (uploadedNpwp) npwpUrl = uploadedNpwp;
+    }
+
+    let deedUrl = str(f, 'existing_deed_url') || existing?.deedUrl || '';
+    const deedFile = f.get('deed_file');
+    if (deedFile instanceof File && deedFile.size > 0) {
+      const uploadedDeed = await uploadProofFile(s, a.user.id, deedFile, back);
+      if (uploadedDeed) deedUrl = uploadedDeed;
+    }
+
+    const record: R2RPartnerRecord = {
+      id: existing?.id || `r2r-${randomUUID().slice(0, 12)}`,
+      userId: a.user.id,
+      picName,
+      picPosition,
+      picKtpNumber,
+      picAddress,
+      picPhone,
+      picEmail,
+      picPhotoUrl,
+      ktpUrl,
+      logoUrl: existing?.logoUrl || '/images/r2r-logo-nusantara.png',
+      companyName,
+      businessType,
+      officeAddress,
+      city,
+      npwpNumber,
+      npwpUrl,
+      deedNumber,
+      deedUrl,
+      notes,
+      status: 'pending',
+      paymentTermDays: existing?.paymentTermDays ?? 7,
+      approvalNote: '',
+      createdAt: existing?.createdAt || new Date().toISOString(),
+    };
+
+    const res = await saveR2RPartner(record);
+    if (!res.ok) done(back, res.error || 'Gagal menyimpan pengajuan kemitraan R2R.');
+
+    revalidatePath('/kemitraan-r2r');
+    revalidateScoped('/akun/mitra');
+    revalidateScoped('/admin/mitra-r2r');
+    done(
+      back,
+      'Pengajuan Kemitraan R2R berhasil dikirim. Tim Admin HIFARA akan segera meninjau dan memproses persetujuan.'
+    );
+  }
+
+  if (mode === 'r2r_book') {
+    const partner = await getR2RPartnerByUserId(a.user.id);
+    if (!partner || partner.status !== 'approved') {
+      done(
+        '/kemitraan-r2r',
+        'Akses booking langsung R2R hanya tersedia untuk Mitra R2R yang sudah disetujui Admin HIFARA.'
+      );
+    }
+
+    type MultiItemInput = {
+      fleetId: string;
+      packageId: string;
+      startDate: string;
+      startTime?: string;
+      endDate: string;
+      endTime?: string;
+      pickup: string;
+      destination: string;
+      passengers?: number;
+      addons?: string[];
+      addonsLabel?: string;
+      note?: string;
+    };
+
+    const itemsRaw = str(f, 'items_json');
+    let items: MultiItemInput[] = [];
+    if (itemsRaw) {
+      try {
+        const parsed = JSON.parse(itemsRaw);
+        if (Array.isArray(parsed)) items = parsed;
+      } catch {
+        items = [];
+      }
+    }
+
+    // Fallback single-item compatibility
+    if (!items.length) {
+      const startIso = date(f, 'start');
+      const endIso = date(f, 'end');
+      items = [
+        {
+          fleetId: str(f, 'fleet'),
+          packageId: str(f, 'package'),
+          startDate: startIso ? startIso.slice(0, 10) : '',
+          startTime: startIso ? startIso.slice(11, 16) : '08:00',
+          endDate: endIso ? endIso.slice(0, 10) : '',
+          endTime: endIso ? endIso.slice(11, 16) : '20:00',
+          pickup: str(f, 'pickup') || partner.officeAddress,
+          destination: str(f, 'destination') || partner.city || 'Sesuai Rute R2R',
+          passengers: Math.max(1, n(f, 'passengers') || 1),
+          addons: f.getAll('addons').map(String).filter(Boolean),
+          note: str(f, 'notes'),
+        },
+      ];
+    }
+
+    if (!items.length) {
+      done('/akun/mitra/booking', 'Tambahkan minimal 1 unit armada untuk dibooking.');
+    }
+
+    const globalNotes = str(f, 'global_notes');
+    const batchCode = items.length > 1 ? `R2R-${randomUUID().slice(0, 6).toUpperCase()}` : '';
+    const toJakartaIso = (ymd: string, hm: string, fallbackHm: string) => {
+      const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(String(ymd || '').trim())
+        ? String(ymd).trim()
+        : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      const cleanHm = /^\d{2}:\d{2}$/.test(String(hm || '').trim())
+        ? String(hm).trim()
+        : fallbackHm;
+      return `${cleanDate}T${cleanHm}:00+07:00`;
+    };
+
+    let createdCount = 0;
+    for (let idx = 0; idx < items.length; idx++) {
+      const item = items[idx];
+      const fleetId = String(item.fleetId || '').trim();
+      const packageId = String(item.packageId || '').trim();
+      if (!fleetId || !packageId || !item.startDate || !item.endDate) {
+        done(
+          '/akun/mitra/booking',
+          `Item booking #${idx + 1} belum lengkap (unit, layanan, tanggal mulai & selesai wajib diisi).`
+        );
+      }
+
+      const startHm = item.startTime || '08:00';
+      const endHm = item.endTime || '20:00';
+      const startIso = toJakartaIso(item.startDate, startHm, '08:00');
+      let endIso = toJakartaIso(item.endDate, endHm, '20:00');
+      if (new Date(endIso).getTime() <= new Date(startIso).getTime()) {
+        endIso = toJakartaIso(item.endDate, '23:59', '23:59');
+        if (new Date(endIso).getTime() <= new Date(startIso).getTime()) {
+          const next = new Date(new Date(startIso).getTime() + 12 * 3600 * 1000);
+          endIso = next.toISOString();
+        }
+      }
+
+      const pickup = String(item.pickup || '').trim() || partner.officeAddress;
+      const destination =
+        String(item.destination || '').trim() || partner.city || 'Sesuai Rute R2R';
+      const passengers = Math.max(1, Number(item.passengers || 1));
+      const addonIds = Array.isArray(item.addons) ? item.addons.map(String).filter(Boolean) : [];
+      const itemNoteParts = [
+        batchCode ? `Grup Multi-Booking: ${batchCode} (Unit ${idx + 1}/${items.length})` : '',
+        `Jadwal: ${item.startDate} ${startHm} s/d ${item.endDate} ${endHm} WIB`,
+        `Rute: ${pickup} -> ${destination}`,
+        item.addonsLabel ? `Layanan Tambahan: ${item.addonsLabel}` : '',
+        String(item.note || '').trim(),
+        globalNotes,
+      ].filter(Boolean);
+
+      const formattedNotes = attachRentalTypeToNotes(
+        'Rental to Rental (R2R)',
+        itemNoteParts.join(' | ') || `Booking R2R oleh ${partner.companyName}`,
+        partner.companyName
+      );
+
+      const { data: createdId, error: bookErr } = await s.rpc('create_booking', {
+        p_fleet: fleetId,
+        p_package: packageId,
+        p_start: startIso,
+        p_end: endIso,
+        p_destination: destination,
+        p_pickup: pickup,
+        p_passengers: passengers,
+        p_notes: formattedNotes,
+        p_addons: addonIds,
+        p_customer: null,
+      });
+      check(
+        bookErr,
+        '/akun/mitra/booking',
+        `Booking unit #${idx + 1} gagal. Periksa tanggal, ketersediaan unit, atau kapasitas penumpang.`
+      );
+
+      const dueDate = computeR2RDueDate(endIso, partner.paymentTermDays);
+      if (createdId) {
+        createdCount += 1;
+        const { data: existingBooking } = await s
+          .from('bookings')
+          .select('snapshot')
+          .eq('id', createdId)
+          .maybeSingle();
+        const prevSnap =
+          existingBooking?.snapshot && typeof existingBooking.snapshot === 'object'
+            ? (existingBooking.snapshot as Record<string, unknown>)
+            : {};
+        const nextSnap = {
+          ...prevSnap,
+          r2r_partner: true,
+          partner_id: partner.id,
+          partner_company: partner.companyName,
+          r2r_batch: batchCode,
+          time_label: `${startHm} - ${endHm} WIB`,
+          addons_label: String(item.addonsLabel || ''),
+          due_date: dueDate,
+          guest_name: partner.picName,
+          guest_phone: partner.picPhone,
+          guest_email: partner.picEmail,
+          guest_address: partner.officeAddress,
+        };
+        const { error: colErr } = await s
+          .from('bookings')
+          .update({
+            partner_id: partner.id,
+            due_date: dueDate,
+            snapshot: nextSnap,
+          })
+          .eq('id', createdId);
+        if (colErr) {
+          await s.from('bookings').update({ snapshot: nextSnap }).eq('id', createdId);
+        }
+      }
+    }
+
+    revalidateScoped('/akun/mitra/booking');
+    revalidateScoped('/akun/mitra/unit');
+    revalidateScoped('/akun/mitra/tagihan');
+    revalidateScoped('/admin/mitra-r2r');
+    revalidateScoped('/admin/reservasi');
+    revalidateScoped('/admin/invoice');
+    done(
+      '/akun/mitra/unit',
+      createdCount > 1
+        ? `${createdCount} unit R2R berhasil dibooking sekaligus (${batchCode})! Jadwal masing-masing unit telah tercatat.`
+        : 'Booking unit R2R berhasil dibuat! Jadwal unit telah dikunci dan tagihan tercatat.'
+    );
+  }
+
+  if (mode === 'r2r_submit_payment') {
+    const partner = await getR2RPartnerByUserId(a.user.id);
+    if (!partner || partner.status !== 'approved') {
+      done('/kemitraan-r2r', 'Hanya Mitra R2R aktif yang dapat mengirim bukti pembayaran.');
+    }
+
+    const bookingId = str(f, 'booking_id');
+    const bookingCode = str(f, 'booking_code');
+    const paymentType = normalizeR2RPaymentStage(str(f, 'payment_type') || 'dp');
+    const amount = Math.max(0, n(f, 'amount'));
+    const paymentDate =
+      str(f, 'payment_date').slice(0, 10) ||
+      new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const note = str(f, 'note').slice(0, 500);
+    const proofFile = f.get('proof_file');
+
+    if (!bookingCode || amount <= 0) {
+      done('/akun/mitra/tagihan', 'Pilih tagihan dan isi nominal pembayaran yang valid.');
+    }
+    if (!(proofFile instanceof File) || !proofFile.size) {
+      done('/akun/mitra/tagihan', 'File bukti pembayaran wajib diunggah (JPG, PNG, WEBP, atau PDF).');
+    }
+
+    const proofUrl = await uploadProofFile(
+      s,
+      a.user.id,
+      proofFile,
+      '/akun/mitra/tagihan'
+    );
+    if (!proofUrl) {
+      done('/akun/mitra/tagihan', 'Gagal mengunggah file bukti pembayaran.');
+    }
+
+    const paymentRec: R2RPaymentRecord = {
+      id: `r2rpay-${randomUUID().slice(0, 12)}`,
+      partnerId: partner.id,
+      userId: a.user.id,
+      bookingId,
+      bookingCode,
+      paymentType,
+      amount,
+      proofUrl,
+      paymentDate,
+      note,
+      status: 'menunggu_validasi',
+      validationNote: '',
+      createdAt: new Date().toISOString(),
+    };
+
+    const res = await saveR2RPayment(paymentRec);
+    if (!res.ok) done('/akun/mitra/tagihan', res.error || 'Gagal menyimpan bukti pembayaran.');
+
+    revalidateScoped('/akun/mitra/tagihan');
+    revalidateScoped('/akun/mitra/unit');
+    revalidateScoped('/admin/mitra-r2r');
+    done(
+      '/akun/mitra/tagihan',
+      paymentType === 'dp'
+        ? 'Bukti pembayaran DP berhasil dikirim. Menunggu validasi diterima oleh Admin HIFARA.'
+        : 'Bukti pembayaran Pelunasan berhasil dikirim. Menunggu validasi diterima oleh Admin HIFARA.'
+    );
+  }
+
+  done(back, 'Tindakan kemitraan tidak dikenal.');
+}
+
+export async function supportTicketAction(f: FormData) {
+  const mode = str(f, 'mode');
+  const back = safe(str(f, 'back') || '/akun/bantuan');
+  if (!configured()) done(back, 'Database belum dikonfigurasi.');
+
+  const a = await requireUser(back);
+  const s = await db();
+  const isAdmin = a.profile?.role === 'admin';
+  const partner = !isAdmin ? await getR2RPartnerByUserId(a.user.id) : null;
+  const isApprovedPartner = partner?.status === 'approved';
+  const nowIso = new Date().toISOString();
+
+  if (mode === 'ticket_create') {
+    const subject = str(f, 'subject').slice(0, 160);
+    const category = normalizeTicketCategory(str(f, 'category'));
+    const priority = normalizeTicketPriority(str(f, 'priority'));
+    const bookingCode = str(f, 'booking_code').slice(0, 48);
+    const messageBody = str(f, 'message').slice(0, 2000);
+
+    if (subject.length < 3 || messageBody.length < 3) {
+      done(back, 'Isi subjek dan pesan ticket minimal 3 karakter.');
+    }
+
+    let attachmentUrl = '';
+    let attachmentName = '';
+    const attachFile = f.get('attachment_file');
+    if (attachFile instanceof File && attachFile.size > 0) {
+      const uploaded = await uploadProofFile(s, a.user.id, attachFile, back);
+      if (uploaded) {
+        attachmentUrl = uploaded;
+        attachmentName = attachFile.name;
+      }
+    }
+
+    const ticketId = `tkt-${randomUUID().slice(0, 12)}`;
+    const ticketCode = `TKT-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const firstMsg: SupportTicketMessage = {
+      id: `msg-${randomUUID().slice(0, 10)}`,
+      senderRole: isApprovedPartner ? 'partner' : 'user',
+      senderName: isApprovedPartner
+        ? `${partner.companyName} (${partner.picName})`
+        : a.profile?.name || a.user.email || 'Pelanggan',
+      senderAvatar: (isApprovedPartner ? partner.logoUrl : '') || a.profile?.avatar_url || '',
+      body: messageBody,
+      attachmentUrl,
+      attachmentName,
+      createdAt: nowIso,
+    };
+
+    const ticket: SupportTicketRecord = {
+      id: ticketId,
+      code: ticketCode,
+      userId: a.user.id,
+      senderRole: isApprovedPartner ? 'partner' : 'customer',
+      senderName: isApprovedPartner ? partner.picName : a.profile?.name || 'Pelanggan',
+      senderCompany: isApprovedPartner ? partner.companyName : '',
+      senderPhone: isApprovedPartner ? partner.picPhone : a.profile?.phone || '',
+      senderEmail: a.user.email || '',
+      subject,
+      category,
+      priority,
+      bookingCode,
+      status: 'open',
+      messages: [firstMsg],
+      lastMessageAt: nowIso,
+      lastSenderRole: isApprovedPartner ? 'partner' : 'user',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    const res = await saveSupportTicket(ticket);
+    if (!res.ok) done(back, res.error || 'Gagal membuat ticket bantuan.');
+
+    revalidateScoped('/akun/bantuan');
+    revalidateScoped('/admin/tiket');
+    done(`${back}?ticket=${encodeURIComponent(ticketId)}`, `Ticket ${ticketCode} berhasil dibuat dan dikirim ke Admin HIFARA.`);
+  }
+
+  if (mode === 'ticket_reply') {
+    const ticketId = str(f, 'ticket_id');
+    const messageBody = str(f, 'message').slice(0, 2000);
+    const ticket = await getSupportTicketById(ticketId);
+    if (!ticket) done(back, 'Ticket tidak ditemukan.');
+    if (!isAdmin && ticket.userId !== a.user.id) {
+      done(back, 'Anda tidak memiliki akses ke ticket ini.');
+    }
+    if (!messageBody) done(`${back}?ticket=${encodeURIComponent(ticketId)}`, 'Tulis pesan balasan terlebih dahulu.');
+
+    let attachmentUrl = '';
+    let attachmentName = '';
+    const attachFile = f.get('attachment_file');
+    if (attachFile instanceof File && attachFile.size > 0) {
+      const uploaded = await uploadProofFile(s, a.user.id, attachFile, back);
+      if (uploaded) {
+        attachmentUrl = uploaded;
+        attachmentName = attachFile.name;
+      }
+    }
+
+    const senderRole: SupportTicketMessage['senderRole'] = isAdmin
+      ? 'admin'
+      : isApprovedPartner
+      ? 'partner'
+      : 'user';
+
+    const newMsg: SupportTicketMessage = {
+      id: `msg-${randomUUID().slice(0, 10)}`,
+      senderRole,
+      senderName: isAdmin
+        ? a.profile?.name || 'Admin HIFARA'
+        : isApprovedPartner
+        ? `${partner.companyName} (${partner.picName})`
+        : a.profile?.name || 'Pelanggan',
+      senderAvatar: isAdmin
+        ? a.profile?.avatar_url || '/images/avatar-admin-cs.svg'
+        : (isApprovedPartner ? partner.logoUrl : '') || a.profile?.avatar_url || '',
+      body: messageBody,
+      attachmentUrl,
+      attachmentName,
+      createdAt: nowIso,
+    };
+
+    const nextStatus =
+      isAdmin && ticket.status === 'open'
+        ? 'in_progress'
+        : !isAdmin && ticket.status === 'resolved'
+        ? 'open'
+        : ticket.status;
+
+    const res = await saveSupportTicket({
+      ...ticket,
+      status: nextStatus,
+      messages: [...(ticket.messages || []), newMsg],
+      lastMessageAt: nowIso,
+      lastSenderRole: senderRole,
+      updatedAt: nowIso,
+    });
+    if (!res.ok) done(back, res.error || 'Gagal mengirim balasan.');
+
+    revalidateScoped('/akun/bantuan');
+    revalidateScoped('/admin/tiket');
+    done(`${back}?ticket=${encodeURIComponent(ticketId)}`, 'Balasan berhasil dikirim.');
+  }
+
+  if (mode === 'ticket_status') {
+    const ticketId = str(f, 'ticket_id');
+    const nextStatus = normalizeTicketStatus(str(f, 'status'));
+    const ticket = await getSupportTicketById(ticketId);
+    if (!ticket) done(back, 'Ticket tidak ditemukan.');
+    if (!isAdmin && ticket.userId !== a.user.id) {
+      done(back, 'Anda tidak memiliki akses mengubah status ticket ini.');
+    }
+    if (!isAdmin && nextStatus !== 'resolved' && nextStatus !== 'open') {
+      done(back, 'Hanya Admin HIFARA yang dapat mengatur status ini.');
+    }
+
+    const res = await saveSupportTicket({
+      ...ticket,
+      status: nextStatus,
+      updatedAt: nowIso,
+    });
+    if (!res.ok) done(back, res.error || 'Gagal mengubah status ticket.');
+
+    revalidateScoped('/akun/bantuan');
+    revalidateScoped('/admin/tiket');
+    done(
+      `${back}?ticket=${encodeURIComponent(ticketId)}`,
+      nextStatus === 'resolved'
+        ? `Ticket ${ticket.code} ditandai Selesai.`
+        : nextStatus === 'in_progress'
+        ? `Ticket ${ticket.code} sedang Diproses Admin.`
+        : `Ticket ${ticket.code} dibuka kembali.`
+    );
+  }
+
+  done(back, 'Tindakan ticket tidak dikenal.');
+}
+
 export async function adminAction(f: FormData) {
   const me = await requireAdmin();
   const s = await db();
@@ -414,6 +1134,21 @@ export async function adminAction(f: FormData) {
   const page = str(f, 'page');
   const back = safe(str(f, 'back') || '/admin/' + page);
   let error: unknown;
+
+  if (mode === 'change_password') {
+    const returnTo = safe(str(f, 'back') || '/admin/profil');
+    const password = str(f, 'password');
+    const confirmPassword = str(f, 'confirm_password');
+    if (password.length < 8) {
+      done(returnTo, 'Kata sandi baru minimal 8 karakter.');
+    }
+    if (confirmPassword && password !== confirmPassword) {
+      done(returnTo, 'Konfirmasi kata sandi tidak cocok.');
+    }
+    const { error } = await s.auth.updateUser({ password });
+    check(error, returnTo, 'Gagal memperbarui kata sandi admin.');
+    done(returnTo, 'Kata sandi admin berhasil diperbarui!');
+  }
 
   if (mode === 'admin_profile') {
     const payload: Record<string, unknown> = {
@@ -1351,6 +2086,114 @@ export async function adminAction(f: FormData) {
     revalidatePath('/');
     revalidatePath('/promo');
     done(back, 'Campaign promo berhasil dihapus.');
+  } else if (mode === 'r2r_update_partner') {
+    const partnerUserId = str(f, 'partner_user_id');
+    const nextStatus = normalizeR2RPartnerStatus(str(f, 'next_status'));
+    const paymentTermDays = Math.max(0, Math.min(90, n(f, 'payment_term_days') || 7));
+    const approvalNote = str(f, 'approval_note').slice(0, 500);
+
+    const allPartners = await listR2RPartners();
+    const current = allPartners.find(
+      (p) => p.userId === partnerUserId || p.id === str(f, 'partner_id')
+    );
+    if (!current) done('/admin/mitra-r2r', 'Data pengajuan mitra R2R tidak ditemukan.');
+
+    const updated: R2RPartnerRecord = {
+      ...current,
+      status: nextStatus,
+      paymentTermDays,
+      approvalNote,
+      approvedBy: nextStatus === 'approved' ? me.user.id : current.approvedBy,
+      approvedAt: nextStatus === 'approved' ? new Date().toISOString() : current.approvedAt,
+    };
+
+    const res = await saveR2RPartner(updated);
+    if (!res.ok) done('/admin/mitra-r2r', res.error || 'Gagal memperbarui status mitra R2R.');
+
+    const notifText =
+      nextStatus === 'approved'
+        ? `Selamat! Kemitraan R2R untuk ${current.companyName} telah DISETUJUI. Anda kini dapat mengakses Dashboard Khusus Mitra R2R.`
+        : nextStatus === 'rejected'
+        ? `Pengajuan Kemitraan R2R untuk ${current.companyName} ditolak.${approvalNote ? ` Catatan: ${approvalNote}` : ''}`
+        : nextStatus === 'suspended'
+        ? `Akses Kemitraan R2R ${current.companyName} sedang ditangguhkan sementara.${approvalNote ? ` Catatan: ${approvalNote}` : ''}`
+        : `Status pengajuan Kemitraan R2R ${current.companyName} diperbarui.`;
+    await s.from('notifications').insert({ customer_id: current.userId, message: notifText });
+
+    revalidatePath('/kemitraan-r2r');
+    revalidateScoped('/akun/mitra');
+    revalidateScoped('/admin/mitra-r2r');
+    revalidateScoped('/admin/pelanggan');
+    done(
+      '/admin/mitra-r2r',
+      nextStatus === 'approved'
+        ? `Mitra R2R "${current.companyName}" berhasil disetujui & diaktifkan.`
+        : nextStatus === 'rejected'
+        ? `Pengajuan "${current.companyName}" ditolak.`
+        : nextStatus === 'suspended'
+        ? `Mitra "${current.companyName}" ditangguhkan sementara.`
+        : `Pengaturan termin mitra "${current.companyName}" berhasil disimpan.`
+    );
+  } else if (mode === 'r2r_validate_payment') {
+    const payId = str(f, 'payment_id');
+    const decision = str(f, 'decision') === 'paid' ? 'paid' : 'ditolak';
+    const validationNote = str(f, 'validation_note').slice(0, 500);
+
+    const allPays = await listR2RPayments();
+    const target = allPays.find((p) => p.id === payId);
+    if (!target) done('/admin/mitra-r2r?tab=pembayaran', 'Data pembayaran mitra R2R tidak ditemukan.');
+
+    const updatedPay: R2RPaymentRecord = {
+      ...target,
+      status: decision,
+      validatedBy: me.user.id,
+      validatedAt: new Date().toISOString(),
+      validationNote,
+    };
+
+    const res = await saveR2RPayment(updatedPay);
+    if (!res.ok) {
+      done('/admin/mitra-r2r?tab=pembayaran', res.error || 'Gagal memvalidasi pembayaran R2R.');
+    }
+
+    if (decision === 'paid' && target.bookingId) {
+      const { data: bk } = await s
+        .from('bookings')
+        .select('id, status')
+        .eq('id', target.bookingId)
+        .maybeSingle();
+      if (bk && ['menunggu_dp', 'menunggu_verifikasi', 'penawaran_tersedia'].includes(String(bk.status))) {
+        await s
+          .from('bookings')
+          .update({ status: 'terkonfirmasi', hold_until: null })
+          .eq('id', target.bookingId);
+        await s
+          .from('slots')
+          .update({ expires_at: null })
+          .eq('booking_id', target.bookingId)
+          .eq('active', true);
+      }
+    }
+
+    const notifMsg =
+      decision === 'paid'
+        ? `Pembayaran R2R ${target.bookingCode} sebesar Rp ${new Intl.NumberFormat('id-ID').format(target.amount)} telah divalidasi (PAID).`
+        : `Bukti pembayaran R2R ${target.bookingCode} ditolak.${validationNote ? ` Alasan: ${validationNote}` : ''} Silakan unggah ulang bukti transfer yang valid.`;
+    if (target.userId) {
+      await s.from('notifications').insert({ customer_id: target.userId, message: notifMsg });
+    }
+
+    revalidateScoped('/admin/mitra-r2r');
+    revalidateScoped('/admin/rekap-pemasukan');
+    revalidateScoped('/admin/laporan');
+    revalidateScoped('/admin/reservasi');
+    revalidateScoped('/akun/mitra');
+    done(
+      '/admin/mitra-r2r?tab=pembayaran',
+      decision === 'paid'
+        ? `Pembayaran R2R ${target.bookingCode} berhasil divalidasi (PAID) dan tercatat di pemasukan.`
+        : `Bukti pembayaran R2R ${target.bookingCode} ditolak.`
+    );
   } else if (mode === 'media') {
     const url = await uploadMediaFile(s, f.get('file'), back);
     if (url) done(back, 'Media berhasil diunggah: ' + url);

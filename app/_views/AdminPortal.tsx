@@ -26,7 +26,13 @@ import AdminMonitoringHub, { type MonitoringOrderItem } from "../components/Admi
 import AdminCustomersHub from "../components/AdminCustomersHub";
 import AdminFaqManager from "../components/AdminFaqManager";
 import AdminPromoManager from "../components/AdminPromoManager";
+import AdminR2RHub from "../components/AdminR2RHub";
+import SupportTicketCenter from "../components/SupportTicketCenter";
+import ChangePasswordModal from "../components/ChangePasswordModal";
 import { extractPromosFromContent } from "../../lib/promos";
+import { buildR2RBillingLedger } from "../../lib/r2r";
+import { listR2RPartners, listR2RPayments } from "../../lib/r2r-store";
+import { listSupportTickets } from "../../lib/support-tickets-store";
 import { configured, db, label, requireAdmin, rupiah, waktu } from "../../lib/db";
 import {
   INVOICE_COMPANY,
@@ -60,7 +66,7 @@ import {
 import { modules, type Field } from "../../lib/modules";
 import { enrichFleetRow } from "../../lib/showcase";
 import { resolveAdminWa } from "../../lib/whatsapp";
-import { adminAction, bookingAction, customerAction } from "../actions";
+import { adminAction, bookingAction, customerAction, supportTicketAction } from "../actions";
 import {
   BookingForm,
   Btn,
@@ -411,6 +417,8 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
       drivers,
       driverWages,
       fuelExpenses,
+      r2rPartners,
+      r2rPayments,
     ] = await Promise.all([
       list('bookings'),
       list('payments'),
@@ -421,6 +429,8 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
       listDrivers(),
       listDriverWages(),
       listFuelExpenses(),
+      listR2RPartners(),
+      listR2RPayments(),
     ]);
     const rawMonth = val(q, 'month');
     const month = /^\d{4}-\d{2}$/.test(rawMonth) ? rawMonth : '';
@@ -622,6 +632,23 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
         recipient: String(bMatch?.guest_name || bMatch?.snapshot?.guest_name || 'PT HIFARA GROUP'),
         amount: Number(pay.amount || 0),
         statusLabel: 'Diterima',
+        referenceCode: code,
+      });
+    }
+    for (const rPay of r2rPayments) {
+      if (rPay.status !== 'paid') continue;
+      const code = String(rPay.bookingCode || rPay.id);
+      if (seenIncomeCodes.has(code)) continue;
+      const partnerMatch = r2rPartners.find((pr) => pr.id === rPay.partnerId);
+      ledgerIncomes.push({
+        id: `r2rpay-${rPay.id}`,
+        date: rPay.paymentDate || toJakartaYmd(rPay.validatedAt || rPay.createdAt),
+        detail: `Pembayaran Mitra R2R ${code}${rPay.note ? ` - ${rPay.note}` : ''}`,
+        recipient: partnerMatch
+          ? `${partnerMatch.companyName} (${partnerMatch.picName})`
+          : 'Mitra R2R HIFARA',
+        amount: Number(rPay.amount || 0),
+        statusLabel: 'Paid (R2R)',
         referenceCode: code,
       });
     }
@@ -1164,7 +1191,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
                 dueDate: todayYmd,
                 customerName,
                 customerPhone,
-                billToAddress: String(b.pickup || 'Medan'),
+                billToAddress: String(b.snapshot?.guest_address || b.pickup || 'Medan'),
                 billToCity: 'Medan, Sumatera Utara',
                 items: [{ id: '1', description: itemSummary, qty: 1, unit: 'hari', price: total }],
                 dpPercent: dpPct,
@@ -1772,6 +1799,46 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
         <AdminFaqManager items={faqItems} action={adminAction} />
       </>
     );
+  } else if (p === 'mitra-r2r') {
+    const [partners, r2rPays, bookings, savedInvoices] = await Promise.all([
+      listR2RPartners(),
+      listR2RPayments(),
+      list('bookings'),
+      listAllSavedInvoices(),
+    ]);
+    const todayYmd = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+    const { items: billingItems, summary } = buildR2RBillingLedger({
+      bookings,
+      partners,
+      payments: r2rPays,
+      invoices: savedInvoices,
+      todayYmd,
+    });
+
+    body = (
+      <>
+        <div className="dash-card-head" style={{ marginBottom: 14 }}>
+          <div>
+            <h1>Kemitraan R2R (Rental to Rental)</h1>
+            <p style={{ marginBottom: 0 }}>
+              Kelola persetujuan mitra rental, monitoring pemakaian unit HIFARA oleh mitra, serta
+              validasi pembayaran &amp; piutang (Pending, Paid, Overdue).
+            </p>
+          </div>
+          <Btn href="/kemitraan-r2r" kind="light btn-sm">
+            Lihat Halaman /kemitraan-r2r ↗
+          </Btn>
+        </div>
+        <AdminR2RHub
+          partners={partners}
+          billingItems={billingItems}
+          summary={summary}
+          payments={r2rPays}
+          initialTab={val(q, 'tab') || 'mitra'}
+          action={adminAction}
+        />
+      </>
+    );
   } else if (p === 'pelanggan') {
     const [manualCustomers, profiles, bookings, requests, savedInvoices] = await Promise.all([
       listCrmCustomers(),
@@ -1878,9 +1945,7 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
             <p style={{ marginBottom: 8 }}>{me.user.email}</p>
             <span className="rule-chip">Administrator</span>
             <div className="actions" style={{ justifyContent: 'center', marginTop: 18 }}>
-              <Btn href="/atur-ulang-kata-sandi" kind="light btn-sm">
-                Ubah Kata Sandi
-              </Btn>
+              <ChangePasswordModal action={adminAction} backPath="/admin/profil" />
             </div>
           </div>
 
@@ -1930,6 +1995,17 @@ export async function Admin({ path, q }: { path: string[]; q: Search }) {
         </div>
         <AdminMediaLibrary items={mediaItems} action={adminAction} />
       </>
+    );
+  } else if (p === 'tiket') {
+    const tickets = await listSupportTickets();
+    body = (
+      <SupportTicketCenter
+        mode="admin"
+        tickets={tickets}
+        initialTicketId={val(q, 'ticket')}
+        backPath="/admin/tiket"
+        action={supportTicketAction}
+      />
     );
   } else {
     notFound();

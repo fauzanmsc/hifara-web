@@ -16,6 +16,7 @@ const navEntries: NavEntry[] = [
   { href: '/promo', label: 'Promo', icon: 'promo' },
   { href: '/layanan-tambahan', label: 'Layanan', icon: 'camera' },
   { href: '/perusahaan', label: 'Korporat', icon: 'briefcase' },
+  { href: '/kemitraan-r2r', label: 'Mitra R2R', icon: 'briefcase' },
   { href: '/tentang-kami', label: 'Tentang', icon: 'info' },
   { href: '/kontak', label: 'Kontak', icon: 'phone' },
 ];

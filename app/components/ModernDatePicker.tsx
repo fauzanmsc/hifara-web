@@ -16,22 +16,7 @@ const MONTHS_ID = [
   'Desember',
 ];
 
-const MONTHS_SHORT_ID = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-];
-
-const DAYS_SHORT_ID = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+const DAYS_SHORT_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 function parseYmd(ymd: string): { y: number; m: number; d: number } | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '').trim());
@@ -50,20 +35,25 @@ function toYmd(y: number, m: number, d: number): string {
 function formatDisplayId(ymd: string): string {
   const p = parseYmd(ymd);
   if (!p) return '';
-  return `${String(p.d).padStart(2, '0')} ${MONTHS_SHORT_ID[p.m]} ${p.y}`;
+  return `${p.d} ${MONTHS_ID[p.m]} ${p.y}`;
 }
 
 function getTodayJakartaYmd(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 }
 
+/**
+ * Unified Luxury Date Picker matching the homepage LuxuryDatePicker style
+ * (navy/gold obsidian popover, red Sunday column, crisp gold active cell,
+ * plus optional year quick-jump for SIM/legal document expiry dates).
+ */
 export default function ModernDatePicker({
   name,
   value,
   defaultValue = '',
   onChange,
   required = false,
-  placeholder = 'Pilih tanggal…',
+  placeholder = 'Pilih tanggal',
   quickPreset = 'default',
   ariaLabel,
 }: {
@@ -151,11 +141,10 @@ export default function ModernDatePicker({
   }
 
   const cells = useMemo(() => {
-    const firstDayJs = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun..6=Sat
-    const mondayIdx = (firstDayJs + 6) % 7; // 0=Mon..6=Sun
+    const firstDow = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun..6=Sat
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     const out: Array<{ ymd: string; day: number } | null> = [];
-    for (let i = 0; i < mondayIdx; i++) out.push(null);
+    for (let i = 0; i < firstDow; i++) out.push(null);
     for (let d = 1; d <= daysInMonth; d++) {
       out.push({ ymd: toYmd(viewYear, viewMonth, d), day: d });
     }
@@ -173,8 +162,7 @@ export default function ModernDatePicker({
   const displayText = formatDisplayId(currentVal);
 
   return (
-    <div className={`hfr-date-wrap ${open ? 'is-open' : ''}`} ref={wrapRef}>
-      {/* Hidden input carries YYYY-MM-DD value for Server Actions + native required validation */}
+    <div className="lux-date-root" ref={wrapRef}>
       <input
         type="text"
         name={name}
@@ -183,137 +171,184 @@ export default function ModernDatePicker({
         readOnly
         tabIndex={-1}
         aria-hidden="true"
-        className="hfr-date-hidden"
+        className="lux-date-hidden hfr-date-hidden"
       />
 
       <button
         type="button"
-        className={`hfr-date-trigger ${displayText ? 'has-value' : ''}`}
+        className={`lux-date-trigger ${open ? 'is-open' : ''} ${displayText ? 'has-val' : ''}`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={ariaLabel || placeholder}
       >
-        <span className="hfr-date-ico" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="3" />
+        <span className="lux-date-text">{displayText || placeholder}</span>
+        <span className="lux-date-ico" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
-        </span>
-        <span className="hfr-date-text">{displayText || placeholder}</span>
-        <span className="hfr-date-chevron" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="6 9 12 15 18 9" />
           </svg>
         </span>
       </button>
 
       {open && (
-        <div ref={popoverRef} className="hfr-date-popover" role="dialog" aria-label="Pilih tanggal">
-          <div className="hfr-date-nav">
+        <div ref={popoverRef} className="lux-cal-popover" role="dialog" aria-label="Pilih tanggal">
+          <div className="lux-cal-head">
             <button
               type="button"
-              className="hfr-date-nav-btn"
+              className="lux-cal-nav"
               onClick={() => stepMonth(-1)}
               aria-label="Bulan sebelumnya"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                shapeRendering="geometricPrecision"
+                aria-hidden="true"
+              >
                 <path d="m15 18-6-6 6-6" />
               </svg>
             </button>
-            <div className="hfr-date-selects">
-              <select
-                value={viewMonth}
-                onChange={(e) => setViewMonth(Number(e.target.value))}
-                aria-label="Pilih bulan"
-              >
-                {MONTHS_ID.map((m, idx) => (
-                  <option key={m} value={idx}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={viewYear}
-                onChange={(e) => setViewYear(Number(e.target.value))}
-                aria-label="Pilih tahun"
-              >
-                {yearOptions.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </div>
+
+            {quickPreset === 'sim' ? (
+              <div className="lux-cal-head-selects">
+                <select
+                  aria-label="Bulan"
+                  value={viewMonth}
+                  onChange={(e) => setViewMonth(Number(e.target.value))}
+                >
+                  {MONTHS_ID.map((m, idx) => (
+                    <option key={m} value={idx}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Tahun"
+                  value={viewYear}
+                  onChange={(e) => setViewYear(Number(e.target.value))}
+                >
+                  {yearOptions.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <strong>
+                {MONTHS_ID[viewMonth]} {viewYear}
+              </strong>
+            )}
+
             <button
               type="button"
-              className="hfr-date-nav-btn"
+              className="lux-cal-nav"
               onClick={() => stepMonth(1)}
               aria-label="Bulan berikutnya"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                shapeRendering="geometricPrecision"
+                aria-hidden="true"
+              >
                 <path d="m9 18 6-6-6-6" />
               </svg>
             </button>
           </div>
 
-          <div className="hfr-date-weekdays" aria-hidden="true">
-            {DAYS_SHORT_ID.map((d) => (
-              <span key={d} className={d === 'Min' ? 'is-sunday' : undefined}>
+          <div className="lux-cal-weekdays">
+            {DAYS_SHORT_ID.map((d, idx) => (
+              <span key={d} className={idx === 0 ? 'is-sunday' : undefined}>
                 {d}
               </span>
             ))}
           </div>
 
-          <div className="hfr-date-grid">
-            {cells.map((c, idx) =>
-              c ? (
+          <div className="lux-cal-grid">
+            {cells.map((cell, idx) => {
+              if (!cell) return <span key={`empty-${idx}`} className="lux-cal-empty" />;
+              const isSelected = cell.ymd === currentVal;
+              const isToday = cell.ymd === todayYmd;
+              const isSunday = idx % 7 === 0;
+              return (
                 <button
-                  key={c.ymd}
+                  key={cell.ymd}
                   type="button"
-                  className={`hfr-date-cell ${idx % 7 === 6 ? 'is-sunday' : ''} ${
-                    c.ymd === currentVal ? 'is-selected' : ''
-                  } ${c.ymd === todayYmd ? 'is-today' : ''}`}
-                  onClick={() => commit(c.ymd)}
+                  className={`lux-cal-day ${isSunday ? 'is-sunday' : ''} ${
+                    isSelected ? 'selected' : ''
+                  } ${isToday ? 'today' : ''}`}
+                  onClick={() => commit(cell.ymd)}
                 >
-                  {c.day}
+                  {cell.day}
                 </button>
-              ) : (
-                <span key={`empty-${idx}`} className="hfr-date-empty" />
-              )
-            )}
+              );
+            })}
           </div>
 
-          <div className="hfr-date-footer">
-            <button type="button" className="hfr-date-chip" onClick={() => commit(todayYmd)}>
-              Hari Ini
+          <div className="lux-cal-foot">
+            <button
+              type="button"
+              className="lux-cal-link"
+              onClick={() => {
+                if (!required) commit('');
+                else setOpen(false);
+              }}
+            >
+              {required ? 'Tutup' : 'Hapus'}
             </button>
-            {quickPreset === 'sim' && (
-              <>
+            <div className="lux-cal-foot-right">
+              {quickPreset === 'sim' ? (
+                <>
+                  <button
+                    type="button"
+                    className="lux-cal-link accent"
+                    onClick={() => addYearsFromToday(1)}
+                  >
+                    +1 Thn
+                  </button>
+                  <button
+                    type="button"
+                    className="lux-cal-link accent"
+                    onClick={() => addYearsFromToday(5)}
+                  >
+                    +5 Thn
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
-                  className="hfr-date-chip is-gold"
-                  onClick={() => addYearsFromToday(1)}
+                  className="lux-cal-link accent"
+                  onClick={() => commit(todayYmd)}
                 >
-                  +1 Thn
+                  Hari Ini
                 </button>
-                <button
-                  type="button"
-                  className="hfr-date-chip is-gold"
-                  onClick={() => addYearsFromToday(5)}
-                >
-                  +5 Thn
-                </button>
-              </>
-            )}
-            {!required && currentVal && (
-              <button
-                type="button"
-                className="hfr-date-chip is-muted"
-                onClick={() => commit('')}
-              >
-                Reset
+              )}
+              <button type="button" className="lux-cal-done" onClick={() => setOpen(false)}>
+                Selesai
               </button>
-            )}
+            </div>
           </div>
         </div>
       )}

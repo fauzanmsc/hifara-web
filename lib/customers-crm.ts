@@ -250,7 +250,7 @@ export function buildUnifiedCustomerDatabase({
     const name = inv?.customerName || String(b.guest_name || b.snapshot?.guest_name || '');
     const phone = inv?.customerPhone || String(b.guest_phone || b.snapshot?.guest_phone || '');
     const email = String(b.guest_email || b.snapshot?.guest_email || '');
-    const address = inv?.billToAddress || String(b.pickup || '');
+    const address = inv?.billToAddress || String(b.snapshot?.guest_address || b.pickup || '');
     const companyName = inv?.businessName || parsed.businessName;
     const category = inferCustomerCategory(inv?.rentalType || parsed.rentalType, companyName, b.notes);
     const amount = inv ? computeInvoiceGrandTotal(inv) : Number(b.total || 0);

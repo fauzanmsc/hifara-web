@@ -4,6 +4,8 @@ import PortalShell, { type PortalAlertItem } from "../components/PortalShell";
 import InvoiceStudio from "../components/InvoiceStudio";
 import CurrencyInput from "../components/CurrencyInput";
 import WhatsAppIcon from "../components/WhatsAppIcon";
+import { ProofPreviewButton } from "../components/MediaPreviewModal";
+import { listSupportTickets } from "../../lib/support-tickets-store";
 import { configured, db, identity, label, rupiah, waktu } from "../../lib/db";
 import {
   INVOICE_COMPANY,
@@ -15,6 +17,7 @@ import {
 } from "../../lib/invoice";
 import { loadOrBuildInvoiceByCode } from "../../lib/invoice-store";
 import { getServiceDispatch } from "../../lib/ops-store";
+import { getR2RPartnerByUserId, listR2RPartners, listR2RPayments } from "../../lib/r2r-store";
 import { serviceStatusLabel } from "../../lib/ops-types";
 import { enrichFleetRow, showcaseVehicles } from "../../lib/showcase";
 import { resolveAdminWa } from "../../lib/whatsapp";
@@ -49,17 +52,27 @@ export async function Portal({
 }) {
   const me = await identity();
   const alerts: PortalAlertItem[] = [];
+  let r2rPartner = null as Awaited<ReturnType<typeof getR2RPartnerByUserId>>;
 
   if (configured()) {
+    if (!admin && me) {
+      r2rPartner = await getR2RPartnerByUserId(me.user.id);
+    }
     if (admin) {
-      const [bs, ps, inqs, reqs] = await Promise.all([
+      const [bs, ps, inqs, reqs, r2rPartners, r2rPays, tickets] = await Promise.all([
         list('bookings'),
         list('payments'),
         list('inquiries'),
         safeBookingRequests(),
+        listR2RPartners(),
+        listR2RPayments(),
+        listSupportTickets(),
       ]);
       const waitPay = ps.filter((x) => x.status === 'menunggu').length;
       const waitInq = inqs.filter((x) => x.status === 'baru').length;
+      const waitR2RPartner = r2rPartners.filter((x) => x.status === 'pending').length;
+      const waitR2RPay = r2rPays.filter((x) => x.status === 'menunggu_validasi').length;
+      const openTickets = tickets.filter((t) => t.status !== 'resolved').length;
 
       // Incoming WhatsApp Booking Requests (newest first)
       reqs.slice(0, 15).forEach((r) => {
@@ -120,6 +133,48 @@ export async function Portal({
           category: 'action',
           orderStatus: 'menunggu_verifikasi',
           statusLabel: 'Perlu Cek',
+          isNew: true,
+        });
+      }
+      if (waitR2RPartner > 0) {
+        alerts.push({
+          id: 'act-r2r-partner',
+          title: 'Approval Kemitraan R2R',
+          desc: `${waitR2RPartner} pengajuan mitra rental menunggu persetujuan.`,
+          href: '/admin/mitra-r2r',
+          count: waitR2RPartner,
+          tone: 'blue',
+          category: 'action',
+          orderStatus: 'menunggu_penawaran',
+          statusLabel: 'Perlu Approval',
+          isNew: true,
+        });
+      }
+      if (waitR2RPay > 0) {
+        alerts.push({
+          id: 'act-r2r-pay',
+          title: 'Validasi Pembayaran R2R',
+          desc: `${waitR2RPay} bukti pembayaran mitra R2R menunggu validasi.`,
+          href: '/admin/mitra-r2r?tab=pembayaran',
+          count: waitR2RPay,
+          tone: 'gold',
+          category: 'action',
+          orderStatus: 'menunggu_verifikasi',
+          statusLabel: 'Validasi R2R',
+          isNew: true,
+        });
+      }
+      if (openTickets > 0) {
+        alerts.push({
+          id: 'act-tickets',
+          title: 'Ticket & Chat Aktif',
+          desc: `${openTickets} ticket bantuan mitra/pelanggan menunggu tindak lanjut.`,
+          href: '/admin/tiket',
+          count: openTickets,
+          tone: 'blue',
+          category: 'action',
+          orderStatus: 'sistem',
+          statusLabel: 'Ticket Aktif',
           isNew: true,
         });
       }
@@ -208,14 +263,40 @@ export async function Portal({
     </form>
   );
 
+  const isApprovedPartner = !admin && r2rPartner?.status === 'approved';
+  const portalMode: 'admin' | 'partner' | 'customer' = admin
+    ? 'admin'
+    : isApprovedPartner
+    ? 'partner'
+    : 'customer';
+
   return (
     <PortalShell
       admin={admin}
+      portalMode={portalMode}
       section={section}
-      userName={me?.profile?.name || (admin ? 'Admin HIFARA' : 'Pelanggan HIFARA')}
-      userRole={admin ? 'Administrator' : 'Pelanggan VIP'}
-      userEmail={me?.user?.email || ''}
-      userAvatar={me?.profile?.avatar_url || ''}
+      userName={
+        isApprovedPartner && r2rPartner
+          ? r2rPartner.companyName
+          : me?.profile?.name || (admin ? 'Admin HIFARA' : 'Pelanggan HIFARA')
+      }
+      userRole={
+        admin
+          ? 'Administrator'
+          : isApprovedPartner
+          ? 'Mitra Rental (R2R)'
+          : 'Pelanggan VIP'
+      }
+      userEmail={
+        isApprovedPartner && r2rPartner
+          ? `${r2rPartner.picName} · ${me?.user?.email || r2rPartner.picEmail}`
+          : me?.user?.email || ''
+      }
+      userAvatar={
+        (isApprovedPartner && r2rPartner?.logoUrl ? r2rPartner.logoUrl : '') ||
+        me?.profile?.avatar_url ||
+        ''
+      }
       alerts={alerts}
       notice={notice}
       logoutSlot={logout}
@@ -359,9 +440,13 @@ export async function PaymentTable({ items, admin = false }: { items: Row[]; adm
           <p>{p.note}</p>
         </>,
         links[i] ? (
-          <a href={links[i]} target="_blank" rel="noreferrer">
-            Lihat bukti
-          </a>
+          <ProofPreviewButton
+            url={links[i]!}
+            title="Bukti Transfer Pembayaran"
+            subtitle={`${rupiah(p.amount)} · ${waktu(p.created_at)}`}
+            label="Lihat Bukti"
+            className="btn r2r-btn-soft btn-xs"
+          />
         ) : (
           'Tidak tersedia'
         ),

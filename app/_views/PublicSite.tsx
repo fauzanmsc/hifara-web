@@ -17,7 +17,10 @@ import FaqAccordion from "../components/FaqAccordion";
 import GalleryGrid from "../components/GalleryGrid";
 import VehicleGallery from "../components/VehicleGallery";
 import CopyTextButton from "../components/CopyTextButton";
+import R2RApplicationForm from "../components/R2RApplicationForm";
 import { configured, db, identity, rupiah, waktu } from "../../lib/db";
+import { r2rPartnerStatusLabel } from "../../lib/r2r";
+import { getR2RPartnerByUserId } from "../../lib/r2r-store";
 import { buildPriceInquiryUrl, resolveAdminWa } from "../../lib/whatsapp";
 import { buildFaqJsonLd, buildLocalBusinessJsonLd } from "../../lib/structured-data";
 import { showcaseAddons, showcaseGallery } from "../../lib/showcase";
@@ -27,7 +30,7 @@ import {
 } from "../../lib/promos";
 import { LEGAL_DOCS, type LegalSlug } from "../../lib/legal-docs";
 import { ensureInitialPromosSeeded, syncOfficialMercedesVisual } from "../../lib/ops-store";
-import { customerAction } from "../actions";
+import { customerAction, r2rPartnerAction } from "../actions";
 import {
   BookingForm,
   Brand,
@@ -172,6 +175,7 @@ export async function PublicLayout({
               <Link href="/promo">Promo &amp; Campaign</Link>
               <Link href="/layanan-tambahan">Foto, Video, dan Drone</Link>
               <Link href="/perusahaan">Layanan Perusahaan</Link>
+              <Link href="/kemitraan-r2r">Kemitraan R2R</Link>
             </div>
 
             <div className="footer-col">
@@ -1659,6 +1663,215 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                 </div>
               </article>
             ))}
+          </div>
+        </section>
+      </>
+    );
+  } else if (p === 'mitra') {
+    redirect('/akun/mitra');
+  } else if (p === 'kemitraan-r2r') {
+    const [a, s] = await Promise.all([identity(), settings()]);
+    const cleanWa = resolveAdminWa(s?.phone);
+    const partner = a ? await getR2RPartnerByUserId(a.user.id) : null;
+    const isAdminUser = a?.profile?.role === 'admin';
+    const r2rWaUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+      'Halo Admin HIFARA, saya ingin bertanya mengenai program Kemitraan R2R (Rental to Rental).'
+    )}`;
+
+    body = (
+      <>
+        <PageHero
+          eyebrow="Program Kemitraan B2B · Rental to Rental"
+          title="Kemitraan R2R HIFARA"
+          desc="Khusus pelaku usaha rental & travel: booking langsung unit armada HIFARA yang tersedia, pantau riwayat pemakaian unit, dan kelola tagihan dalam satu dashboard khusus."
+          bgImage="/images/promo/promo-vip-campaign.jpg"
+          actions={
+            <>
+              {partner?.status === 'approved' ? (
+                <Btn href="/akun/mitra" kind="gold btn-shine">
+                  Buka Dashboard Mitra R2R →
+                </Btn>
+              ) : (
+                <Btn href="#form-kemitraan-r2r" kind="gold btn-shine">
+                  Ajukan Kemitraan R2R
+                </Btn>
+              )}
+              <a
+                href={r2rWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn outline"
+              >
+                <WhatsAppIcon size={15} />
+                <span>Konsultasi Kemitraan WA</span>
+              </a>
+            </>
+          }
+        />
+
+        <section className="section">
+          <div className="wrap r2r-public-grid">
+            <div className="r2r-public-info">
+              <span className="eyebrow">Skema Kerja Sama R2R</span>
+              <h2>Akses Langsung Unit HIFARA untuk Rekanan Rental &amp; Travel</h2>
+              <p>
+                Status Mitra R2R beroperasi setara pelanggan prioritas dengan{' '}
+                <strong>Dashboard Khusus Mitra R2R</strong>. Sistem HIFARA fokus penuh pada
+                penyediaan armada dan penagihan langsung antara <strong>HIFARA</strong> dan{' '}
+                <strong>Mitra R2R</strong> tanpa mencampuri transaksi Anda dengan pelanggan akhir.
+              </p>
+
+              <div className="r2r-benefit-list">
+                <div className="r2r-benefit-item">
+                  <span className="r2r-step-num">01</span>
+                  <div>
+                    <strong>Booking Langsung Unit Tersedia</strong>
+                    <p>
+                      Cek jadwal dan pesan langsung Hiace Premio, Alphard / Vellfire, Innova Reborn
+                      / Zenix, hingga Mercedes-Benz melalui dashboard khusus mitra.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="r2r-benefit-item">
+                  <span className="r2r-step-num">02</span>
+                  <div>
+                    <strong>Monitoring Pemakaian &amp; Riwayat Unit</strong>
+                    <p>
+                      Lihat unit yang sedang dirental dari HIFARA, jadwal operasional, driver
+                      bertugas, hingga seluruh riwayat pemakaian unit secara rapi.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="r2r-benefit-item">
+                  <span className="r2r-step-num">03</span>
+                  <div>
+                    <strong>Tagihan &amp; Status Pembayaran Transparan</strong>
+                    <p>
+                      Pantau beban biaya / utang kemitraan secara real-time dengan status jelas (
+                      <strong>Pending</strong>, <strong>Menunggu Validasi</strong>,{' '}
+                      <strong>Paid</strong>, dan <strong>Overdue</strong>) serta validasi langsung
+                      oleh Admin HIFARA.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card r2r-apply-card" id="form-kemitraan-r2r">
+              {!a ? (
+                <div className="r2r-login-gate">
+                  <span className="eyebrow">Langkah 1 · Akses Akun</span>
+                  <h3>Login atau Daftar Akun Terlebih Dahulu</h3>
+                  <p>
+                    Untuk mengajukan Kemitraan R2R dan mendapatkan akses Dashboard Khusus Mitra R2R
+                    setelah disetujui Admin HIFARA, silakan masuk ke akun Anda terlebih dahulu.
+                  </p>
+                  <div className="actions">
+                    <Btn href="/masuk?next=/kemitraan-r2r" kind="gold btn-shine">
+                      Masuk untuk Ajukan R2R →
+                    </Btn>
+                    <Btn href="/daftar?next=/kemitraan-r2r" kind="light">
+                      Daftar Akun Baru
+                    </Btn>
+                  </div>
+                </div>
+              ) : isAdminUser ? (
+                <div className="r2r-login-gate">
+                  <span className="eyebrow">Akses Administrator</span>
+                  <h3>Kelola Pengajuan &amp; Monitoring Mitra R2R</h3>
+                  <p>
+                    Anda sedang login sebagai Admin HIFARA. Kelola persetujuan mitra baru, monitor
+                    pemakaian unit, dan validasi pembayaran R2R di Dashboard Admin.
+                  </p>
+                  <div className="actions">
+                    <Btn href="/admin/mitra-r2r" kind="gold btn-shine">
+                      Buka Panel Admin Mitra R2R →
+                    </Btn>
+                  </div>
+                </div>
+              ) : partner?.status === 'approved' ? (
+                <div className="r2r-login-gate">
+                  <span className="r2r-live-badge">
+                    <span className="r2r-live-dot" aria-hidden="true" />
+                    Mitra R2R Aktif · Disetujui
+                  </span>
+                  <h3 style={{ marginTop: 12 }}>{partner.companyName}</h3>
+                  <p>
+                    Kemitraan R2R Anda telah disetujui dengan termin pembayaran{' '}
+                    <strong>H+{partner.paymentTermDays}</strong>. Anda dapat langsung membooking
+                    unit dan memantau tagihan di Dashboard Mitra R2R.
+                  </p>
+                  <div className="actions">
+                    <Btn href="/akun/mitra" kind="gold btn-shine">
+                      Masuk ke Dashboard Mitra R2R →
+                    </Btn>
+                  </div>
+                </div>
+              ) : partner?.status === 'pending' ? (
+                <div className="r2r-login-gate">
+                  <span className="r2r-bill-pill is-menunggu_validasi">
+                    {r2rPartnerStatusLabel(partner.status)}
+                  </span>
+                  <h3 style={{ marginTop: 12 }}>Pengajuan Kemitraan Sedang Diproses</h3>
+                  <p>
+                    Terima kasih, pengajuan untuk <strong>{partner.companyName}</strong> telah kami
+                    terima dan sedang dalam proses verifikasi oleh Admin HIFARA.
+                  </p>
+                  <div className="actions">
+                    <Btn href="/akun/mitra" kind="light">
+                      Pantau Status di Portal Akun
+                    </Btn>
+                    <a href={r2rWaUrl} target="_blank" rel="noreferrer" className="btn gold btn-sm">
+                      <WhatsAppIcon size={15} />
+                      <span>Konfirmasi ke Admin WA</span>
+                    </a>
+                  </div>
+                </div>
+              ) : partner?.status === 'suspended' ? (
+                <div className="r2r-login-gate">
+                  <span className="r2r-bill-pill is-overdue">Ditangguhkan</span>
+                  <h3 style={{ marginTop: 12 }}>Akses Kemitraan Sedang Ditangguhkan</h3>
+                  <p>
+                    {partner.approvalNote ||
+                      'Silakan hubungi Admin HIFARA untuk mengaktifkan kembali kemitraan R2R Anda.'}
+                  </p>
+                  <div className="actions">
+                    <a href={r2rWaUrl} target="_blank" rel="noreferrer" className="btn gold btn-sm">
+                      <WhatsAppIcon size={15} />
+                      <span>Hubungi Admin HIFARA</span>
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div style={{ marginBottom: 18 }}>
+                    <span className="eyebrow">Formulir Pengajuan Mitra R2R</span>
+                    <h3>Daftar sebagai Partner / Mitra R2R</h3>
+                    {partner?.status === 'rejected' && (
+                      <div className="r2r-overdue-alert" style={{ marginTop: 10 }}>
+                        <div>
+                          <strong>Pengajuan Sebelumnya Ditolak</strong>
+                          <p style={{ marginBottom: 0 }}>
+                            {partner.approvalNote ||
+                              'Lengkapi kembali data perusahaan Anda dan ajukan ulang.'}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <R2RApplicationForm
+                    action={r2rPartnerAction}
+                    defaultName={a.profile?.name || ''}
+                    defaultPhone={a.profile?.phone || ''}
+                    defaultEmail={a.user.email || ''}
+                    existing={partner}
+                    backPath="/kemitraan-r2r"
+                  />
+                </>
+              )}
+            </div>
           </div>
         </section>
       </>

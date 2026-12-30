@@ -2007,10 +2007,12 @@ form button[type='submit']:hover {
 }
 
 .pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 5px 12px;
   border: 1px solid #cbd5e1;
   background: #edf2f7;
+  color: #1e293b;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -13253,4 +13255,531 @@ a.btn[href*="wa.me"]:focus-visible svg {
   .hero-cta-arrow {
     display: none;
   }
+}
+
+/* =========================================
+   KEMITRAAN R2R (PUBLIC + SHARED FORM)
+========================================= */
+.r2r-public-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.r2r-public-info h2 {
+  margin: 4px 0 12px;
+}
+
+.r2r-benefit-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.r2r-benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045);
+}
+
+.r2r-benefit-item strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.r2r-benefit-item p {
+  margin: 0;
+  font-size: 13.2px;
+  line-height: 1.56;
+  color: #475569;
+}
+
+.r2r-step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f8e294 0%, #cfa141 100%);
+  color: #0b162c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.r2r-apply-card {
+  padding: 26px !important;
+}
+
+.r2r-login-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.r2r-apply-form {
+  display: grid;
+  gap: 20px;
+}
+
+.r2r-form-section {
+  display: grid;
+  gap: 13px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.r2r-form-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.r2r-form-sec-head h4 {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--navy);
+}
+
+.r2r-form-sec-head small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.r2r-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.r2r-span-2 {
+  grid-column: span 2;
+}
+
+.r2r-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.r2r-field input,
+.r2r-field select,
+.r2r-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.r2r-field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.r2r-field input:focus,
+.r2r-field select:focus,
+.r2r-field textarea:focus {
+  border-color: #c9a24b;
+  box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.16);
+}
+
+.r2r-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px dashed rgba(201, 162, 75, 0.55);
+}
+
+.r2r-upload-copy {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.r2r-upload-copy strong {
+  font-size: 13px;
+  color: var(--navy);
+}
+
+.r2r-upload-copy small {
+  font-size: 11.8px;
+  color: #64748b;
+}
+
+.r2r-file-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: rgba(201, 162, 75, 0.14);
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  color: #8f6514;
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.r2r-file-trigger input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.r2r-upload-preview {
+  width: 82px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.r2r-upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.r2r-pdf-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.r2r-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: #334155;
+  cursor: pointer;
+}
+
+.r2r-consent input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.r2r-submit-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.r2r-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.42);
+  color: #16a34a;
+  font-size: 11.2px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.r2r-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+
+.r2r-bill-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.r2r-bill-pill.is-paid {
+  background: rgba(22, 163, 74, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #15803d;
+}
+
+.r2r-bill-pill.is-overdue {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: #dc2626;
+}
+
+.r2r-bill-pill.is-menunggu_validasi {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.44);
+  color: #b45309;
+}
+
+.r2r-bill-pill.is-pending {
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.36);
+  color: #1d4ed8;
+}
+
+.r2r-overdue-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.36);
+  color: #b91c1c;
+}
+
+.r2r-overdue-alert strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+
+.r2r-overdue-alert p {
+  margin: 0;
+  font-size: 12.6px;
+  color: inherit;
+}
+
+@media (max-width: 960px) {
+  .r2r-public-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .r2r-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .r2r-span-2 {
+    grid-column: span 1;
+  }
+
+  .r2r-apply-card {
+    padding: 18px !important;
+  }
+}
+
+
+/* =========================================
+   UNIFIED LUXURY TIME PICKER (PUBLIC + DASHBOARD)
+   Separated "Jam Ideal" + Hourly Grid
+========================================= */
+.schedule-grid.is-4-col {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+@media (max-width: 980px) {
+  .schedule-grid.is-4-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .schedule-grid.is-4-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lux-time-popover {
+  width: 304px !important;
+  padding: 15px !important;
+}
+
+.lux-time-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lux-time-pop-head strong {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  color: #ffffff;
+}
+
+.lux-time-cur-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(248, 223, 135, 0.16);
+  border: 1px solid rgba(248, 223, 135, 0.45);
+  color: #fde68a;
+  font-size: 11.2px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lux-time-section {
+  display: grid;
+  gap: 8px;
+}
+
+.lux-time-sec-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.4px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #f0cf70;
+}
+
+.lux-time-divider {
+  height: 1px;
+  margin: 12px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(248, 223, 135, 0.04) 0%,
+    rgba(248, 223, 135, 0.28) 50%,
+    rgba(248, 223, 135, 0.04) 100%
+  );
+}
+
+.lux-time-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.lux-time-preset {
+  padding: 7px 4px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.lux-time-preset span {
+  display: block;
+  font-size: 10px;
+  opacity: 0.8;
+  margin-bottom: 1px;
+}
+
+.lux-time-preset strong {
+  display: block;
+  font-size: 11.8px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lux-time-preset:hover {
+  border-color: rgba(248, 223, 135, 0.5);
+  color: #ffffff;
+}
+
+.lux-time-preset.is-active {
+  background: linear-gradient(145deg, rgba(248, 223, 135, 0.22), rgba(201, 162, 75, 0.1));
+  border-color: #f0cf70;
+  color: #fde68a;
+  box-shadow: 0 4px 12px rgba(201, 162, 75, 0.22);
+}
+
+.lux-time-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 204px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.lux-time-grid.is-compact {
+  max-height: 136px;
+}
+
+.lux-time-slot {
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #dce6f5;
+  font-size: 12.2px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lux-time-slot:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(248, 223, 135, 0.44);
+  color: #ffffff;
+}
+
+.lux-time-slot.is-selected {
+  background: linear-gradient(180deg, #fae297 0%, #c99d3b 100%);
+  border-color: transparent;
+  color: #091221;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(201, 162, 75, 0.34);
+}
+
+.lux-cal-time-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }

@@ -11,6 +11,16 @@ export type OfflineCustomerOption = {
   phone: string;
 };
 
+export type OfflineCrmCustomerOption = {
+  id: string;
+  fullName: string;
+  companyName: string;
+  category: string;
+  phone: string;
+  email: string;
+  address: string;
+};
+
 export type OfflineFleetOption = {
   id: string;
   name: string;
@@ -47,6 +57,7 @@ function SubmitOfflineBtn() {
 
 export default function AdminOfflineBookingForm({
   customers,
+  crmCustomers = [],
   fleet,
   packages,
   addons,
@@ -60,6 +71,7 @@ export default function AdminOfflineBookingForm({
   action,
 }: {
   customers: OfflineCustomerOption[];
+  crmCustomers?: OfflineCrmCustomerOption[];
   fleet: OfflineFleetOption[];
   packages: OfflinePackageOption[];
   addons: OfflineAddonOption[];
@@ -72,6 +84,14 @@ export default function AdminOfflineBookingForm({
   defaultPassengers?: number;
   action: (formData: FormData) => void | Promise<void>;
 }) {
+  const [customerMode, setCustomerMode] = useState<'manual' | 'portal'>('manual');
+  const [guestName, setGuestName] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestAddress, setGuestAddress] = useState('');
+  const [selectedCrmId, setSelectedCrmId] = useState('');
+  const [selectedPortalCustomer, setSelectedPortalCustomer] = useState('');
+
   const [selectedFleet, setSelectedFleet] = useState(
     fleet.some((x) => x.id === defaultFleetId) ? defaultFleetId : fleet[0]?.id || ''
   );
@@ -80,6 +100,17 @@ export default function AdminOfflineBookingForm({
   );
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [passengers, setPassengers] = useState<number>(Math.max(1, defaultPassengers || 1));
+
+  const handleQuickFillCrm = (crmId: string) => {
+    setSelectedCrmId(crmId);
+    if (!crmId) return;
+    const found = crmCustomers.find((c) => c.id === crmId);
+    if (!found) return;
+    setGuestName(found.fullName || '');
+    setGuestPhone(found.phone || '');
+    setGuestEmail(found.email || '');
+    setGuestAddress(found.address || '');
+  };
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -110,6 +141,7 @@ export default function AdminOfflineBookingForm({
   return (
     <form className="offline-booking-form" action={action}>
       <input type="hidden" name="offline" value="on" />
+      <input type="hidden" name="customer_mode" value={customerMode} />
       <input type="hidden" name="fleet" value={selectedFleet} />
 
       {/* 1. PILIH UNIT ARMADA DENGAN FOTO ASLI */}
@@ -158,22 +190,125 @@ export default function AdminOfflineBookingForm({
         </div>
       </div>
 
-      {/* 2. DATA PELANGGAN, PAKET & PENUMPANG (COMPACT 3 KOLOM) */}
+      {/* 2. DATA CUSTOMER (MANUAL / USER PORTAL), PAKET & JADWAL SEWA */}
       <div className="offline-sec">
-        <span className="offline-sec-label">2. Pelanggan, Paket &amp; Jadwal Sewa</span>
-        <div className="offline-grid-3">
-          <label className="offline-field">
-            <span>Akun Pelanggan</span>
-            <select name="customer" required defaultValue="">
-              <option value="">- Pilih Pelanggan -</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} {c.phone ? `· ${c.phone}` : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="offline-sec-head">
+          <span className="offline-sec-label">2. Data Customer, Paket &amp; Jadwal Sewa</span>
+          <div className="offline-mode-switch" role="tablist" aria-label="Sumber data customer">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={customerMode === 'manual'}
+              className={`offline-mode-btn ${customerMode === 'manual' ? 'is-active' : ''}`}
+              onClick={() => setCustomerMode('manual')}
+            >
+              Input Manual Customer
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={customerMode === 'portal'}
+              className={`offline-mode-btn ${customerMode === 'portal' ? 'is-active' : ''}`}
+              onClick={() => setCustomerMode('portal')}
+            >
+              Pilih User Portal ({customers.length})
+            </button>
+          </div>
+        </div>
 
+        {customerMode === 'manual' ? (
+          <div className="offline-manual-box">
+            {crmCustomers.length > 0 && (
+              <label className="offline-field offline-crm-quick">
+                <span>Isi Cepat dari Database Pelanggan / Perusahaan / Mitra R2R (Opsional)</span>
+                <select
+                  value={selectedCrmId}
+                  onChange={(e) => handleQuickFillCrm(e.target.value)}
+                >
+                  <option value="">- Ketik manual baru, atau pilih dari database -</option>
+                  {crmCustomers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.fullName}
+                      {c.companyName ? ` (${c.companyName})` : ''} · {c.category}
+                      {c.phone ? ` · ${c.phone}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <div className="offline-grid-2">
+              <label className="offline-field">
+                <span>Nama Lengkap Customer *</span>
+                <input
+                  type="text"
+                  name="guest_name"
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  placeholder="Contoh: Bpk. Hendra Wijaya / PT Maju Bersama"
+                  required
+                  minLength={2}
+                />
+              </label>
+
+              <label className="offline-field">
+                <span>No. WhatsApp / HP Aktif *</span>
+                <input
+                  type="tel"
+                  name="guest_phone"
+                  value={guestPhone}
+                  onChange={(e) => setGuestPhone(e.target.value)}
+                  placeholder="Contoh: 0812xxxxxxxx"
+                  required
+                  minLength={8}
+                />
+              </label>
+
+              <label className="offline-field">
+                <span>Email Customer (Opsional)</span>
+                <input
+                  type="email"
+                  name="guest_email"
+                  value={guestEmail}
+                  onChange={(e) => setGuestEmail(e.target.value)}
+                  placeholder="nama@perusahaan.com"
+                />
+              </label>
+
+              <label className="offline-field">
+                <span>Alamat Customer (Opsional)</span>
+                <input
+                  type="text"
+                  name="guest_address"
+                  value={guestAddress}
+                  onChange={(e) => setGuestAddress(e.target.value)}
+                  placeholder="Alamat rumah / kantor untuk invoice & database"
+                />
+              </label>
+            </div>
+          </div>
+        ) : (
+          <div className="offline-manual-box">
+            <label className="offline-field">
+              <span>Akun User Pelanggan Terdaftar di Portal *</span>
+              <select
+                name="customer"
+                value={selectedPortalCustomer}
+                onChange={(e) => setSelectedPortalCustomer(e.target.value)}
+                required
+              >
+                <option value="">- Pilih Akun User Portal -</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} {c.phone ? `· ${c.phone}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+
+        <div className="offline-grid-2">
           <label className="offline-field">
             <span>Paket Rental</span>
             <select
