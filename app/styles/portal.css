@@ -16584,3 +16584,593 @@ form button[type='submit'].inv-ico-btn.is-del:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Admin Multi-Unit 1-Invoice Form Meta Grid */
+.admin-multi-meta-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) 92px minmax(150px, 1.1fr) 100px;
+  gap: 12px;
+  align-items: end;
+}
+
+@media (max-width: 900px) {
+  .admin-multi-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-multi-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================================
+   EXECUTIVE INVOICE SUMMARY BAR (ADMIN MULTI-UNIT BOOKING)
+========================================= */
+.offline-summary-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(13, 25, 48, 0.92) 0%, rgba(7, 14, 28, 0.96) 100%);
+  border: 1px solid rgba(248, 223, 135, 0.32);
+  box-shadow:
+    0 12px 28px rgba(2, 6, 18, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.offline-summary-nums {
+  flex: 1 1 360px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.offline-summary-nums > div {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.offline-summary-nums small {
+  display: block;
+  font-size: 10.6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  line-height: 1.25;
+}
+
+.offline-summary-nums strong {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.offline-summary-nums strong.is-gold {
+  color: #fde68a;
+}
+
+.offline-summary-footer > button.btn {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding-inline: 20px;
+  white-space: nowrap;
+}
+
+/* Light Mode Harmony */
+.dash-shell.is-admin-theme.is-admin-light .offline-summary-footer {
+  background: linear-gradient(145deg, #ffffff 0%, #fffbeb 100%);
+  border-color: #e5d29c;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+}
+
+.dash-shell.is-admin-theme.is-admin-light .offline-summary-nums > div {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .offline-summary-nums small {
+  color: #64748b;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .offline-summary-nums strong {
+  color: #0f172a;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .offline-summary-nums strong.is-gold {
+  color: #b45309;
+}
+
+@media (max-width: 760px) {
+  .offline-summary-nums {
+    grid-template-columns: 1fr;
+  }
+
+  .offline-summary-footer > button.btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+
+/* =========================================
+   SLEEK CONFIRM DELETE MODAL WITH LIVE PROGRESS
+========================================= */
+.del-modal-form-wrap {
+  width: min(430px, 92vw);
+  margin: 0;
+}
+
+.del-modal-card {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 26px 24px;
+  border-radius: 22px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  background: linear-gradient(160deg, #101b33 0%, #091122 58%, #070d1b 100%);
+  border: 1px solid rgba(248, 113, 113, 0.34);
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 1px 0 rgba(248, 113, 113, 0.24) inset;
+  color: #f8fafc;
+  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.del-progress-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: rgba(248, 113, 113, 0.16);
+  overflow: hidden;
+}
+
+.del-progress-bar span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef4444 0%, #f87171 55%, #f59e0b 100%);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+  animation: loaderSlide 1s ease-in-out infinite;
+}
+
+.del-icon-orb {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(239, 68, 68, 0.22), rgba(185, 28, 28, 0.1));
+  border: 1px solid rgba(248, 113, 113, 0.44);
+  color: #fca5a5;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.08);
+}
+
+.del-spinner-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(254, 202, 202, 0.22);
+  border-top-color: #f87171;
+  border-right-color: #fde68a;
+  animation: loaderSpin 0.72s linear infinite;
+}
+
+.del-title {
+  margin: 2px 0 0;
+  font-size: 1.24rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.del-item-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.34);
+  color: #fecaca;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.8px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.del-desc {
+  margin: 0;
+  max-width: 340px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+.del-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.del-btn {
+  min-height: 44px !important;
+  height: 44px;
+  width: 100%;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  font-size: 13.2px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.del-btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 60%, #b91c1c 100%) !important;
+  border: 1px solid rgba(248, 113, 113, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.34) !important;
+}
+
+.del-btn-danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 65%, #991b1b 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(220, 38, 38, 0.45) !important;
+}
+
+.del-btn-danger:disabled,
+.del-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+  transform: none !important;
+}
+
+.del-btn-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  animation: loaderSpin 0.65s linear infinite;
+}
+
+/* Light Mode Harmony for Delete Modal */
+.dash-shell.is-admin-theme.is-admin-light .del-modal-card {
+  background: #ffffff;
+  border-color: #fecaca;
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(239, 68, 68, 0.08) inset;
+  color: #0f172a;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .del-icon-orb {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #dc2626;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.08);
+}
+
+.dash-shell.is-admin-theme.is-admin-light .del-title {
+  color: #0f172a;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .del-item-pill {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .del-desc {
+  color: #475569;
+}
+
+
+/* =========================================
+   2-CHANNEL HEADER NOTIFICATION SWITCHER
+   (PEMESANAN vs TICKET & CHAT)
+========================================= */
+.notif-channel-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: rgba(6, 13, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notif-channel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12.8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.notif-channel-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.notif-channel-btn.is-active {
+  background: linear-gradient(135deg, rgba(248, 223, 135, 0.22), rgba(201, 162, 75, 0.1));
+  border-color: rgba(248, 223, 135, 0.5);
+  color: #fef3c7;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+.notif-channel-badge {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.8px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+.notif-channel-badge.has-new {
+  background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+  color: #ffffff;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-channel-switch {
+  background: #f1f5f9;
+  border-color: #dbe3ee;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-channel-btn {
+  color: #475569;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-channel-btn:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-channel-btn.is-active {
+  background: #ffffff;
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-channel-badge {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .notif-channel-badge.has-new {
+  background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+  color: #ffffff;
+}
+
+
+/* Sisa Tagihan: Red when > 0, Muted Gray "-" when 0 */
+.dash-shell.is-admin-theme:not(.is-admin-light) .is-red-txt {
+  color: #f87171 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .is-red-txt {
+  color: #dc2626 !important;
+}
+
+.is-muted-zero,
+.dash-shell.is-admin-theme .is-muted-zero {
+  color: #94a3b8 !important;
+}
+
+.dash-shell.is-admin-theme.is-admin-light .is-muted-zero {
+  color: #64748b !important;
+}
+
+
+/* =========================================
+   RESPONSIVE EYE-CATCHING NOTIFICATION CENTER FIX
+   Prevents vertical row squishing/clipping & boosts scannability
+========================================= */
+.modal-card.modal-notif {
+  width: min(600px, 94vw) !important;
+  max-width: 600px !important;
+  max-height: calc(100dvh - 36px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 22px 22px 18px !important;
+  border-radius: 22px !important;
+  overflow: hidden !important;
+}
+
+.modal-card.modal-notif .notif-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  flex: 1 1 auto !important;
+  min-height: 120px !important;
+  max-height: min(440px, 52vh) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  margin: 0 0 14px !important;
+  padding: 2px 6px 4px 2px !important;
+}
+
+.modal-card.modal-notif .notif-row {
+  position: relative;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 13px !important;
+  padding: 13px 14px 13px 18px !important;
+  border-radius: 15px !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+.modal-card.modal-notif .notif-row::before {
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+}
+
+.modal-card.modal-notif .notif-ico-orb {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 12px !important;
+  margin-top: 2px;
+  flex: 0 0 38px !important;
+}
+
+.modal-card.modal-notif .notif-row-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+.modal-card.modal-notif .notif-row-head {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px 8px !important;
+  line-height: 1.3;
+}
+
+.modal-card.modal-notif .notif-customer-name {
+  font-size: 13.6px !important;
+  font-weight: 700 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.3 !important;
+}
+
+.modal-card.modal-notif .notif-unit-line {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  font-size: 12.4px !important;
+  line-height: 1.45 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+.modal-card.modal-notif .notif-unit-line svg {
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+
+.modal-card.modal-notif .notif-unit-line span {
+  white-space: normal !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.modal-card.modal-notif .notif-row-meta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 10px !important;
+  margin-top: 2px !important;
+}
+
+.modal-card.modal-notif .notif-go-orb,
+.modal-card.modal-notif .notif-count {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.modal-card.modal-notif .notif-filter-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 5px !important;
+  margin-bottom: 12px !important;
+}
+
+.modal-card.modal-notif .notif-filter-pill {
+  flex: 1 1 auto;
+  min-width: 82px;
+  justify-content: center;
+}
+
+.modal-card.modal-notif .modal-actions {
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dash-shell.is-admin-theme.is-admin-light .modal-card.modal-notif .modal-actions {
+  border-top-color: #e2e8f0;
+}
+
+@media (max-width: 560px) {
+  .modal-card.modal-notif {
+    padding: 16px 14px 14px !important;
+    border-radius: 18px !important;
+  }
+
+  .modal-card.modal-notif .notif-row {
+    padding: 11px 12px 11px 15px !important;
+    gap: 10px !important;
+  }
+
+  .modal-card.modal-notif .notif-ico-orb {
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px !important;
+  }
+
+  .modal-card.modal-notif .modal-actions-row {
+    grid-template-columns: 1fr !important;
+  }
+}

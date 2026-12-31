@@ -34,8 +34,22 @@ export default function RouteLoader() {
   }
 
   return (
-    <div className="page-loader-simple" role="status" aria-live="polite" aria-label="Memuat halaman">
-      <div className="simple-spinner" />
+    <div className="page-loader-simple hfr-brand-loader" role="status" aria-live="polite" aria-label="Memuat halaman HIFARA">
+      <div className="hfr-loader-stage">
+        <div className="hfr-loader-orbit" aria-hidden="true">
+          <span className="hfr-loader-line-outer" />
+          <span className="hfr-loader-line-inner" />
+          <span className="hfr-loader-aura" />
+          <img
+            src="/images/logomark-hifara-light.svg"
+            alt="HIFARA"
+            className="hfr-loader-mark"
+          />
+        </div>
+        <div className="hfr-loader-bar" aria-hidden="true">
+          <span />
+        </div>
+      </div>
     </div>
   );
 }

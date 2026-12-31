@@ -6,6 +6,7 @@ import CurrencyInput from "../components/CurrencyInput";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import { ProofPreviewButton } from "../components/MediaPreviewModal";
 import { listSupportTickets } from "../../lib/support-tickets-store";
+import { ticketStatusLabel } from "../../lib/support-tickets";
 import { configured, db, identity, label, rupiah, waktu } from "../../lib/db";
 import {
   INVOICE_COMPANY,
@@ -34,6 +35,7 @@ import {
   bookingStatus,
   customerNav,
   list,
+  listWhere,
   safeBookingRequests,
   settings,
   type Row,
@@ -113,6 +115,7 @@ export async function Portal({
           desc: unitAndService,
           href: '/admin/reservasi',
           tone,
+          channel: 'booking',
           category: 'booking',
           orderStatus,
           statusLabel: st,
@@ -130,6 +133,7 @@ export async function Portal({
           href: '/admin/pembayaran',
           count: waitPay,
           tone: 'gold',
+          channel: 'booking',
           category: 'action',
           orderStatus: 'menunggu_verifikasi',
           statusLabel: 'Perlu Cek',
@@ -144,6 +148,7 @@ export async function Portal({
           href: '/admin/mitra-r2r',
           count: waitR2RPartner,
           tone: 'blue',
+          channel: 'booking',
           category: 'action',
           orderStatus: 'menunggu_penawaran',
           statusLabel: 'Perlu Approval',
@@ -158,23 +163,10 @@ export async function Portal({
           href: '/admin/mitra-r2r?tab=pembayaran',
           count: waitR2RPay,
           tone: 'gold',
+          channel: 'booking',
           category: 'action',
           orderStatus: 'menunggu_verifikasi',
           statusLabel: 'Validasi R2R',
-          isNew: true,
-        });
-      }
-      if (openTickets > 0) {
-        alerts.push({
-          id: 'act-tickets',
-          title: 'Ticket & Chat Aktif',
-          desc: `${openTickets} ticket bantuan mitra/pelanggan menunggu tindak lanjut.`,
-          href: '/admin/tiket',
-          count: openTickets,
-          tone: 'blue',
-          category: 'action',
-          orderStatus: 'sistem',
-          statusLabel: 'Ticket Aktif',
           isNew: true,
         });
       }
@@ -186,12 +178,40 @@ export async function Portal({
           href: '/admin/reservasi',
           count: waitInq,
           tone: 'green',
+          channel: 'ticket',
           category: 'action',
-          orderStatus: 'sistem',
-          statusLabel: 'Baru',
+          orderStatus: 'open',
+          statusLabel: 'Pesan Baru',
           isNew: true,
         });
       }
+
+      // Individual Support Ticket & Chat notifications (newest first)
+      tickets.slice(0, 20).forEach((t) => {
+        const lastMsg = t.messages?.[t.messages.length - 1];
+        const waitingAdmin = t.status !== 'resolved' && t.lastSenderRole !== 'admin';
+        const senderTitle = t.senderCompany
+          ? `${t.senderCompany} (${t.senderName})`
+          : t.senderName || 'Pelanggan HIFARA';
+        const previewText = lastMsg?.body
+          ? `${t.subject} - ${lastMsg.body}`
+          : `${t.subject} · ${t.category}`;
+        alerts.push({
+          id: `tkt-${t.id}`,
+          txCode: t.code,
+          customerName: senderTitle,
+          title: `${t.code} · ${senderTitle}`,
+          desc: previewText,
+          href: `/admin/tiket?ticket=${encodeURIComponent(t.id)}`,
+          tone: t.status === 'resolved' ? 'green' : t.priority === 'high' ? 'red' : 'blue',
+          channel: 'ticket',
+          category: 'ticket',
+          orderStatus: t.status,
+          statusLabel: ticketStatusLabel(t.status),
+          timeLabel: waktu(t.lastMessageAt),
+          isNew: waitingAdmin,
+        });
+      });
 
       // Individual booking notifications (newest first) with order status metadata
       const nowMs = Date.now();
@@ -234,6 +254,7 @@ export async function Portal({
           desc: unitAndService,
           href: `/admin/reservasi/${b.id}`,
           tone: toneForStatus(effStatus),
+          channel: 'booking',
           category: 'booking',
           orderStatus: effStatus,
           statusLabel: b.cancel_requested ? 'Minta Batal' : label(st),
@@ -242,13 +263,79 @@ export async function Portal({
         });
       });
     } else if (me) {
-      const notes = await list('notifications');
+      const isApprovedR2R = r2rPartner?.status === 'approved';
+      const [notes, userBookings, userTickets] = await Promise.all([
+        list('notifications'),
+        listWhere('bookings', 'customer_id', me.user.id),
+        listSupportTickets({ userId: me.user.id }),
+      ]);
+
+      // Channel 1: Pemesanan (User / Mitra R2R)
+      userBookings.slice(0, 15).forEach((b) => {
+        const st = bookingStatus(b);
+        const fleetName = String(b.snapshot?.fleet || 'Armada HIFARA');
+        const dest = String(b.destination || '');
+        const needsAction = ['menunggu_dp', 'penawaran_tersedia'].includes(st);
+        const tone: 'gold' | 'blue' | 'red' | 'green' = ['dibatalkan', 'kedaluwarsa'].includes(st)
+          ? 'red'
+          : ['terkonfirmasi', 'berlangsung', 'selesai'].includes(st)
+          ? 'green'
+          : st === 'penawaran_tersedia'
+          ? 'blue'
+          : 'gold';
+
+        alerts.push({
+          id: `ubk-${b.id}`,
+          txCode: String(b.code || ''),
+          customerName: fleetName,
+          title: `${b.code} · ${fleetName}`,
+          desc: dest ? `${fleetName} · Tujuan: ${dest}` : fleetName,
+          href: isApprovedR2R ? '/akun/mitra/unit' : `/akun/reservasi/${b.code}`,
+          tone,
+          channel: 'booking',
+          category: 'booking',
+          orderStatus: st,
+          statusLabel: label(st),
+          timeLabel: waktu(b.created_at),
+          isNew: needsAction,
+        });
+      });
+
       notes.slice(0, 5).forEach((n) => {
         alerts.push({
-          title: 'Notifikasi HIFARA',
+          id: `note-${n.id}`,
+          title: 'Pembaruan Pemesanan HIFARA',
           desc: String(n.message || ''),
-          href: '/akun/notifikasi',
+          href: isApprovedR2R ? '/akun/mitra/unit' : '/akun/reservasi',
           tone: 'gold',
+          channel: 'booking',
+          category: 'booking',
+          timeLabel: waktu(n.created_at),
+        });
+      });
+
+      // Channel 2: Ticket & Chat (User / Mitra R2R)
+      userTickets.slice(0, 15).forEach((t) => {
+        const lastMsg = t.messages?.[t.messages.length - 1];
+        const hasAdminReply = t.status !== 'resolved' && t.lastSenderRole === 'admin';
+        const previewText = lastMsg
+          ? `${lastMsg.senderRole === 'admin' ? 'Admin HIFARA: ' : 'Anda: '}${lastMsg.body}`
+          : t.category;
+
+        alerts.push({
+          id: `utkt-${t.id}`,
+          txCode: t.code,
+          customerName: t.subject,
+          title: `${t.code} · ${t.subject}`,
+          desc: previewText,
+          href: `/akun/bantuan?ticket=${encodeURIComponent(t.id)}`,
+          tone: t.status === 'resolved' ? 'green' : hasAdminReply ? 'gold' : 'blue',
+          channel: 'ticket',
+          category: 'ticket',
+          orderStatus: t.status,
+          statusLabel: hasAdminReply ? 'Balasan Admin' : ticketStatusLabel(t.status),
+          timeLabel: waktu(t.lastMessageAt),
+          isNew: hasAdminReply,
         });
       });
     }

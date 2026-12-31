@@ -307,15 +307,62 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
     const dest = String(bookingRow.destination || '');
     const desc = [fleetName, pkgName && `(${pkgName})`, dest && `- ${dest}`].filter(Boolean).join(' ');
 
-    const items: InvoiceLineItem[] = [
-      {
-        id: 'item-1',
-        description: desc || 'Layanan Sewa Armada HIFARA',
-        qty: days,
-        unit: 'hari',
-        price: unitPrice,
-      },
-    ];
+    const rawMultiItems = Array.isArray(bookingRow.snapshot?.multi_items)
+      ? (bookingRow.snapshot.multi_items as Row[])
+      : [];
+    const rawAddonsMeta = Array.isArray(bookingRow.snapshot?.addons_meta)
+      ? (bookingRow.snapshot.addons_meta as Row[])
+      : [];
+
+    const items: InvoiceLineItem[] =
+      rawMultiItems.length > 0
+        ? [
+            ...rawMultiItems.map((it, idx) => {
+              const uCount = Math.max(1, Number(it.unitCount || 1));
+              const uDays = Math.max(1, Number(it.days || days || 1));
+              const uPrice = Math.max(0, Number(it.unitPrice || 0));
+              const uFleet = String(it.fleetName || 'Armada HIFARA');
+              const uPkg = String(it.packageName || '');
+              const uRoute = [String(it.pickup || '').trim(), String(it.destination || '').trim()]
+                .filter(Boolean)
+                .join(' -> ');
+              const uDates =
+                it.startDate && it.endDate
+                  ? `${it.startDate} ${it.startTime || ''} s/d ${it.endDate} ${it.endTime || ''}`.trim()
+                  : '';
+              const lineDesc = [
+                `${uCount > 1 ? `${uCount} Unit ` : ''}${uFleet}`,
+                uPkg ? `(${uPkg})` : '',
+                uDates ? `· ${uDates}` : '',
+                uRoute ? `- ${uRoute}` : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
+              return {
+                id: `item-${idx + 1}`,
+                description: lineDesc,
+                qty: uDays * uCount,
+                unit: uCount > 1 ? 'unit·hari' : 'hari',
+                price: uPrice,
+              };
+            }),
+            ...rawAddonsMeta.map((ad, idx) => ({
+              id: `addon-${idx + 1}`,
+              description: `Layanan Tambahan: ${String(ad.name || 'Add-on')}`,
+              qty: 1,
+              unit: 'paket',
+              price: Math.max(0, Number(ad.price || 0)),
+            })),
+          ]
+        : [
+            {
+              id: 'item-1',
+              description: desc || 'Layanan Sewa Armada HIFARA',
+              qty: days,
+              unit: 'hari',
+              price: unitPrice,
+            },
+          ];
 
     const customerName = String(
       bookingRow.guest_name ||
@@ -348,7 +395,7 @@ export async function loadOrBuildInvoiceByCode(code: string): Promise<{
       customerName,
       businessName,
       customerPhone,
-      billToAddress: String(bookingRow.pickup || 'Kota Medan'),
+      billToAddress: String(bookingRow.snapshot?.guest_address || bookingRow.pickup || 'Kota Medan'),
       billToCity: 'Medan, Sumatera Utara',
       rentalType,
       rentalStartDate: startYmd,

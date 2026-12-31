@@ -377,8 +377,8 @@ export default function AdminPaymentsHub({
                         </span>
                         <span>
                           Sisa:{' '}
-                          <strong style={{ color: item.remaining > 0 ? '#f0cf70' : '#34d399' }}>
-                            {formatInvoiceRp(item.remaining)}
+                          <strong className={item.remaining > 0 ? 'is-red-txt' : 'is-muted-zero'}>
+                            {item.remaining > 0 ? formatInvoiceRp(item.remaining) : '-'}
                           </strong>
                         </span>
                       </div>

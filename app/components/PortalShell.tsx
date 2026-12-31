@@ -12,7 +12,8 @@ export type PortalAlertItem = {
   href: string;
   count?: number;
   tone?: 'gold' | 'blue' | 'red' | 'green';
-  category?: 'booking' | 'action';
+  channel?: 'booking' | 'ticket';
+  category?: 'booking' | 'action' | 'ticket';
   orderStatus?: string;
   statusLabel?: string;
   timeLabel?: string;
@@ -24,6 +25,12 @@ const NOTIF_FILTERS = [
   { key: 'action', label: 'Perlu Aksi' },
   { key: 'aktif', label: 'Aktif' },
   { key: 'arsip', label: 'Selesai & Batal' },
+];
+
+const TICKET_NOTIF_FILTERS = [
+  { key: 'all', label: 'Semua' },
+  { key: 'aktif', label: 'Aktif' },
+  { key: 'selesai', label: 'Selesai' },
 ];
 
 type NavSubItem = {
@@ -377,7 +384,9 @@ export default function PortalShell({
   });
   const [search, setSearch] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifChannel, setNotifChannel] = useState<'booking' | 'ticket'>('booking');
   const [notifFilter, setNotifFilter] = useState('all');
+  const [ticketFilter, setTicketFilter] = useState('all');
   const [profileOpen, setProfileOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const profileWrapRef = useRef<HTMLDivElement | null>(null);
@@ -461,14 +470,36 @@ export default function PortalShell({
   const resolvedAvatar =
     userAvatar ||
     (admin ? '/images/avatar-admin-cs.svg' : isPartner ? '/images/r2r-logo-nusantara.png' : '');
-  const totalBadge = useMemo(() => {
-    if (!admin) return alerts.reduce((sum, a) => sum + (a.count ?? 1), 0);
-    return alerts.reduce((sum, a) => {
-      if (a.category === 'action') return sum + (a.count ?? 1);
-      if (a.isNew) return sum + 1;
-      return sum;
-    }, 0);
-  }, [alerts, admin]);
+  const bookingAlerts = useMemo(
+    () => alerts.filter((a) => (a.channel || (a.category === 'ticket' ? 'ticket' : 'booking')) === 'booking'),
+    [alerts]
+  );
+  const ticketAlerts = useMemo(
+    () => alerts.filter((a) => (a.channel || (a.category === 'ticket' ? 'ticket' : 'booking')) === 'ticket'),
+    [alerts]
+  );
+
+  const bookingNewCount = useMemo(
+    () =>
+      bookingAlerts.reduce((sum, a) => {
+        if (a.category === 'action') return sum + (a.count ?? 1);
+        if (a.isNew) return sum + 1;
+        return sum;
+      }, 0),
+    [bookingAlerts]
+  );
+
+  const ticketNewCount = useMemo(
+    () =>
+      ticketAlerts.reduce((sum, a) => {
+        if (a.category === 'action') return sum + (a.count ?? 1);
+        if (a.isNew) return sum + 1;
+        return sum;
+      }, 0),
+    [ticketAlerts]
+  );
+
+  const totalBadge = bookingNewCount + ticketNewCount;
 
   const matchesNotifFilter = (a: PortalAlertItem, key: string) => {
     if (key === 'all') return true;
@@ -485,10 +516,20 @@ export default function PortalShell({
     return true;
   };
 
-  const filteredAlerts = useMemo(
-    () => (admin ? alerts.filter((a) => matchesNotifFilter(a, notifFilter)) : alerts),
-    [alerts, admin, notifFilter]
-  );
+  const matchesTicketFilter = (a: PortalAlertItem, key: string) => {
+    if (key === 'all') return true;
+    const st = a.orderStatus || '';
+    if (key === 'aktif') return st !== 'resolved';
+    if (key === 'selesai') return st === 'resolved';
+    return true;
+  };
+
+  const filteredAlerts = useMemo(() => {
+    if (notifChannel === 'ticket') {
+      return ticketAlerts.filter((a) => matchesTicketFilter(a, ticketFilter));
+    }
+    return admin ? bookingAlerts.filter((a) => matchesNotifFilter(a, notifFilter)) : bookingAlerts;
+  }, [notifChannel, ticketAlerts, bookingAlerts, admin, notifFilter, ticketFilter]);
 
   const initials = (userName || 'HF')
     .split(/\s+/)
@@ -965,20 +1006,58 @@ export default function PortalShell({
               </div>
               <div className="notif-head-copy">
                 <h3 id="dash-notif-title">
-                  {admin ? 'Notifikasi Aktivitas' : 'Notifikasi Saya'}
+                  {admin
+                    ? 'Pusat Notifikasi Admin'
+                    : isPartner
+                    ? 'Notifikasi Mitra Rental (R2R)'
+                    : 'Notifikasi Saya'}
                 </h3>
                 <p className="notif-head-sub">
-                  {alerts.length
-                    ? `${alerts.length} pembaruan terbaru`
-                    : 'Semua antrean bersih'}
+                  {bookingAlerts.length} pemesanan · {ticketAlerts.length} ticket &amp; chat
                 </p>
               </div>
             </div>
 
-            {admin && alerts.length > 0 && (
-              <div className="notif-filter-bar" role="tablist" aria-label="Filter notifikasi berdasarkan status order">
+            {/* 2-Channel Switcher: Pemesanan vs Ticket & Chat */}
+            <div className="notif-channel-switch" role="tablist" aria-label="Pilih kategori notifikasi">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={notifChannel === 'booking'}
+                className={`notif-channel-btn ${notifChannel === 'booking' ? 'is-active' : ''}`}
+                onClick={() => setNotifChannel('booking')}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+                <span>Pemesanan</span>
+                <span className={`notif-channel-badge ${bookingNewCount > 0 ? 'has-new' : ''}`}>
+                  {bookingNewCount > 0 ? bookingNewCount : bookingAlerts.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={notifChannel === 'ticket'}
+                className={`notif-channel-btn ${notifChannel === 'ticket' ? 'is-active' : ''}`}
+                onClick={() => setNotifChannel('ticket')}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Ticket &amp; Chat</span>
+                <span className={`notif-channel-badge ${ticketNewCount > 0 ? 'has-new' : ''}`}>
+                  {ticketNewCount > 0 ? ticketNewCount : ticketAlerts.length}
+                </span>
+              </button>
+            </div>
+
+            {notifChannel === 'booking' && admin && bookingAlerts.length > 0 && (
+              <div className="notif-filter-bar" role="tablist" aria-label="Filter notifikasi pemesanan">
                 {NOTIF_FILTERS.map((f) => {
-                  const cnt = alerts.filter((a) => matchesNotifFilter(a, f.key)).length;
+                  const cnt = bookingAlerts.filter((a) => matchesNotifFilter(a, f.key)).length;
                   return (
                     <button
                       key={f.key}
@@ -987,6 +1066,27 @@ export default function PortalShell({
                       aria-selected={notifFilter === f.key}
                       className={`notif-filter-pill ${notifFilter === f.key ? 'active' : ''}`}
                       onClick={() => setNotifFilter(f.key)}
+                    >
+                      <span>{f.label}</span>
+                      <span className="notif-filter-cnt">{cnt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {notifChannel === 'ticket' && ticketAlerts.length > 0 && (
+              <div className="notif-filter-bar" role="tablist" aria-label="Filter notifikasi ticket dan chat">
+                {TICKET_NOTIF_FILTERS.map((f) => {
+                  const cnt = ticketAlerts.filter((a) => matchesTicketFilter(a, f.key)).length;
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={ticketFilter === f.key}
+                      className={`notif-filter-pill ${ticketFilter === f.key ? 'active' : ''}`}
+                      onClick={() => setTicketFilter(f.key)}
                     >
                       <span>{f.label}</span>
                       <span className="notif-filter-cnt">{cnt}</span>
@@ -1040,11 +1140,17 @@ export default function PortalShell({
                         </div>
                         <p className="notif-unit-line">
                           {a.txCode && (
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M5 17h14l1-5-2.5-5h-11L4 12z" />
-                              <circle cx="7.5" cy="17.5" r="1.5" />
-                              <circle cx="16.5" cy="17.5" r="1.5" />
-                            </svg>
+                            a.channel === 'ticket' ? (
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                              </svg>
+                            ) : (
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M5 17h14l1-5-2.5-5h-11L4 12z" />
+                                <circle cx="7.5" cy="17.5" r="1.5" />
+                                <circle cx="16.5" cy="17.5" r="1.5" />
+                              </svg>
+                            )
                           )}
                           <span>{a.desc}</span>
                         </p>
@@ -1082,19 +1188,39 @@ export default function PortalShell({
               </div>
             ) : (
               <p className="modal-text">
-                {alerts.length
-                  ? 'Tidak ada notifikasi order pada filter status ini.'
-                  : 'Semua antrean sudah ditangani. Tidak ada notifikasi baru saat ini.'}
+                {notifChannel === 'ticket'
+                  ? 'Belum ada notifikasi ticket atau chat pada filter ini.'
+                  : bookingAlerts.length
+                  ? 'Tidak ada notifikasi pemesanan pada filter status ini.'
+                  : 'Semua antrean pemesanan sudah bersih. Tidak ada notifikasi baru saat ini.'}
               </p>
             )}
             <div className="modal-actions modal-actions-row">
-              {admin && (
+              {notifChannel === 'ticket' ? (
                 <Link
-                  href="/admin/reservasi"
+                  href={admin ? '/admin/tiket' : '/akun/bantuan'}
                   className="btn light"
                   onClick={() => setNotifOpen(false)}
                 >
-                  Semua Reservasi →
+                  Buka Pusat Ticket &amp; Chat →
+                </Link>
+              ) : (
+                <Link
+                  href={
+                    admin
+                      ? '/admin/reservasi'
+                      : isPartner
+                      ? '/akun/mitra/unit'
+                      : '/akun/reservasi'
+                  }
+                  className="btn light"
+                  onClick={() => setNotifOpen(false)}
+                >
+                  {admin
+                    ? 'Semua Reservasi →'
+                    : isPartner
+                    ? 'Unit & Riwayat Sewa →'
+                    : 'Riwayat Reservasi →'}
                 </Link>
               )}
               <button type="button" className="btn gold" onClick={() => setNotifOpen(false)}>

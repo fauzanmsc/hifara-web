@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 import WhatsAppIcon from './WhatsAppIcon';
 import { formatDateIndo, normalizeIndonesianWa } from '../../lib/whatsapp';
 import { extractRentalTypeFromNotes } from '../../lib/invoice';
@@ -288,39 +289,29 @@ export default function AdminRequestsBoard({
         <div className="blank">Belum ada permintaan booking pada filter ini.</div>
       )}
 
-      {deleteTarget && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDeleteTarget(null);
-          }}
-        >
-          <div className="modal-card modal-alert tone-warning">
-            <h3>Hapus Permintaan Booking?</h3>
-            <p className="modal-text">
-              Permintaan <strong>{deleteTarget.code}</strong> atas nama{' '}
-              <strong>{deleteTarget.customer_name}</strong> ({deleteTarget.vehicle_name}) akan
-              dihapus permanen dari daftar.
-            </p>
-            <div className="modal-actions modal-actions-row">
-              <button type="button" className="btn light" onClick={() => setDeleteTarget(null)}>
-                Batal
-              </button>
-              <form action={action}>
-                <input type="hidden" name="mode" value="request_delete" />
-                <input type="hidden" name="id" value={deleteTarget.booking_id} />
-                <input type="hidden" name="code" value={deleteTarget.code} />
-                <input type="hidden" name="back" value="/admin/reservasi" />
-                <button type="submit" className="btn danger">
-                  Ya, Hapus Permanen
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Permintaan Booking?"
+        itemBadge={
+          deleteTarget
+            ? `${deleteTarget.code} · ${deleteTarget.customer_name}`
+            : ''
+        }
+        description={
+          deleteTarget
+            ? `Permintaan unit ${deleteTarget.vehicle_name} akan dihapus permanen dari daftar.`
+            : ''
+        }
+        confirmLabel="Hapus Permanen"
+        action={action}
+        fields={{
+          mode: 'request_delete',
+          id: deleteTarget?.booking_id || '',
+          code: deleteTarget?.code || '',
+          back: '/admin/reservasi',
+        }}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

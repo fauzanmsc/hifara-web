@@ -700,8 +700,10 @@ export default function AdminR2RHub({
                           </td>
                           <td>{fmtRp(b.totalDue)}</td>
                           <td className="is-green-txt">{fmtRp(b.paidValidated)}</td>
-                          <td className={b.remainingAmount > 0 ? 'is-red-txt' : ''}>
-                            <strong>{fmtRp(b.remainingAmount)}</strong>
+                          <td className={b.remainingAmount > 0 ? 'is-red-txt' : 'is-muted-zero'}>
+                            <strong>
+                              {b.remainingAmount > 0 ? fmtRp(b.remainingAmount) : '-'}
+                            </strong>
                           </td>
                           <td>
                             <span className={`r2r-bill-pill is-${b.billStatus}`}>

@@ -2,6 +2,7 @@
 
 import { useFormStatus } from 'react-dom';
 import FileDropPreviewField from './FileDropPreviewField';
+import BusinessTypeSelect from './BusinessTypeSelect';
 import type { R2RPartnerRecord } from '../../lib/r2r';
 
 function SubmitR2RBtn({ isResubmit }: { isResubmit: boolean }) {
@@ -164,15 +165,12 @@ export default function R2RApplicationForm({
             />
           </label>
 
-          <label className="r2r-field">
-            <span>Bentuk Usaha *</span>
-            <select name="business_type" defaultValue={existing?.businessType || 'CV'} required>
-              <option value="CV">CV (Commanditaire Vennootschap)</option>
-              <option value="PT">PT (Perseroan Terbatas)</option>
-              <option value="Usaha Rental">Usaha Rental / Travel</option>
-              <option value="Perorangan">Perorangan / Pemilik Armada</option>
-            </select>
-          </label>
+          <BusinessTypeSelect
+            name="business_type"
+            label="Bentuk Usaha"
+            defaultValue={existing?.businessType || 'CV'}
+            required
+          />
 
           <label className="r2r-field r2r-span-2">
             <span>Alamat Lengkap Kantor / Garasi *</span>

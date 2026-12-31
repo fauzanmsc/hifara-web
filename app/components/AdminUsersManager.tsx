@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 import PasswordInput from './PasswordInput';
 import WhatsAppIcon from './WhatsAppIcon';
 
@@ -526,35 +527,21 @@ export default function AdminUsersManager({
       )}
 
       {/* Delete Confirmation Modal (Non-Master only) */}
-      {deleteUser && !deleteUser.isMaster && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDeleteUser(null);
-          }}
-        >
-          <div className="modal-card modal-alert tone-warning">
-            <div className="modal-icon" aria-hidden="true">!</div>
-            <h3>Hapus Akun Pengguna?</h3>
-            <p className="modal-text">
-              Akun <strong>{deleteUser.name}</strong> ({deleteUser.email || deleteUser.role}) akan
-              dihapus permanen dari sistem autentikasi dan tidak bisa login lagi.
-            </p>
-            <form action={action} className="modal-actions modal-actions-row">
-              <input type="hidden" name="mode" value="user_delete" />
-              <input type="hidden" name="id" value={deleteUser.id} />
-              <button type="button" className="btn light" onClick={() => setDeleteUser(null)}>
-                Batal
-              </button>
-              <button type="submit" className="btn danger">
-                Ya, Hapus Permanen
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteModal
+        open={Boolean(deleteUser && !deleteUser.isMaster)}
+        title="Hapus Akun Pengguna?"
+        itemBadge={
+          deleteUser ? `${deleteUser.name} · ${deleteUser.email || deleteUser.role}` : ''
+        }
+        description="Akun pengguna akan dihapus permanen dari sistem autentikasi dan tidak dapat login kembali."
+        confirmLabel="Hapus Permanen"
+        action={action}
+        fields={{
+          mode: 'user_delete',
+          id: deleteUser?.id || '',
+        }}
+        onClose={() => setDeleteUser(null)}
+      />
     </div>
   );
 }

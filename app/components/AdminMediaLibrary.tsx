@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 export type MediaAsset = {
   name: string;
@@ -237,35 +238,19 @@ export default function AdminMediaLibrary({
         </div>
       )}
 
-      {toDelete && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setToDelete(null);
-          }}
-        >
-          <div className="modal-card modal-alert tone-warning">
-            <div className="modal-icon" aria-hidden="true">!</div>
-            <h3>Hapus File Media?</h3>
-            <p className="modal-text">
-              File <strong>{toDelete.name}</strong> akan dihapus dari storage. Pastikan tidak sedang
-              dipakai di armada atau galeri.
-            </p>
-            <form action={action} className="modal-actions modal-actions-row">
-              <input type="hidden" name="mode" value="media_delete" />
-              <input type="hidden" name="file_name" value={toDelete.name} />
-              <button type="button" className="btn light" onClick={() => setToDelete(null)}>
-                Batal
-              </button>
-              <button type="submit" className="btn danger">
-                Ya, Hapus
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteModal
+        open={Boolean(toDelete)}
+        title="Hapus File Media?"
+        itemBadge={toDelete?.name || ''}
+        description="File akan dihapus permanen dari storage. Pastikan file tidak sedang dipakai di armada atau galeri."
+        confirmLabel="Hapus File"
+        action={action}
+        fields={{
+          mode: 'media_delete',
+          file_name: toDelete?.name || '',
+        }}
+        onClose={() => setToDelete(null)}
+      />
     </div>
   );
 }

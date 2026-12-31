@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ImageDropField from './ImageDropField';
 import CurrencyInput from './CurrencyInput';
 import WhatsAppIcon from './WhatsAppIcon';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 import type { Field } from '../../lib/modules';
 
 type Row = Record<string, any>;
@@ -669,37 +670,21 @@ export default function AdminCrudManager({
       )}
 
       {/* DELETE CONFIRMATION MODAL */}
-      {deleteItem && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDeleteItem(null);
-          }}
-        >
-          <div className="modal-card modal-alert tone-warning">
-            <div className="modal-icon" aria-hidden="true">!</div>
-            <h3>Hapus Data Ini?</h3>
-            <p className="modal-text">
-              Data <strong>{deleteItem.name || deleteItem.title}</strong> akan dihapus permanen dari
-              database Supabase.
-            </p>
-            <form action={action} className="modal-actions modal-actions-row">
-              <input type="hidden" name="mode" value="delete" />
-              <input type="hidden" name="page" value={page} />
-              <input type="hidden" name="id" value={deleteItem.id} />
-              <input type="hidden" name="back" value={`/admin/${page}`} />
-              <button type="button" className="btn light" onClick={() => setDeleteItem(null)}>
-                Batal
-              </button>
-              <button type="submit" className="btn danger">
-                Ya, Hapus
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteModal
+        open={Boolean(deleteItem)}
+        title="Hapus Data Ini?"
+        itemBadge={deleteItem ? String(deleteItem.name || deleteItem.title || '') : ''}
+        description="Data yang dipilih akan dihapus secara permanen dari database."
+        confirmLabel="Hapus Permanen"
+        action={action}
+        fields={{
+          mode: 'delete',
+          page,
+          id: String(deleteItem?.id || ''),
+          back: `/admin/${page}`,
+        }}
+        onClose={() => setDeleteItem(null)}
+      />
     </div>
   );
 }

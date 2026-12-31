@@ -3,6 +3,7 @@ import AlertModal from "../components/AlertModal";
 import AuthSubmitButton from "../components/AuthSubmitButton";
 import AuthVisualShowcase from "../components/AuthVisualShowcase";
 import PasswordInput from "../components/PasswordInput";
+import RegisterPortalForm from "../components/RegisterPortalForm";
 import { authAction } from "../actions";
 import { Btn, Hidden, Input, type Search, val } from "./shared";
 
@@ -14,16 +15,19 @@ export function AuthForm({ mode, q, notice }: { mode: string; q: Search; notice:
   const isLogin = !register && !reset && !update;
   const nextVal = val(q, 'next');
   const nextSuffix = nextVal ? `?next=${encodeURIComponent(nextVal)}` : '';
+  const rawRole = (val(q, 'role') || val(q, 'tipe') || '').toLowerCase();
+  const defaultRegRole: 'customer' | 'r2r' =
+    rawRole === 'r2r' || rawRole === 'mitra' ? 'r2r' : 'customer';
 
   const badgeText = register
-    ? 'Registrasi Pelanggan'
+    ? 'Portal Registrasi HIFARA'
     : reset
     ? 'Pemulihan Akses'
     : update
     ? 'Keamanan Akun'
     : isAdmin
     ? 'Akses Administrator'
-    : 'Portal Pelanggan & Admin';
+    : 'Portal Pelanggan & Mitra R2R';
 
   const headingLead = register
     ? 'Daftar'
@@ -44,7 +48,7 @@ export function AuthForm({ mode, q, notice }: { mode: string; q: Search; notice:
     : 'Akses';
 
   const subText = register
-    ? 'Buat akun untuk mengelola reservasi, invoice resmi, dan riwayat perjalanan Anda.'
+    ? 'Pilih jenis akses yang sesuai: Pelanggan Personal atau Mitra Rental Bisnis (R2R).'
     : reset
     ? 'Masukkan email terdaftar untuk menerima tautan pemulihan kata sandi.'
     : update
@@ -74,11 +78,11 @@ export function AuthForm({ mode, q, notice }: { mode: string; q: Search; notice:
       <div className="auth-ambient-grid" aria-hidden="true" />
       <AlertModal message={notice} />
 
-      <div className="auth-stage">
+      <div className={`auth-stage ${register ? 'is-register-wide' : ''}`}>
         <AuthVisualShowcase isAdmin={isAdmin} />
 
-        <main className="auth-panel">
-          <section className="auth-card-modern" aria-labelledby="auth-heading">
+        <main className={`auth-panel ${register ? 'is-register-panel' : ''}`}>
+          <section className={`auth-card-modern ${register ? 'is-register-card' : ''}`} aria-labelledby="auth-heading">
             {/* Mode Switcher Pill (Masuk / Daftar) */}
             {(isLogin || register) && !isAdmin && (
               <nav className="auth-mode-switch" aria-label="Pilih mode akses">
@@ -110,85 +114,70 @@ export function AuthForm({ mode, q, notice }: { mode: string; q: Search; notice:
               <p className="auth-sub">{subText}</p>
             </div>
 
-            <form action={authAction} className="form auth-form">
-              <Hidden name="mode" value={mode} />
-              <Hidden name="next" value={nextVal} />
+            {register ? (
+              <RegisterPortalForm
+                action={authAction}
+                nextVal={nextVal}
+                defaultRole={defaultRegRole}
+              />
+            ) : (
+              <form action={authAction} className="form auth-form">
+                <Hidden name="mode" value={mode} />
+                <Hidden name="next" value={nextVal} />
 
-              {register && (
-                <div className="two">
-                  <Input name="name" label="Nama Lengkap" required placeholder="Nama lengkap" />
-                  <Input name="phone" label="Nomor WhatsApp" type="tel" required placeholder="0812xxxxxxxx" />
-                </div>
-              )}
+                {!update && (
+                  <label className="auth-icon-field">
+                    <span>Alamat Email</span>
+                    <div className="auth-input-wrap">
+                      <span className="auth-input-icon" aria-hidden="true">
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.9"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          shapeRendering="geometricPrecision"
+                        >
+                          <rect x="2" y="4" width="20" height="16" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </span>
+                      <input
+                        name="email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        required
+                        placeholder="nama@email.com"
+                      />
+                    </div>
+                  </label>
+                )}
 
-              {!update && (
-                <label className="auth-icon-field">
-                  <span>Alamat Email</span>
-                  <div className="auth-input-wrap">
-                    <span className="auth-input-icon" aria-hidden="true">
-                      <svg
-                        width="17"
-                        height="17"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.9"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        shapeRendering="geometricPrecision"
-                      >
-                        <rect x="2" y="4" width="20" height="16" rx="2" />
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                      </svg>
-                    </span>
-                    <input
-                      name="email"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      required
-                      placeholder="nama@email.com"
-                    />
-                  </div>
-                </label>
-              )}
-
-              {!reset && (
-                <PasswordInput
-                  name="password"
-                  label={register || update ? 'Kata Sandi (minimal 8 karakter)' : 'Kata Sandi'}
-                  required
-                  withIcon
-                  autoComplete={register || update ? 'new-password' : 'current-password'}
-                  placeholder="Masukkan kata sandi"
-                  labelAction={
-                    isLogin ? (
-                      <Link href="/lupa-kata-sandi" className="auth-forgot-inline">
-                        Lupa kata sandi?
-                      </Link>
-                    ) : undefined
-                  }
-                />
-              )}
-
-              {register && (
-                <div className="auth-consent-box">
-                  <p>
-                    Dengan mendaftar, Anda menyetujui{' '}
-                    <Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link> dan{' '}
-                    <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>.
-                  </p>
-                  <Input
-                    name="consent"
-                    label="Saya menyetujui syarat dan kebijakan privasi."
-                    type="checkbox"
+                {!reset && (
+                  <PasswordInput
+                    name="password"
+                    label={update ? 'Kata Sandi Baru (minimal 8 karakter)' : 'Kata Sandi'}
                     required
+                    withIcon
+                    autoComplete={update ? 'new-password' : 'current-password'}
+                    placeholder="Masukkan kata sandi"
+                    labelAction={
+                      isLogin ? (
+                        <Link href="/lupa-kata-sandi" className="auth-forgot-inline">
+                          Lupa kata sandi?
+                        </Link>
+                      ) : undefined
+                    }
                   />
-                </div>
-              )}
+                )}
 
-              <AuthSubmitButton label={submitLabel} pendingLabel={pendingLabel} />
-            </form>
+                <AuthSubmitButton label={submitLabel} pendingLabel={pendingLabel} />
+              </form>
+            )}
 
             <div className="auth-links-foot">
               {isLogin && (

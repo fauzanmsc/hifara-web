@@ -1769,11 +1769,11 @@ export async function PublicPage({ path, q }: { path: string[]; q: Search }) {
                     setelah disetujui Admin HIFARA, silakan masuk ke akun Anda terlebih dahulu.
                   </p>
                   <div className="actions">
-                    <Btn href="/masuk?next=/kemitraan-r2r" kind="gold btn-shine">
-                      Masuk untuk Ajukan R2R →
+                    <Btn href="/daftar?role=r2r" kind="gold btn-shine">
+                      Daftar Akun Mitra R2R →
                     </Btn>
-                    <Btn href="/daftar?next=/kemitraan-r2r" kind="light">
-                      Daftar Akun Baru
+                    <Btn href="/masuk?next=/kemitraan-r2r" kind="light">
+                      Sudah Punya Akun? Masuk
                     </Btn>
                   </div>
                 </div>

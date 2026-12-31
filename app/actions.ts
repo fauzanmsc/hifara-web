@@ -239,19 +239,106 @@ export async function authAction(f: FormData) {
     redirect('/');
   }
   if (mode === 'register') {
-    if (!flag(f, 'consent') || password.length < 8 || !str(f, 'name') || !str(f, 'phone')) {
-      done(path, 'Lengkapi data dan persetujuan. Kata sandi minimal 8 karakter.');
+    const accountType = str(f, 'account_type') === 'r2r' ? 'r2r' : 'customer';
+    const isR2R = accountType === 'r2r';
+    const regPath = isR2R ? '/daftar?role=r2r' : '/daftar';
+    const fullName = str(f, 'name').slice(0, 120);
+    const phone = str(f, 'phone').slice(0, 32);
+
+    if (!flag(f, 'consent') || password.length < 8 || fullName.length < 2 || phone.replace(/\D/g, '').length < 8) {
+      done(regPath, 'Lengkapi Nama, Nomor WhatsApp aktif, Email, Kata Sandi (min. 8 karakter), dan persetujuan.');
     }
-    const { error } = await s.auth.signUp({
+
+    const companyName = str(f, 'company_name').slice(0, 160);
+    const businessType = normalizeR2RBusinessType(str(f, 'business_type'));
+    const officeAddress = str(f, 'office_address').slice(0, 320);
+    const city = str(f, 'city').slice(0, 100);
+    const picPosition = str(f, 'pic_position').slice(0, 80) || 'Owner / Operasional';
+    const picKtpNumber = str(f, 'pic_ktp_number').slice(0, 32);
+    const picAddress = str(f, 'pic_address').slice(0, 320);
+    const npwpNumber = str(f, 'npwp_number').slice(0, 40);
+    const deedNumber = str(f, 'deed_number').slice(0, 80);
+
+    if (isR2R && (companyName.length < 2 || officeAddress.length < 5 || picKtpNumber.length < 12 || picAddress.length < 5)) {
+      done(
+        regPath,
+        'Untuk pendaftaran Mitra Rental (R2R), lengkapi Nomor KTP (NIK), Alamat PIC, Nama CV/PT/Bisnis, dan Alamat Kantor.'
+      );
+    }
+
+    const redirectNext = isR2R ? '/akun/mitra' : next;
+    const { data: signUpData, error } = await s.auth.signUp({
       email,
       password,
       options: {
-        data: { name: str(f, 'name'), phone: str(f, 'phone') },
-        emailRedirectTo: site() + '/auth/confirm?next=' + encodeURIComponent(next),
+        data: {
+          name: fullName,
+          phone,
+          account_type: accountType,
+          ...(isR2R ? { company_name: companyName } : {}),
+        },
+        emailRedirectTo: site() + '/auth/confirm?next=' + encodeURIComponent(redirectNext),
       },
     });
-    check(error, path, 'Pendaftaran gagal. Periksa email dan kata sandi.');
-    done('/verifikasi-email', 'Periksa email untuk mengaktifkan akun.');
+    check(error, regPath, 'Pendaftaran gagal. Pastikan email belum terdaftar dan kata sandi minimal 8 karakter.');
+
+    if (isR2R && signUpData?.user?.id) {
+      const uid = signUpData.user.id;
+      let ktpUrl = '';
+      let deedUrl = '';
+      const ktpFile = f.get('ktp_file');
+      if (ktpFile instanceof File && ktpFile.size > 0) {
+        try {
+          ktpUrl = (await uploadProofFile(s, uid, ktpFile, regPath)) || '';
+        } catch {
+          ktpUrl = '';
+        }
+      }
+      const deedFile = f.get('deed_file');
+      if (deedFile instanceof File && deedFile.size > 0) {
+        try {
+          deedUrl = (await uploadProofFile(s, uid, deedFile, regPath)) || '';
+        } catch {
+          deedUrl = '';
+        }
+      }
+
+      const partnerRec: R2RPartnerRecord = {
+        id: `r2r-${randomUUID().slice(0, 12)}`,
+        userId: uid,
+        picName: fullName,
+        picPosition,
+        picKtpNumber,
+        picAddress,
+        picPhone: phone,
+        picEmail: email,
+        picPhotoUrl: '',
+        ktpUrl,
+        logoUrl: '/images/r2r-logo-nusantara.png',
+        companyName,
+        businessType,
+        officeAddress,
+        city,
+        npwpNumber,
+        npwpUrl: '',
+        deedNumber,
+        deedUrl,
+        notes: 'Pendaftaran Mitra Rental (R2R) melalui Portal Daftar HIFARA.',
+        status: 'pending',
+        paymentTermDays: 7,
+        approvalNote: '',
+        createdAt: new Date().toISOString(),
+      };
+      await saveR2RPartner(partnerRec);
+      revalidateScoped('/admin/mitra-r2r');
+
+      done(
+        '/verifikasi-email',
+        `Akun & pengajuan Kemitraan R2R untuk ${companyName} berhasil didaftarkan! Periksa email untuk verifikasi, lalu tunggu persetujuan Admin HIFARA untuk akses Dashboard Bisnis R2R.`
+      );
+    }
+
+    done('/verifikasi-email', 'Periksa email Anda untuk mengaktifkan akun Pelanggan HIFARA.');
   }
   if (mode === 'reset') {
     await s.auth.resetPasswordForEmail(email, {
@@ -309,11 +396,108 @@ export async function bookingAction(f: FormData) {
     const isManualCustomer =
       customerMode === 'manual' || (!portalCustomerId && manualName.length > 0);
 
+    type AdminMultiItem = {
+      fleetId: string;
+      fleetName: string;
+      packageId: string;
+      packageName: string;
+      unitCount: number;
+      days: number;
+      unitPrice: number;
+      passengers: number;
+      startDate: string;
+      startTime: string;
+      endDate: string;
+      endTime: string;
+      pickup: string;
+      destination: string;
+    };
+    type AddonMeta = { id: string; name: string; price: number };
+
+    let multiItems: AdminMultiItem[] = [];
+    const rawMultiJson = str(f, 'multi_items_json');
+    if (rawMultiJson) {
+      try {
+        const parsed = JSON.parse(rawMultiJson);
+        if (Array.isArray(parsed)) multiItems = parsed;
+      } catch {
+        multiItems = [];
+      }
+    }
+
+    let addonsMeta: AddonMeta[] = [];
+    const rawAddonsMeta = str(f, 'addons_meta_json');
+    if (rawAddonsMeta) {
+      try {
+        const parsed = JSON.parse(rawAddonsMeta);
+        if (Array.isArray(parsed)) addonsMeta = parsed;
+      } catch {
+        addonsMeta = [];
+      }
+    }
+
+    const multiTotal = Math.max(0, n(f, 'multi_total'));
+    const multiDp = Math.max(0, n(f, 'multi_dp'));
+    const combinedFleetLabel =
+      multiItems.length > 0
+        ? multiItems
+            .map((it) => `${it.unitCount > 1 ? `${it.unitCount}x ` : ''}${it.fleetName}`)
+            .join(' + ')
+        : '';
+    const multiNotesSummary =
+      multiItems.length > 1
+        ? `Multi-Unit (${multiItems.length} Layanan dalam 1 Invoice): ` +
+          multiItems
+            .map(
+              (it, i) =>
+                `#${i + 1} ${it.unitCount > 1 ? `${it.unitCount}x ` : ''}${it.fleetName} (${it.startDate} ${it.startTime} s/d ${it.endDate} ${it.endTime}, ${it.pickup || '-'} -> ${it.destination || '-'})`
+            )
+            .join(' | ')
+        : '';
+
+    const persistMultiUnitSnapshot = async (bookingId: string) => {
+      if (!bookingId) return;
+      const { data: existingRow } = await s
+        .from('bookings')
+        .select('code, snapshot, total, dp')
+        .eq('id', bookingId)
+        .maybeSingle();
+      const prevSnap =
+        existingRow?.snapshot && typeof existingRow.snapshot === 'object'
+          ? (existingRow.snapshot as Record<string, unknown>)
+          : {};
+      const nextSnap: Record<string, unknown> = {
+        ...prevSnap,
+        offline_admin: true,
+        ...(manualAddress ? { guest_address: manualAddress } : {}),
+        ...(combinedFleetLabel ? { fleet: combinedFleetLabel } : {}),
+        ...(multiItems.length > 0 ? { multi_items: multiItems } : {}),
+        ...(addonsMeta.length > 0 ? { addons_meta: addonsMeta } : {}),
+      };
+      const updatePayload: Record<string, unknown> = { snapshot: nextSnap };
+      if (multiTotal > 0) {
+        updatePayload.total = multiTotal;
+        updatePayload.dp = multiDp;
+      }
+      await s.from('bookings').update(updatePayload).eq('id', bookingId);
+
+      // Sinkronkan 1 Invoice resmi otomatis ketika multi-unit dibuat
+      const code = String(existingRow?.code || '');
+      if (code && multiItems.length > 0) {
+        const built = await loadOrBuildInvoiceByCode(code);
+        if (built?.invoice) {
+          await saveInvoiceRecord(built.invoice);
+        }
+      }
+    };
+
+    const rawUserNotes = [str(f, 'notes'), multiNotesSummary].filter(Boolean).join(' · ');
+
     if (isManualCustomer) {
       if (manualName.length < 2 || manualPhone.replace(/\D/g, '').length < 8) {
         done(back, 'Lengkapi Nama Lengkap Customer (minimal 2 karakter) dan No. WhatsApp/HP aktif.');
       }
-      const rawNotes = str(f, 'notes') || 'Reservasi offline dicatat langsung oleh Admin HIFARA';
+      const rawNotes = rawUserNotes || 'Reservasi offline dicatat langsung oleh Admin HIFARA';
       const { data, error } = await s.rpc('create_guest_booking', {
         p_fleet: str(f, 'fleet'),
         p_package: str(f, 'package'),
@@ -338,39 +522,44 @@ export async function bookingAction(f: FormData) {
       }
       const info = data as Record<string, any>;
       const createdId = String(info.id || '');
-      if (createdId) {
-        const { data: existingRow } = await s
-          .from('bookings')
-          .select('snapshot')
-          .eq('id', createdId)
-          .maybeSingle();
-        const prevSnap =
-          existingRow?.snapshot && typeof existingRow.snapshot === 'object'
-            ? (existingRow.snapshot as Record<string, unknown>)
-            : {};
-        await s
-          .from('bookings')
-          .update({
-            snapshot: {
-              ...prevSnap,
-              offline_admin: true,
-              ...(manualAddress ? { guest_address: manualAddress } : {}),
-            },
-          })
-          .eq('id', createdId);
-      }
+      await persistMultiUnitSnapshot(createdId);
       revalidateScoped('/admin/reservasi');
       revalidateScoped('/admin/pelanggan');
       revalidateScoped('/admin/invoice');
       done(
         createdId ? '/admin/reservasi/' + createdId : '/admin/reservasi',
-        'Reservasi offline untuk customer manual berhasil dibuat.'
+        multiItems.length > 1
+          ? `Reservasi offline (${multiItems.length} layanan unit dalam 1 Invoice) berhasil dibuat.`
+          : 'Reservasi offline untuk customer manual berhasil dibuat.'
       );
     }
 
     if (!portalCustomerId) {
       done(back, 'Pilih akun user portal atau gunakan mode Input Manual Customer.');
     }
+
+    const { data: portalCreatedId, error: portalErr } = await s.rpc('create_booking', {
+      p_fleet: str(f, 'fleet'),
+      p_package: str(f, 'package'),
+      p_start: date(f, 'start'),
+      p_end: date(f, 'end'),
+      p_destination: str(f, 'destination'),
+      p_pickup: str(f, 'pickup'),
+      p_passengers: n(f, 'passengers'),
+      p_notes: attachRentalTypeToNotes(rentalType, rawUserNotes, businessName),
+      p_addons: f.getAll('addons').map(String),
+      p_customer: portalCustomerId,
+    });
+    check(portalErr, back, 'Reservasi gagal. Periksa tanggal, kapasitas, tarif dan ketersediaan armada.');
+    await persistMultiUnitSnapshot(String(portalCreatedId || ''));
+    revalidateScoped('/admin/reservasi');
+    revalidateScoped('/admin/invoice');
+    done(
+      '/admin/reservasi/' + portalCreatedId,
+      multiItems.length > 1
+        ? `Reservasi (${multiItems.length} layanan unit dalam 1 Invoice) berhasil dibuat.`
+        : 'Reservasi dibuat.'
+    );
   } else if (guestMode) {
     const gName = str(f, 'guest_name');
     const gPhone = str(f, 'guest_phone');

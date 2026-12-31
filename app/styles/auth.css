@@ -978,3 +978,381 @@
     text-align: center;
   }
 }
+
+
+/* =========================================
+   COMPREHENSIVE ROLE-AWARE REGISTRATION PORTAL
+   (PELANGGAN PERSONAL vs MITRA RENTAL R2R)
+========================================= */
+.auth-stage.is-register-wide {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+}
+
+.auth-panel.is-register-panel {
+  max-height: calc(100dvh - clamp(24px, 3.6vw, 48px));
+  overflow-y: auto;
+  align-items: flex-start;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(240, 207, 112, 0.32) transparent;
+}
+
+.auth-card-modern.is-register-card {
+  max-width: 640px;
+  width: 100%;
+  margin-block: auto;
+}
+
+.auth-reg-form {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-role-block {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-role-heading {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #f0cf70;
+}
+
+.auth-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.auth-role-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 13px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 20, 38, 0.72);
+  color: #cbd5e1;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-role-card:hover {
+  border-color: rgba(248, 223, 135, 0.44);
+  background: rgba(17, 32, 60, 0.85);
+}
+
+.auth-role-card.is-active {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(15, 29, 56, 0.92));
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(56, 189, 248, 0.18);
+}
+
+.auth-role-card.is-active.is-r2r {
+  background: linear-gradient(145deg, rgba(240, 207, 112, 0.2), rgba(15, 29, 56, 0.94));
+  border-color: #f0cf70;
+  box-shadow: 0 8px 24px rgba(201, 162, 75, 0.22);
+}
+
+.auth-role-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-role-ico.is-cust {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
+.auth-role-ico.is-r2r {
+  background: rgba(240, 207, 112, 0.2);
+  color: #fde68a;
+}
+
+.auth-role-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-role-copy strong {
+  display: block;
+  font-size: 13.4px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.auth-role-copy small {
+  display: block;
+  font-size: 11.2px;
+  line-height: 1.35;
+  color: #94a3b8;
+}
+
+.auth-role-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  flex: 0 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.auth-role-card.is-active .auth-role-check {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #06101f;
+}
+
+.auth-role-card.is-active.is-r2r .auth-role-check {
+  background: linear-gradient(135deg, #fae297, #c99d3b);
+  border-color: #f0cf70;
+  color: #081020;
+}
+
+.auth-role-info {
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+}
+
+.auth-role-info.is-r2r {
+  background: rgba(240, 207, 112, 0.09);
+  border-color: rgba(240, 207, 112, 0.34);
+}
+
+.auth-role-pill {
+  display: inline-block;
+  font-size: 10.4px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin-bottom: 4px;
+}
+
+.auth-role-info.is-r2r .auth-role-pill {
+  color: #fde68a;
+}
+
+.auth-role-info p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+.auth-reg-sec {
+  display: grid;
+  gap: 12px;
+  padding: 14px 15px;
+  border-radius: 16px;
+  background: rgba(11, 20, 38, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.auth-reg-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.auth-reg-step {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #fae297 0%, #c99d3b 100%);
+  color: #091221;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.auth-reg-sec-head h4 {
+  margin: 0;
+  font-size: 13.5px;
+  color: #ffffff;
+}
+
+.auth-reg-sec-head small {
+  display: block;
+  font-size: 11.4px;
+  color: #94a3b8;
+}
+
+.auth-reg-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+/* Native dark styling for FileDropPreviewField inside Auth Studio */
+.auth-portal .hfr-drop-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.auth-portal .hfr-drop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.auth-portal .hfr-drop-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.auth-portal .hfr-drop-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-portal .hfr-drop-zone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(248, 223, 135, 0.34);
+  background: rgba(6, 13, 28, 0.8);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-portal .hfr-drop-zone:hover {
+  border-color: #f0cf70;
+  background: rgba(15, 29, 56, 0.9);
+}
+
+.auth-portal .hfr-drop-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(240, 207, 112, 0.16);
+  border: 1px solid rgba(248, 223, 135, 0.35);
+  color: #f8df87;
+}
+
+.auth-portal .hfr-drop-thumb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid #f0cf70;
+  background: #060d1c;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.auth-portal .hfr-drop-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.auth-portal .hfr-drop-thumb-zoom {
+  display: none;
+}
+
+.auth-portal .hfr-drop-copy {
+  min-width: 0;
+}
+
+.auth-portal .hfr-drop-copy strong {
+  display: block;
+  font-size: 11.8px;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.auth-portal .hfr-drop-copy small {
+  display: block;
+  font-size: 10.8px;
+  color: #94a3b8;
+}
+
+.auth-portal .hfr-drop-pill {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(248, 223, 135, 0.16);
+  border: 1px solid rgba(248, 223, 135, 0.42);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.auth-portal .hfr-drop-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.auth-portal .hfr-drop-clear {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 0;
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  cursor: pointer;
+}
+
+.auth-portal .hfr-drop-pdf-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fde68a;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+@media (max-width: 980px) {
+  .auth-stage.is-register-wide {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-panel.is-register-panel {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-role-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 export type BookingItem = {
   id: string;
@@ -272,36 +273,21 @@ export default function AdminBookingsBoard({
         <div className="blank">Tidak ada reservasi yang sesuai dengan filter saat ini.</div>
       )}
 
-      {deleteTarget && action && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDeleteTarget(null);
+      {action && (
+        <ConfirmDeleteModal
+          open={Boolean(deleteTarget)}
+          title="Hapus Data Reservasi?"
+          itemBadge={deleteTarget ? `${deleteTarget.code} · ${deleteTarget.fleet}` : ''}
+          description="Slot jadwal, riwayat pembayaran, dan invoice terkait akan dihapus permanen dan tidak dapat dikembalikan."
+          confirmLabel="Hapus Permanen"
+          action={action}
+          fields={{
+            mode: 'booking_delete',
+            id: deleteTarget?.id || '',
+            back: '/admin/reservasi',
           }}
-        >
-          <div className="modal-card modal-alert tone-warning">
-            <h3>Hapus Data Reservasi?</h3>
-            <p className="modal-text">
-              Reservasi <strong>{deleteTarget.code}</strong> ({deleteTarget.fleet}) beserta slot
-              jadwal, pembayaran, dan invoice terkait akan dihapus permanen dari database.
-            </p>
-            <div className="modal-actions modal-actions-row">
-              <button type="button" className="btn light" onClick={() => setDeleteTarget(null)}>
-                Batal
-              </button>
-              <form action={action}>
-                <input type="hidden" name="mode" value="booking_delete" />
-                <input type="hidden" name="id" value={deleteTarget.id} />
-                <input type="hidden" name="back" value="/admin/reservasi" />
-                <button type="submit" className="btn danger">
-                  Ya, Hapus Permanen
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
+          onClose={() => setDeleteTarget(null)}
+        />
       )}
     </div>
   );

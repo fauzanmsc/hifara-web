@@ -1223,8 +1223,8 @@ export default function PartnerR2RDashboard({
                         </div>
                         <div>
                           <small>Sisa Tagihan</small>
-                          <strong className={item.remainingAmount > 0 ? 'is-red-txt' : ''}>
-                            {fmtRp(item.remainingAmount)}
+                          <strong className={item.remainingAmount > 0 ? 'is-red-txt' : 'is-muted-zero'}>
+                            {item.remainingAmount > 0 ? fmtRp(item.remainingAmount) : '-'}
                           </strong>
                         </div>
                       </div>
@@ -1487,7 +1487,9 @@ export default function PartnerR2RDashboard({
                 </div>
                 <div>
                   <small>Sisa Tagihan</small>
-                  <strong>{fmtRp(payingBill.remainingAmount)}</strong>
+                  <strong className={payingBill.remainingAmount > 0 ? 'is-red-txt' : 'is-muted-zero'}>
+                    {payingBill.remainingAmount > 0 ? fmtRp(payingBill.remainingAmount) : '-'}
+                  </strong>
                 </div>
                 <div>
                   <small>Jatuh Tempo</small>
